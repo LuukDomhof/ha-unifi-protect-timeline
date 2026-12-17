@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UniFi Protect Timeline — Local Dev Preview</title>
+    <style>
+      :root {
+        --ha-card-background: #ffffff;
+        --secondary-background-color: #f1f5f9;
+        --primary-text-color: #0f172a;
+        --secondary-text-color: #475569;
+        --primary-color: #03a9f4;
+        --divider-color: rgba(15, 23, 42, 0.14);
+        --page-bg: #e2e8f0;
+      }
+
+      body.dark {
+        --ha-card-background: #111827;
+        --secondary-background-color: #1f2937;
+        --primary-text-color: #f8fafc;
+        --secondary-text-color: #94a3b8;
+        --primary-color: #38bdf8;
+        --divider-color: rgba(248, 250, 252, 0.14);
+        --page-bg: #030712;
+      }
+
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--page-bg);
+        color: var(--primary-text-color);
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+
+      .toolbar {
+        max-width: 1120px;
+        margin: 0 auto 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--ha-card-background);
+        border: 1px solid var(--divider-color);
+      }
+
+      .toolbar button {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--divider-color);
+        background: var(--secondary-background-color);
+        color: var(--primary-text-color);
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .preview-grid {
+        max-width: 1120px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .editor-panel {
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--ha-card-background);
+        border: 1px solid var(--divider-color);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <strong>UniFi Protect Timeline — Local Dev Preview</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="toggle-theme">Toggle Dark/Light</button>
+        <button id="toggle-mode">Mode: Single</button>
+        <button id="toggle-data">Data: Enhanced</button>
+        <button id="toggle-editor">Toggle Visual Editor</button>
+      </div>
+    </div>
+
+    <div class="preview-grid">
+      <div id="card-host"></div>
+      <div id="editor-host" class="editor-panel" style="display:none;"></div>
+    </div>
+
+    <script type="module">
+      import "/src/unifi-protect-timeline-card.ts";
+      import { createMockHass } from "/src/dev/mock-hass.ts";
+
+      let darkMode = false;
+      let viewMode = "single";
+      let dataMode = "enhanced";
+      let showEditor = false;
+
+      let config = {
+        type: "custom:unifi-protect-timeline-card",
+        title: "UniFi Protect Timeline (Preview)",
+        camera: "camera.front_door_high",
+        cameras: [
+          "camera.front_door_high",
+          "camera.driveway_high",
+          "camera.backyard_high",
+        ],
+        mode: "single",
+        show_live_grid: true,
+        default_zoom: "1h",
+        playback_quality: "auto",
+        show_event_drawer: true,
+        timeline_height: 180,
+      };
+
+      const cardHost = document.getElementById("card-host");
+      const editorHost = document.getElementById("editor-host");
+
+      function renderPreview() {
+        document.body.classList.toggle("dark", darkMode);
+        const hass = createMockHass(dataMode, darkMode);
+
+        cardHost.innerHTML = "";
+        const card = document.createElement("unifi-protect-timeline-card");
+        card.hass = hass;
+        card.setConfig({ ...config, mode: viewMode });
+        cardHost.appendChild(card);
+
+        editorHost.style.display = showEditor ? "block" : "none";
+        editorHost.innerHTML = "";
+        if (showEditor) {
+          const editor = document.createElement("unifi-protect-timeline-card-editor");
+          editor.hass = hass;
+          editor.setConfig({ ...config, mode: viewMode });
+          editor.addEventListener("config-changed", (ev) => {
+            config = ev.detail.config;
+            viewMode = config.mode || "single";
+            card.setConfig(config);
+          });
+          editorHost.appendChild(editor);
+        }
+      }
+
+      document.getElementById("toggle-theme").addEventListener("click", () => {
+        darkMode = !darkMode;
+        renderPreview();
+      });
+
+      document.getElementById("toggle-mode").addEventListener("click", (e) => {
+        viewMode = viewMode === "single" ? "multi" : "single";
+        e.target.textContent = `Mode: ${viewMode === "single" ? "Single" : "Multi"}`;
+        renderPreview();
+      });
+
+      document.getElementById("toggle-data").addEventListener("click", (e) => {
+        dataMode = dataMode === "enhanced" ? "basic" : "enhanced";
+        e.target.textContent = `Data: ${dataMode === "enhanced" ? "Enhanced" : "Basic"}`;
+        renderPreview();
+      });
+
+      document.getElementById("toggle-editor").addEventListener("click", () => {
+        showEditor = !showEditor;
+        renderPreview();
+      });
+
+      renderPreview();
+    </script>
+  </body>
+</html>
