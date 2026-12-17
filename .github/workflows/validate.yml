@@ -98,6 +98,8 @@ jobs:
 
   hacs:
     name: HACS Validation
+    # hacs/action only validates public repositories; hacs.json is still checked in `tests`.
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
