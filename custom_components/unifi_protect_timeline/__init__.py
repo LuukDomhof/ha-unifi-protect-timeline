@@ -10,11 +10,14 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 
 from .const import CARD_JS_FILENAME, DOMAIN, STATIC_URL_BASE
 from .http_views import DownloadProxyView, ThumbnailProxyView, VideoProxyView
 from .protect_bridge import ProtectBridge
 from .websocket_api import async_register_websocket_commands
+
+CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
 
 def _read_manifest_version() -> str:

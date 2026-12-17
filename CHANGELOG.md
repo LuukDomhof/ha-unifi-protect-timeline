@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.2] - 2026-12-17
+
+### Added
+- MIT `LICENSE` and local HACS brand icons (`brand/icon.png`, `brand/icon@2x.png`).
+
+### Fixed
+- Defined `CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)` in `__init__.py` to satisfy Hassfest validation without warnings.
+
 ## [0.1.0-beta.1] - 2026-12-17
 
 ### Added
