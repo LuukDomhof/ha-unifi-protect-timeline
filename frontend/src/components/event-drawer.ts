@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { DETECTION_META, UI_ICONS } from "../constants";
 import type { ProtectCamera, TimelineEvent } from "../types";
 import { getEventPrimaryType, getEventTokens } from "../utils/events";
@@ -14,6 +14,20 @@ export class UptEventDrawer extends LitElement {
   @property({ type: Boolean }) showCameraName = false;
   @property({ type: String }) activeEventId: string | null = null;
 
+  @state() private canScrollLeft = false;
+  @state() private canScrollRight = false;
+  @state() private isDraggingStrip = false;
+
+  @query(".filmstrip") private filmstripEl?: HTMLElement;
+
+  private stripPointerId: number | null = null;
+  private stripDragStartX = 0;
+  private stripDragStartScrollLeft = 0;
+  private stripDidDrag = false;
+  private suppressNextClick = false;
+  private resizeObserver?: ResizeObserver;
+  private observedStripEl?: HTMLElement;
+
   static styles = css`
     :host {
       display: block;
@@ -22,6 +36,7 @@ export class UptEventDrawer extends LitElement {
     button {
       font-family: inherit;
       color: var(--upt-text, inherit);
+      cursor: pointer;
     }
 
     .detections-section {
@@ -93,19 +108,109 @@ export class UptEventDrawer extends LitElement {
       font-size: 12px;
     }
 
-    /* Horizontal swipeable filmstrip */
+    /* Horizontal swipeable / scrollable filmstrip */
+    .filmstrip-wrap {
+      position: relative;
+      width: 100%;
+    }
+
     .filmstrip {
       display: flex;
       gap: 10px;
       overflow-x: auto;
+      overflow-y: hidden;
       padding: 4px 12px 12px;
+      scroll-padding-inline: 12px;
+      box-sizing: border-box;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      user-select: none;
     }
 
     .filmstrip::-webkit-scrollbar {
       display: none;
+    }
+
+    @media (pointer: fine) {
+      .filmstrip {
+        cursor: grab;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
+        padding-bottom: 10px;
+      }
+
+      .filmstrip::-webkit-scrollbar {
+        display: block;
+        height: 6px;
+      }
+
+      .filmstrip::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 0 12px;
+      }
+
+      .filmstrip::-webkit-scrollbar-thumb {
+        background: rgba(127, 127, 127, 0.32);
+        border-radius: 999px;
+      }
+
+      .filmstrip::-webkit-scrollbar-thumb:hover {
+        background: rgba(127, 127, 127, 0.52);
+      }
+    }
+
+    .filmstrip.dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .strip-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-56%);
+      z-index: 3;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
+      background: color-mix(in srgb, var(--upt-bg, #1c1c1c) 90%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--upt-text, inherit);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      opacity: 0.92;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .strip-nav-btn {
+        display: inline-flex;
+      }
+    }
+
+    .strip-nav-btn:hover {
+      opacity: 1;
+      background: var(--upt-bg, #1c1c1c);
+      transform: translateY(-56%) scale(1.06);
+    }
+
+    .strip-nav-btn.prev {
+      left: 6px;
+    }
+
+    .strip-nav-btn.next {
+      right: 6px;
+    }
+
+    .strip-nav-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
     }
 
     .strip-card {
@@ -152,6 +257,7 @@ export class UptEventDrawer extends LitElement {
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .strip-fallback {
@@ -342,6 +448,129 @@ export class UptEventDrawer extends LitElement {
     }
   `;
 
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.resizeObserver = new ResizeObserver(() => {
+      this.updateStripScrollButtons();
+    });
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
+    this.observedStripEl = undefined;
+  }
+
+  protected updated(): void {
+    const el = this.filmstripEl;
+    if (el !== this.observedStripEl) {
+      if (this.observedStripEl && this.resizeObserver) {
+        this.resizeObserver.unobserve(this.observedStripEl);
+      }
+      this.observedStripEl = el;
+      if (el && this.resizeObserver) {
+        this.resizeObserver.observe(el);
+      }
+    }
+    this.updateStripScrollButtons();
+  }
+
+  private updateStripScrollButtons(): void {
+    const el = this.filmstripEl;
+    if (!el) {
+      this.canScrollLeft = false;
+      this.canScrollRight = false;
+      return;
+    }
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const nextLeft = el.scrollLeft > 2;
+    const nextRight = maxScroll > 2 && el.scrollLeft < maxScroll - 2;
+    if (nextLeft !== this.canScrollLeft) this.canScrollLeft = nextLeft;
+    if (nextRight !== this.canScrollRight) this.canScrollRight = nextRight;
+  }
+
+  private scrollStripBy(direction: -1 | 1): void {
+    const el = this.filmstripEl;
+    if (!el) return;
+    const step = Math.max(180, Math.round(el.clientWidth * 0.75));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+
+  private handleStripWheel(e: WheelEvent): void {
+    const el = this.filmstripEl;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+      this.updateStripScrollButtons();
+    }
+  }
+
+  private handleStripPointerDown(e: PointerEvent): void {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !this.filmstripEl) return;
+    if (this.filmstripEl.scrollWidth <= this.filmstripEl.clientWidth + 1) return;
+    this.stripPointerId = e.pointerId;
+    this.stripDragStartX = e.clientX;
+    this.stripDragStartScrollLeft = this.filmstripEl.scrollLeft;
+    this.stripDidDrag = false;
+    this.suppressNextClick = false;
+  }
+
+  private handleStripPointerMove(e: PointerEvent): void {
+    if (
+      e.pointerType !== "mouse" ||
+      this.stripPointerId !== e.pointerId ||
+      !this.filmstripEl
+    ) {
+      return;
+    }
+    if (e.buttons === 0) {
+      this.endStripDrag(e);
+      return;
+    }
+
+    const dx = e.clientX - this.stripDragStartX;
+    if (!this.stripDidDrag && Math.abs(dx) > 5) {
+      this.stripDidDrag = true;
+      this.isDraggingStrip = true;
+      try {
+        this.filmstripEl.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture is unavailable.
+      }
+    }
+
+    if (this.stripDidDrag) {
+      this.filmstripEl.scrollLeft = this.stripDragStartScrollLeft - dx;
+      this.updateStripScrollButtons();
+    }
+  }
+
+  private endStripDrag(e: PointerEvent): void {
+    if (this.stripPointerId !== e.pointerId) return;
+    try {
+      if (this.filmstripEl?.hasPointerCapture(e.pointerId)) {
+        this.filmstripEl.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors.
+    }
+    if (this.stripDidDrag) {
+      this.suppressNextClick = true;
+    }
+    this.stripPointerId = null;
+    this.stripDidDrag = false;
+    this.isDraggingStrip = false;
+  }
+
+  private handleStripCardClick(ev: TimelineEvent): void {
+    if (this.suppressNextClick) {
+      this.suppressNextClick = false;
+      return;
+    }
+    this.emitSelect(ev);
+  }
+
   private emitSelect(ev: TimelineEvent): void {
     this.dispatchEvent(
       new CustomEvent("select-event", {
@@ -472,69 +701,113 @@ export class UptEventDrawer extends LitElement {
                 </div>
               `
             : html`
-                <div class="filmstrip" role="list" aria-label="Recent detections">
-                  ${ordered.map((ev) => {
-                    const primary = getEventPrimaryType(ev);
-                    const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
-                    const camName = camMap.get(ev.camera_id) ?? ev.camera_id;
-                    const isActive = ev.id === this.activeEventId;
+                <div class="filmstrip-wrap">
+                  ${this.canScrollLeft
+                    ? html`
+                        <button
+                          type="button"
+                          class="strip-nav-btn prev"
+                          aria-label="Scroll detections left"
+                          @click=${() => this.scrollStripBy(-1)}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d=${UI_ICONS.chevronLeft}></path>
+                          </svg>
+                        </button>
+                      `
+                    : nothing}
 
-                    return html`
-                      <button
-                        type="button"
-                        role="listitem"
-                        class="strip-card ${isActive ? "active" : ""}"
-                        @click=${() => this.emitSelect(ev)}
-                      >
-                        <div class="strip-media">
-                          ${ev.thumbnail_url
-                            ? html`
-                                <img
-                                  src=${ev.thumbnail_url}
-                                  alt=${meta.label}
-                                  loading="lazy"
-                                  @error=${(e: Event) => {
-                                    (e.target as HTMLImageElement).style.display = "none";
-                                  }}
-                                />
-                              `
-                            : html`
-                                <div
-                                  class="strip-fallback"
-                                  style="background:${meta.color}"
-                                >
-                                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d=${meta.iconPath}></path>
-                                  </svg>
-                                </div>
-                              `}
-                          <span
-                            class="strip-tag"
-                            style="background:${meta.color}"
-                          >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d=${meta.iconPath}></path>
-                            </svg>
-                            <span>${meta.label}</span>
-                          </span>
-                        </div>
+                  <div
+                    class="filmstrip ${this.isDraggingStrip ? "dragging" : ""}"
+                    role="list"
+                    aria-label="Recent detections"
+                    @scroll=${this.updateStripScrollButtons}
+                    @wheel=${this.handleStripWheel}
+                    @pointerdown=${this.handleStripPointerDown}
+                    @pointermove=${this.handleStripPointerMove}
+                    @pointerup=${this.endStripDrag}
+                    @pointercancel=${this.endStripDrag}
+                    @lostpointercapture=${this.endStripDrag}
+                  >
+                    ${ordered.map((ev) => {
+                      const primary = getEventPrimaryType(ev);
+                      const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
+                      const camName = camMap.get(ev.camera_id) ?? ev.camera_id;
+                      const isActive = ev.id === this.activeEventId;
 
-                        <div class="strip-info">
-                          <div class="strip-time-row">
-                            <span class="strip-time"
-                              >${this.formatShortClock(ev.start)}</span
+                      return html`
+                        <button
+                          type="button"
+                          role="listitem"
+                          class="strip-card ${isActive ? "active" : ""}"
+                          @click=${() => this.handleStripCardClick(ev)}
+                        >
+                          <div class="strip-media">
+                            ${ev.thumbnail_url
+                              ? html`
+                                  <img
+                                    src=${ev.thumbnail_url}
+                                    alt=${meta.label}
+                                    loading="lazy"
+                                    draggable="false"
+                                    @error=${(e: Event) => {
+                                      (e.target as HTMLImageElement).style.display = "none";
+                                    }}
+                                  />
+                                `
+                              : html`
+                                  <div
+                                    class="strip-fallback"
+                                    style="background:${meta.color}"
+                                  >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                      <path d=${meta.iconPath}></path>
+                                    </svg>
+                                  </div>
+                                `}
+                            <span
+                              class="strip-tag"
+                              style="background:${meta.color}"
                             >
-                            <span class="strip-dur"
-                              >${formatDuration(ev.end - ev.start)}</span
-                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d=${meta.iconPath}></path>
+                              </svg>
+                              <span>${meta.label}</span>
+                            </span>
                           </div>
-                          ${this.showCameraName
-                            ? html`<div class="strip-cam">${camName}</div>`
-                            : nothing}
-                        </div>
-                      </button>
-                    `;
-                  })}
+
+                          <div class="strip-info">
+                            <div class="strip-time-row">
+                              <span class="strip-time"
+                                >${this.formatShortClock(ev.start)}</span
+                              >
+                              <span class="strip-dur"
+                                >${formatDuration(ev.end - ev.start)}</span
+                              >
+                            </div>
+                            ${this.showCameraName
+                              ? html`<div class="strip-cam">${camName}</div>`
+                              : nothing}
+                          </div>
+                        </button>
+                      `;
+                    })}
+                  </div>
+
+                  ${this.canScrollRight
+                    ? html`
+                        <button
+                          type="button"
+                          class="strip-nav-btn next"
+                          aria-label="Scroll detections right"
+                          @click=${() => this.scrollStripBy(1)}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d=${UI_ICONS.chevronRight}></path>
+                          </svg>
+                        </button>
+                      `
+                    : nothing}
                 </div>
               `}
       </div>

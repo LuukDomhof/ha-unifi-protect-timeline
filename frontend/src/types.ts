@@ -6,6 +6,8 @@ export type PlaybackQuality = "auto" | "high" | "medium" | "low";
 
 export type DataMode = "enhanced" | "basic";
 
+export type DetectionsView = "strip" | "list";
+
 export type DetectionType =
   | "motion"
   | "person"
@@ -83,8 +85,10 @@ export interface CardConfig {
   default_zoom?: ZoomPreset;
   playback_quality?: PlaybackQuality;
   visible_filters?: DetectionType[];
+  detections_view?: DetectionsView;
   show_event_drawer?: boolean;
   show_filmstrip?: boolean;
+  timeline_collapsed?: boolean;
   timeline_height?: number;
 }
 
