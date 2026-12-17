@@ -114,6 +114,7 @@ def _install_homeassistant() -> None:
     http_auth = types.ModuleType("homeassistant.components.http.auth")
     ws = types.ModuleType("homeassistant.components.websocket_api")
     helpers = types.ModuleType("homeassistant.helpers")
+    cv = types.ModuleType("homeassistant.helpers.config_validation")
     er = types.ModuleType("homeassistant.helpers.entity_registry")
     dr = types.ModuleType("homeassistant.helpers.device_registry")
 
@@ -258,6 +259,7 @@ def _install_homeassistant() -> None:
             self.entities: dict[str, Any] = {}
             self.devices: dict[str, Any] = {}
 
+    cv.empty_config_schema = lambda domain: (lambda cfg: cfg)  # type: ignore[attr-defined]
     er.async_get = lambda hass: hass.data.setdefault("_entity_registry", FakeRegistry())  # type: ignore[attr-defined]
     dr.async_get = lambda hass: hass.data.setdefault("_device_registry", FakeRegistry())  # type: ignore[attr-defined]
 
@@ -270,6 +272,7 @@ def _install_homeassistant() -> None:
     sys.modules["homeassistant.components.http.auth"] = http_auth
     sys.modules["homeassistant.components.websocket_api"] = ws
     sys.modules["homeassistant.helpers"] = helpers
+    sys.modules["homeassistant.helpers.config_validation"] = cv
     sys.modules["homeassistant.helpers.entity_registry"] = er
     sys.modules["homeassistant.helpers.device_registry"] = dr
 
