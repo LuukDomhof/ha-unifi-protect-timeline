@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up UniFi Protect Timeline",
+        "description": "{status_message}",
+        "data": {
+          "mode": "Connection mode"
+        }
+      },
+      "direct_nvr": {
+        "title": "Connect directly to UniFi Protect NVR",
+        "description": "Enter your local UniFi Protect NVR host and local user credentials.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the UniFi Protect NVR.",
+      "invalid_auth": "Invalid username or password.",
+      "missing_uiprotect": "The uiprotect Python package is not available in this Home Assistant environment.",
+      "no_unifiprotect_entries": "No configured UniFi Protect integration was found. Choose Direct NVR connection or set up UniFi Protect first."
+    },
+    "abort": {
+      "already_configured": "UniFi Protect Timeline is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "UniFi Protect Timeline Options",
+        "data": {
+          "thumbnail_cache_size": "Thumbnail LRU cache size (entries)",
+          "signed_url_ttl": "Signed media URL lifetime (seconds)"
+        }
+      }
+    }
+  }
+}
