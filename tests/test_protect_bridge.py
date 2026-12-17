@@ -197,6 +197,88 @@ class TestProtectBridge(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(thumb2, b"jpegbytes")
         self.assertEqual(self.api.get_event_thumbnail.await_count, 1)
 
+    async def test_get_events_raw_dict_payload_and_mac_connection_matching(self) -> None:
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        cam_raw = FakeCamera(id="cam_mac_id", name="Driveway", mac="AABBCCDDEE02")
+
+        class FakeRawProtectApi:
+            def __init__(self) -> None:
+                self.bootstrap = FakeBootstrap({"cam_mac_id": cam_raw})
+                self.get_events_raw = AsyncMock(
+                    return_value=[
+                        {
+                            "id": "raw_ev_1",
+                            "camera": "cam_mac_id",
+                            "type": "smartDetectZone",
+                            "start": now_ms - 30_000,
+                            "end": now_ms - 10_000,
+                            "smartDetectTypes": ["person", "licensePlate"],
+                            "score": 91,
+                            "thumbnail": "e-raw_ev_1",
+                        },
+                        {
+                            "id": "nvr_ev_no_camera",
+                            "type": "update",
+                            "start": now_ms - 20_000,
+                        },
+                    ]
+                )
+
+        raw_api = FakeRawProtectApi()
+        protect_entry = ConfigEntry(
+            entry_id="protect_raw",
+            domain=UNIFIPROTECT_DOMAIN,
+            runtime_data=type("RuntimeData", (), {"api": raw_api})(),
+        )
+        self.hass.config_entries.by_domain[UNIFIPROTECT_DOMAIN] = [protect_entry]
+
+        ent_reg = er.async_get(self.hass)
+        dev_reg = dr.async_get(self.hass)
+        dev_reg.devices["dev_mac"] = type(
+            "Dev",
+            (),
+            {
+                "id": "dev_mac",
+                "identifiers": set(),
+                "connections": {("mac", "aa:bb:cc:dd:ee:02")},
+            },
+        )()
+        ent_reg.entities["cam_driveway"] = type(
+            "Ent",
+            (),
+            {
+                "domain": "camera",
+                "entity_id": "camera.driveway_high",
+                "unique_id": "aabbccddee02_0",
+                "device_id": "dev_mac",
+            },
+        )()
+
+        cameras = await self.bridge.async_get_cameras()
+        self.assertEqual(len(cameras), 1)
+        self.assertEqual(cameras[0]["entity_id"], "camera.driveway_high")
+
+        events = await self.bridge.async_get_events(
+            start_ms=now_ms - 60_000,
+            end_ms=now_ms,
+            camera_ids=["camera.driveway_high"],
+        )
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["id"], "raw_ev_1")
+        self.assertEqual(events[0]["camera_id"], "cam_mac_id")
+        self.assertEqual(events[0]["entity_id"], "camera.driveway_high")
+        self.assertEqual(events[0]["thumbnail_id"], "e-raw_ev_1")
+        self.assertEqual(events[0]["smart_detect_types"], ["person", "license_plate"])
+
+    async def test_public_only_client_returns_empty_events_cleanly(self) -> None:
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        self.api.is_public_only = True
+        events = await self.bridge.async_get_events(
+            start_ms=now_ms - 60_000,
+            end_ms=now_ms,
+        )
+        self.assertEqual(events, [])
+
 
 if __name__ == "__main__":
     unittest.main()
