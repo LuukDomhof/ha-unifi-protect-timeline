@@ -15,7 +15,11 @@ import type {
   ViewMode,
   ZoomPreset,
 } from "../types";
-import { filterEvents, getEventPrimaryType, getEventTokens } from "../utils/events";
+import {
+  buildTimelineTracks,
+  filterEvents,
+  getEventTokens,
+} from "../utils/events";
 import {
   formatCenterTimestamp,
   formatDuration,
@@ -28,6 +32,8 @@ import {
   toLocalTimeInputValue,
 } from "../utils/time";
 
+type GestureMode = "none" | "scrub" | "pinch" | "double-tap-zoom";
+
 @customElement("upt-timeline-canvas")
 export class UptTimelineCanvas extends LitElement {
   @property({ attribute: false }) cameras: ProtectCamera[] = [];
@@ -35,6 +41,7 @@ export class UptTimelineCanvas extends LitElement {
   @property({ type: String }) mode: ViewMode = "single";
   @property({ attribute: false }) events: TimelineEvent[] = [];
   @property({ attribute: false }) activeFilters: FilterValue[] = ["all"];
+  @property({ type: String }) activeEventId: string | null = null;
   @property({ type: Number }) viewStart = Date.now() - 1800_000;
   @property({ type: Number }) viewEnd = Date.now() + 1800_000;
   @property({ type: Number }) playheadMs = Date.now();
@@ -43,6 +50,7 @@ export class UptTimelineCanvas extends LitElement {
   @property({ type: String }) activeZoom: ZoomPreset | null = "1h";
   @property({ type: Number }) heightPx = 150;
   @property({ type: String }) dataMode: DataMode = "enhanced";
+  @property({ type: Boolean }) collapsed = false;
 
   @state() private hoveredEvent: TimelineEvent | null = null;
   @state() private hoverX = 0;
@@ -51,17 +59,28 @@ export class UptTimelineCanvas extends LitElement {
   @state() private canvasWidth = 360;
   @state() private zoomMenuOpen = false;
   @state() private jumpSheetOpen = false;
+  @state() private isActivelyDragging = false;
 
   @query(".lanes-area") private lanesEl?: HTMLElement;
 
   private activePointers = new Map<number, { x: number; y: number }>();
+  private gestureMode: GestureMode = "none";
+  private dragPointerId: number | null = null;
   private dragStartX = 0;
   private dragStartTime = 0;
-  private isDragging = false;
+  private dragStartCameraId?: string;
+  private dragStartEventId: string | null = null;
   private didMove = false;
   private pinchStartDist = 0;
   private pinchStartSpan = 0;
+  private doubleTapStartY = 0;
+  private doubleTapStartSpan = 0;
+  private lastTapTime = 0;
+  private lastTapX = 0;
+  private lastTapY = 0;
+  private eventLookup = new Map<string, TimelineEvent>();
   private resizeObserver?: ResizeObserver;
+  private observedEl?: HTMLElement;
 
   static styles = css`
     :host {
@@ -76,6 +95,11 @@ export class UptTimelineCanvas extends LitElement {
       flex-direction: column;
       gap: 8px;
       background: var(--upt-bg, #ffffff);
+    }
+
+    .scrubber-section.collapsed {
+      padding: 8px 12px 4px;
+      gap: 0;
     }
 
     .scrubber-header {
@@ -95,8 +119,8 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .header-pill-btn {
-      min-height: 38px;
-      min-width: 38px;
+      min-height: 36px;
+      min-width: 36px;
       padding: 0 10px;
       border-radius: 10px;
       border: none;
@@ -108,7 +132,13 @@ export class UptTimelineCanvas extends LitElement {
       align-items: center;
       justify-content: center;
       gap: 4px;
+      cursor: pointer;
       transition: background 0.15s ease;
+    }
+
+    .header-pill-btn.icon-only {
+      padding: 0;
+      width: 36px;
     }
 
     .header-pill-btn:hover {
@@ -131,6 +161,7 @@ export class UptTimelineCanvas extends LitElement {
       min-height: 34px;
       padding: 0 12px;
       border-radius: 999px;
+      border: none;
       background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
       color: var(--upt-primary, #03a9f4);
       font-size: 12px;
@@ -143,6 +174,10 @@ export class UptTimelineCanvas extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
+    }
+
+    button.timestamp-pill {
+      cursor: pointer;
     }
 
     .live-jump-chip {
@@ -159,6 +194,7 @@ export class UptTimelineCanvas extends LitElement {
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      cursor: pointer;
     }
 
     .live-jump-dot {
@@ -211,6 +247,7 @@ export class UptTimelineCanvas extends LitElement {
       gap: 4px;
       flex: 1 1 auto;
       white-space: nowrap;
+      cursor: pointer;
     }
 
     .sheet-btn:hover {
@@ -288,9 +325,10 @@ export class UptTimelineCanvas extends LitElement {
       overflow-y: auto;
       overflow-x: hidden;
       cursor: grab;
+      touch-action: none;
     }
 
-    .lanes-area:active {
+    .lanes-area.dragging {
       cursor: grabbing;
     }
 
@@ -300,6 +338,12 @@ export class UptTimelineCanvas extends LitElement {
       border-bottom: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.12));
       display: flex;
       align-items: center;
+      box-sizing: border-box;
+      padding: 8px 0 14px;
+    }
+
+    .lane.has-badge {
+      padding-top: 26px;
     }
 
     .lane:last-child {
@@ -313,8 +357,8 @@ export class UptTimelineCanvas extends LitElement {
     .lane-label {
       position: absolute;
       left: 8px;
-      top: 6px;
-      z-index: 2;
+      top: 5px;
+      z-index: 3;
       font-size: 11px;
       font-weight: 600;
       padding: 2px 8px;
@@ -342,10 +386,69 @@ export class UptTimelineCanvas extends LitElement {
     .recording-bar {
       position: absolute;
       left: 0;
-      bottom: 8px;
-      height: 5px;
+      bottom: 5px;
+      height: 4px;
       border-radius: 0 999px 999px 0;
-      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 42%, transparent);
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 38%, transparent);
+      pointer-events: none;
+    }
+
+    .track-stack {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .detection-track {
+      position: relative;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .event-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      min-width: 3px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      box-sizing: border-box;
+      color: #ffffff;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: opacity 0.12s ease, filter 0.12s ease;
+    }
+
+    .event-bar::before {
+      content: "";
+      position: absolute;
+      inset: -3px -2px;
+    }
+
+    .event-bar:hover {
+      opacity: 1;
+      filter: brightness(1.12);
+      z-index: 4;
+    }
+
+    .event-bar.active {
+      opacity: 1;
+      z-index: 4;
+      box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--bar-color, #03a9f4);
+    }
+
+    .event-bar svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      flex-shrink: 0;
       pointer-events: none;
     }
 
@@ -397,39 +500,6 @@ export class UptTimelineCanvas extends LitElement {
       border-radius: 50%;
       background: var(--upt-primary, #03a9f4);
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    .event-marker {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-56%);
-      height: 26px;
-      min-width: 24px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 5px;
-      box-sizing: border-box;
-      color: #ffffff;
-      cursor: pointer;
-      z-index: 2;
-      opacity: 0.94;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-
-    .event-marker:hover {
-      transform: translateY(-56%) scale(1.08);
-      opacity: 1;
-      z-index: 4;
-    }
-
-    .event-marker svg {
-      width: 14px;
-      height: 14px;
-      fill: currentColor;
-      flex-shrink: 0;
     }
 
     .tooltip {
@@ -487,22 +557,56 @@ export class UptTimelineCanvas extends LitElement {
     });
   }
 
-  firstUpdated(): void {
-    if (this.lanesEl && this.resizeObserver) {
-      this.resizeObserver.observe(this.lanesEl);
-      this.canvasWidth = this.lanesEl.clientWidth || 360;
+  protected updated(): void {
+    this.syncResizeObserver();
+  }
+
+  private syncResizeObserver(): void {
+    const el = this.lanesEl;
+    if (el === this.observedEl) return;
+    if (this.observedEl && this.resizeObserver) {
+      this.resizeObserver.unobserve(this.observedEl);
+    }
+    this.observedEl = el;
+    if (el && this.resizeObserver) {
+      this.resizeObserver.observe(el);
+      if (el.clientWidth > 0) {
+        this.canvasWidth = el.clientWidth;
+      }
     }
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
+    this.observedEl = undefined;
+    this.resetGestureState();
   }
 
   private emit(name: string, detail?: unknown): void {
     this.dispatchEvent(
       new CustomEvent(name, { detail, bubbles: true, composed: true })
     );
+  }
+
+  private resetGestureState(): void {
+    this.activePointers.clear();
+    this.gestureMode = "none";
+    this.dragPointerId = null;
+    this.dragStartEventId = null;
+    this.dragStartCameraId = undefined;
+    this.didMove = false;
+    this.isActivelyDragging = false;
+  }
+
+  private releaseCaptureSafe(pointerId: number): void {
+    try {
+      if (this.lanesEl?.hasPointerCapture(pointerId)) {
+        this.lanesEl.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // Ignore release errors when pointer is already detached.
+    }
   }
 
   private getDisplayedCameras(): ProtectCamera[] {
@@ -527,42 +631,122 @@ export class UptTimelineCanvas extends LitElement {
   }
 
   private handlePointerDown(e: PointerEvent): void {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    this.lanesEl?.setPointerCapture(e.pointerId);
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    // A mouse only ever has one active pointer; clear any stale pointer records.
+    if (e.pointerType === "mouse") {
+      this.activePointers.clear();
+    }
+
+    try {
+      this.lanesEl?.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointer capture support.
+    }
+
     this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (this.activePointers.size === 2) {
+    // Two-finger pinch-to-zoom on touch devices
+    if (this.activePointers.size >= 2) {
       const pts = Array.from(this.activePointers.values());
-      this.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      this.pinchStartDist = Math.max(
+        12,
+        Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      );
       this.pinchStartSpan = this.viewEnd - this.viewStart;
-      this.isDragging = false;
+      this.gestureMode = "pinch";
+      this.dragPointerId = null;
+      this.dragStartEventId = null;
+      this.didMove = true;
+      this.lastTapTime = 0;
+      this.isActivelyDragging = false;
+      this.hoveredEvent = null;
       return;
     }
 
-    this.isDragging = true;
+    const target = e.target as HTMLElement | null;
+    const laneEl = target?.closest<HTMLElement>(".lane");
+    const barEl = target?.closest<HTMLElement>(".event-bar");
+    this.dragStartCameraId = laneEl?.dataset.cameraId || undefined;
+    this.dragStartEventId = barEl?.dataset.eventId || null;
+
+    const now = Date.now();
+    const isDoubleTap =
+      !this.dragStartEventId &&
+      now - this.lastTapTime < 340 &&
+      Math.hypot(e.clientX - this.lastTapX, e.clientY - this.lastTapY) < 44;
+
+    this.dragPointerId = e.pointerId;
     this.didMove = false;
+    this.hoveredEvent = null;
+
+    if (isDoubleTap) {
+      this.gestureMode = "double-tap-zoom";
+      this.doubleTapStartY = e.clientY;
+      this.doubleTapStartSpan = this.viewEnd - this.viewStart;
+      this.isActivelyDragging = true;
+      return;
+    }
+
+    this.gestureMode = "scrub";
     this.dragStartX = e.clientX;
     this.dragStartTime = this.isLive ? this.nowMs : this.playheadMs;
+    this.isActivelyDragging = true;
   }
 
   private handlePointerMove(e: PointerEvent): void {
+    // Safety net: if mouse button was released outside our capture lifecycle, end immediately.
+    if (e.pointerType === "mouse" && e.buttons === 0 && this.gestureMode !== "none") {
+      this.handlePointerCancel(e);
+      return;
+    }
+
     if (this.activePointers.has(e.pointerId)) {
       this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    if (this.activePointers.size === 2 && this.pinchStartDist > 10) {
-      const pts = Array.from(this.activePointers.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const scale = this.pinchStartDist / Math.max(10, dist);
+    if (this.gestureMode === "pinch") {
+      if (this.activePointers.size >= 2 && this.pinchStartDist >= 12) {
+        const pts = Array.from(this.activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const scale = this.pinchStartDist / Math.max(12, dist);
+        const targetSpan = Math.max(
+          MIN_WINDOW_MS,
+          Math.min(MAX_WINDOW_MS, this.pinchStartSpan * scale)
+        );
+        this.emit("zoom-change", { targetSpanMs: targetSpan, anchorRatio: 0.5 });
+      }
+      return;
+    }
+
+    if (
+      this.gestureMode === "double-tap-zoom" &&
+      e.pointerId === this.dragPointerId
+    ) {
+      const dy = e.clientY - this.doubleTapStartY;
+      if (Math.abs(dy) > 5) {
+        this.didMove = true;
+      }
+      if (!this.didMove) return;
+
+      // Drag down to zoom in, drag up to zoom out (Google Maps / Apple Maps convention).
+      const factor = Math.pow(2, -dy / 90);
       const targetSpan = Math.max(
         MIN_WINDOW_MS,
-        Math.min(MAX_WINDOW_MS, this.pinchStartSpan * scale)
+        Math.min(MAX_WINDOW_MS, this.doubleTapStartSpan * factor)
       );
       this.emit("zoom-change", { targetSpanMs: targetSpan, anchorRatio: 0.5 });
       return;
     }
 
-    if (!this.isDragging || !this.lanesEl) return;
+    if (
+      this.gestureMode !== "scrub" ||
+      e.pointerId !== this.dragPointerId ||
+      !this.lanesEl
+    ) {
+      return;
+    }
+
     const dx = e.clientX - this.dragStartX;
     if (Math.abs(dx) > 4) {
       this.didMove = true;
@@ -573,18 +757,72 @@ export class UptTimelineCanvas extends LitElement {
     const span = this.viewEnd - this.viewStart;
     // Direct-manipulation tape physics: dragging right glides earlier footage under the center needle.
     const deltaMs = -(dx / width) * span;
-    const nextPlayhead = Math.min(this.nowMs, Math.max(0, this.dragStartTime + deltaMs));
-    this.emit("scrub-move", { playheadMs: Math.round(nextPlayhead), panDeltaMs: deltaMs });
+    const nextPlayhead = Math.min(
+      this.nowMs,
+      Math.max(0, this.dragStartTime + deltaMs)
+    );
+    this.emit("scrub-move", {
+      playheadMs: Math.round(nextPlayhead),
+      panDeltaMs: deltaMs,
+    });
   }
 
-  private handlePointerUp(e: PointerEvent, laneCameraId?: string): void {
+  private handlePointerUp(e: PointerEvent): void {
+    this.releaseCaptureSafe(e.pointerId);
     this.activePointers.delete(e.pointerId);
-    if (!this.isDragging) return;
-    this.isDragging = false;
 
-    if (this.didMove) {
+    if (this.gestureMode === "pinch") {
+      if (this.activePointers.size === 0) {
+        this.resetGestureState();
+      }
+      return;
+    }
+
+    if (
+      this.gestureMode === "double-tap-zoom" &&
+      e.pointerId === this.dragPointerId
+    ) {
+      const moved = this.didMove;
+      this.lastTapTime = 0;
+      this.resetGestureState();
+      if (!moved) {
+        // Quick double-tap without drag zooms in 2x around the current focus.
+        const currentSpan = this.viewEnd - this.viewStart;
+        const targetSpan = Math.max(MIN_WINDOW_MS, currentSpan * 0.5);
+        this.emit("zoom-change", { targetSpanMs: targetSpan, anchorRatio: 0.5 });
+      }
+      return;
+    }
+
+    if (this.gestureMode !== "scrub" || e.pointerId !== this.dragPointerId) {
+      if (this.activePointers.size === 0) {
+        this.resetGestureState();
+      }
+      return;
+    }
+
+    const moved = this.didMove;
+    const eventId = this.dragStartEventId;
+    const cameraId = this.dragStartCameraId;
+    this.resetGestureState();
+
+    if (moved) {
+      this.lastTapTime = 0;
       this.emit("scrub-end", { playheadMs: this.playheadMs });
       return;
+    }
+
+    // Single tap/click: record tap for double-tap-and-drag zoom, then select event or seek.
+    this.lastTapTime = Date.now();
+    this.lastTapX = e.clientX;
+    this.lastTapY = e.clientY;
+
+    if (eventId) {
+      const ev = this.eventLookup.get(eventId);
+      if (ev) {
+        this.emit("select-event", { event: ev });
+        return;
+      }
     }
 
     if (!this.lanesEl) return;
@@ -594,16 +832,29 @@ export class UptTimelineCanvas extends LitElement {
       this.nowMs,
       Math.max(0, ratioToTime(ratio, this.viewStart, this.viewEnd))
     );
-    this.emit("seek-time", { playheadMs: clickedMs, cameraId: laneCameraId });
+    this.emit("seek-time", { playheadMs: clickedMs, cameraId });
   }
 
-  private handleEventClick(e: Event, ev: TimelineEvent): void {
-    e.stopPropagation();
-    this.emit("select-event", { event: ev });
+  private handlePointerCancel(e: PointerEvent): void {
+    this.releaseCaptureSafe(e.pointerId);
+    this.activePointers.delete(e.pointerId);
+    const shouldEndScrub =
+      this.gestureMode === "scrub" &&
+      e.pointerId === this.dragPointerId &&
+      this.didMove;
+
+    if (this.activePointers.size === 0 || e.pointerId === this.dragPointerId) {
+      this.resetGestureState();
+    }
+
+    if (shouldEndScrub) {
+      this.emit("scrub-end", { playheadMs: this.playheadMs });
+    }
   }
 
   private handleEventHover(e: MouseEvent, ev: TimelineEvent | null): void {
     if ("ontouchstart" in window && ev !== null) return;
+    if (this.isActivelyDragging && ev !== null) return;
     this.hoveredEvent = ev;
     this.hoverThumbFailed = false;
     this.hoverX = Math.min(window.innerWidth - 245, Math.max(12, e.clientX - 115));
@@ -628,47 +879,90 @@ export class UptTimelineCanvas extends LitElement {
     this.emit("jump-to-time", { timeMs: target });
   }
 
+  private handleToggleCollapse(): void {
+    if (!this.collapsed) {
+      this.zoomMenuOpen = false;
+      this.jumpSheetOpen = false;
+      this.hoveredEvent = null;
+    }
+    this.emit("toggle-collapse");
+  }
+
   protected render() {
     const lanes = this.getDisplayedCameras();
     const ticks = generateTicks(this.viewStart, this.viewEnd, this.canvasWidth);
     const filteredEvents = filterEvents(this.events, this.activeFilters);
-    const span = Math.max(1, this.viewEnd - this.viewStart);
     const nowRatio = timeToRatio(this.nowMs, this.viewStart, this.viewEnd);
     const focusMs = this.isLive ? this.nowMs : this.playheadMs;
 
+    this.eventLookup.clear();
+    for (const ev of filteredEvents) {
+      this.eventLookup.set(ev.id, ev);
+    }
+
     const laneMinHeight =
       lanes.length > 1
-        ? Math.max(52, Math.floor(this.heightPx / lanes.length))
-        : Math.max(60, Math.min(84, this.heightPx - 64));
+        ? Math.max(54, Math.floor(this.heightPx / lanes.length))
+        : Math.max(60, Math.min(92, this.heightPx - 58));
 
     const futureLeftPct = Math.max(0, Math.min(100, nowRatio * 100));
     const dateVal = toLocalDateInputValue(focusMs);
     const timeVal = toLocalTimeInputValue(focusMs);
 
     return html`
-      <div class="scrubber-section">
+      <div class="scrubber-section ${this.collapsed ? "collapsed" : ""}">
         <div class="scrubber-header">
           <div class="header-left">
-            <button
-              type="button"
-              class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
-              aria-expanded=${String(this.zoomMenuOpen)}
-              aria-label="Timeline zoom range"
-              @click=${() => {
-                this.zoomMenuOpen = !this.zoomMenuOpen;
-                if (this.zoomMenuOpen) this.jumpSheetOpen = false;
-              }}
-            >
-              <span>${this.activeZoom ?? "Zoom"}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d=${UI_ICONS.chevronDown}></path>
-              </svg>
-            </button>
+            ${this.collapsed
+              ? html`
+                  <button
+                    type="button"
+                    class="header-pill-btn"
+                    aria-expanded="false"
+                    aria-label="Expand timeline scrub bar"
+                    @click=${this.handleToggleCollapse}
+                  >
+                    <span>Timeline</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.chevronDown}></path>
+                    </svg>
+                  </button>
+                `
+              : html`
+                  <button
+                    type="button"
+                    class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
+                    aria-expanded=${String(this.zoomMenuOpen)}
+                    aria-label="Timeline zoom range"
+                    @click=${() => {
+                      this.zoomMenuOpen = !this.zoomMenuOpen;
+                      if (this.zoomMenuOpen) this.jumpSheetOpen = false;
+                    }}
+                  >
+                    <span>${this.activeZoom ?? "Zoom"}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.chevronDown}></path>
+                    </svg>
+                  </button>
+                `}
           </div>
 
-          <div class="timestamp-pill" title=${formatTimeFull(focusMs)}>
-            ${formatCenterTimestamp(focusMs, this.nowMs)}
-          </div>
+          ${this.collapsed
+            ? html`
+                <button
+                  type="button"
+                  class="timestamp-pill"
+                  title=${`${formatTimeFull(focusMs)} — Click to expand timeline`}
+                  @click=${this.handleToggleCollapse}
+                >
+                  ${formatCenterTimestamp(focusMs, this.nowMs)}
+                </button>
+              `
+            : html`
+                <div class="timestamp-pill" title=${formatTimeFull(focusMs)}>
+                  ${formatCenterTimestamp(focusMs, this.nowMs)}
+                </div>
+              `}
 
           <div class="header-right">
             ${!this.isLive
@@ -684,25 +978,49 @@ export class UptTimelineCanvas extends LitElement {
                   </button>
                 `
               : nothing}
+            ${!this.collapsed
+              ? html`
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only ${this.jumpSheetOpen
+                      ? "active"
+                      : ""}"
+                    aria-expanded=${String(this.jumpSheetOpen)}
+                    aria-label="Jump to date and time"
+                    title="Jump to date & time"
+                    @click=${() => {
+                      this.jumpSheetOpen = !this.jumpSheetOpen;
+                      if (this.jumpSheetOpen) this.zoomMenuOpen = false;
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.calendarClock}></path>
+                    </svg>
+                  </button>
+                `
+              : nothing}
             <button
               type="button"
-              class="header-pill-btn ${this.jumpSheetOpen ? "active" : ""}"
-              aria-expanded=${String(this.jumpSheetOpen)}
-              aria-label="Jump to date and time"
-              title="Jump to date & time"
-              @click=${() => {
-                this.jumpSheetOpen = !this.jumpSheetOpen;
-                if (this.jumpSheetOpen) this.zoomMenuOpen = false;
-              }}
+              class="header-pill-btn icon-only"
+              aria-expanded=${String(!this.collapsed)}
+              aria-label=${this.collapsed
+                ? "Expand scrub bar"
+                : "Collapse scrub bar"}
+              title=${this.collapsed
+                ? "Expand scrub bar"
+                : "Collapse scrub bar"}
+              @click=${this.handleToggleCollapse}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d=${UI_ICONS.calendarClock}></path>
+                <path
+                  d=${this.collapsed ? UI_ICONS.chevronDown : UI_ICONS.chevronUp}
+                ></path>
               </svg>
             </button>
           </div>
         </div>
 
-        ${this.zoomMenuOpen
+        ${!this.collapsed && this.zoomMenuOpen
           ? html`
               <div class="inline-sheet">
                 <div class="sheet-row">
@@ -745,7 +1063,7 @@ export class UptTimelineCanvas extends LitElement {
             `
           : nothing}
 
-        ${this.jumpSheetOpen
+        ${!this.collapsed && this.jumpSheetOpen
           ? html`
               <div class="inline-sheet">
                 <div class="sheet-row">
@@ -838,125 +1156,159 @@ export class UptTimelineCanvas extends LitElement {
             `
           : nothing}
 
-        <div class="timeline-well">
-          <div class="axis-row">
-            ${ticks.map(
-              (tick) => html`
-                <div
-                  class="tick ${tick.major ? "major" : ""}"
-                  style="left: ${(tick.ratio * 100).toFixed(4)}%"
-                >
-                  ${tick.label
-                    ? html`<span class="tick-label">${tick.label}</span>`
-                    : nothing}
+        ${!this.collapsed
+          ? html`
+              <div class="timeline-well">
+                <div class="axis-row">
+                  ${ticks.map(
+                    (tick) => html`
+                      <div
+                        class="tick ${tick.major ? "major" : ""}"
+                        style="left: ${(tick.ratio * 100).toFixed(4)}%"
+                      >
+                        ${tick.label
+                          ? html`<span class="tick-label">${tick.label}</span>`
+                          : nothing}
+                      </div>
+                    `
+                  )}
                 </div>
-              `
-            )}
-          </div>
 
-          <div
-            class="lanes-area"
-            style="max-height: ${Math.max(120, this.heightPx)}px"
-            @wheel=${this.handleWheel}
-            @pointerdown=${this.handlePointerDown}
-            @pointermove=${this.handlePointerMove}
-            @pointercancel=${() => {
-              this.isDragging = false;
-              this.activePointers.clear();
-            }}
-          >
-            ${lanes.map((cam) => {
-              const camEvents = filteredEvents.filter(
-                (ev) => ev.camera_id === cam.camera_id || ev.entity_id === cam.entity_id
-              );
-              const showLaneBadge = lanes.length > 1;
-              return html`
                 <div
-                  class="lane ${cam.camera_id === this.activeCameraId && lanes.length > 1
-                    ? "focused"
-                    : ""}"
-                  style="min-height: ${laneMinHeight}px"
-                  @pointerup=${(e: PointerEvent) =>
-                    this.handlePointerUp(e, cam.camera_id)}
+                  class="lanes-area ${this.isActivelyDragging ? "dragging" : ""}"
+                  style="max-height: ${Math.max(120, this.heightPx)}px"
+                  @wheel=${this.handleWheel}
+                  @pointerdown=${this.handlePointerDown}
+                  @pointermove=${this.handlePointerMove}
+                  @pointerup=${this.handlePointerUp}
+                  @pointercancel=${this.handlePointerCancel}
+                  @lostpointercapture=${this.handlePointerCancel}
                 >
-                  ${showLaneBadge
-                    ? html`
-                        <div class="lane-label">
-                          <span
-                            class="lane-dot ${cam.is_connected ? "" : "offline"}"
-                          ></span>
-                          <span>${cam.name}</span>
-                        </div>
-                      `
-                    : nothing}
-
-                  ${this.dataMode === "enhanced" && cam.is_recording
-                    ? html`<div
-                        class="recording-bar"
-                        style="width: ${futureLeftPct.toFixed(2)}%"
-                      ></div>`
-                    : nothing}
-
-                  ${camEvents.map((ev) => {
-                    const leftPct = Math.max(
-                      0,
-                      timeToRatio(ev.start, this.viewStart, this.viewEnd) * 100
+                  ${lanes.map((cam) => {
+                    const camEvents = filteredEvents.filter(
+                      (ev) =>
+                        ev.camera_id === cam.camera_id ||
+                        ev.entity_id === cam.entity_id
                     );
-                    const widthPct = Math.max(
-                      0.5,
-                      ((Math.min(ev.end, this.viewEnd) -
-                        Math.max(ev.start, this.viewStart)) /
-                        span) *
-                        100
+                    const tracks = buildTimelineTracks(
+                      camEvents,
+                      this.activeFilters,
+                      this.viewStart,
+                      this.viewEnd,
+                      this.canvasWidth
                     );
-                    if (leftPct > 100 || leftPct + widthPct < 0) return nothing;
+                    const showLaneBadge = lanes.length > 1;
+                    const compactTracks = tracks.length > 4;
 
-                    const primary = getEventPrimaryType(ev);
-                    const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
                     return html`
                       <div
-                        class="event-marker"
-                        style="left: ${leftPct.toFixed(3)}%; width: ${widthPct.toFixed(
-                          3
-                        )}%; background: ${meta.color};"
-                        @pointerdown=${(e: Event) => e.stopPropagation()}
-                        @pointerup=${(e: Event) => e.stopPropagation()}
-                        @click=${(e: Event) => this.handleEventClick(e, ev)}
-                        @mousemove=${(e: MouseEvent) => this.handleEventHover(e, ev)}
-                        @mouseleave=${(e: MouseEvent) => this.handleEventHover(e, null)}
+                        class="lane ${showLaneBadge ? "has-badge" : ""} ${cam.camera_id ===
+                          this.activeCameraId && lanes.length > 1
+                          ? "focused"
+                          : ""}"
+                        data-camera-id=${cam.camera_id}
+                        style="min-height: ${laneMinHeight}px"
                       >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d=${meta.iconPath}></path>
-                        </svg>
+                        ${showLaneBadge
+                          ? html`
+                              <div class="lane-label">
+                                <span
+                                  class="lane-dot ${cam.is_connected ? "" : "offline"}"
+                                ></span>
+                                <span>${cam.name}</span>
+                              </div>
+                            `
+                          : nothing}
+
+                        ${this.dataMode === "enhanced" && cam.is_recording
+                          ? html`<div
+                              class="recording-bar"
+                              style="width: ${futureLeftPct.toFixed(2)}%"
+                            ></div>`
+                          : nothing}
+
+                        <div class="track-stack">
+                          ${tracks.map((track) => {
+                            const meta =
+                              DETECTION_META[track.type] ?? DETECTION_META.motion;
+                            const trackHeight = track.hasIcons
+                              ? compactTracks
+                                ? 14
+                                : 16
+                              : compactTracks
+                                ? 5
+                                : 7;
+
+                            return html`
+                              <div
+                                class="detection-track"
+                                style="height: ${trackHeight}px"
+                                data-track-type=${track.type}
+                              >
+                                ${track.segments.map((seg) => {
+                                  const isActive =
+                                    seg.event.id === this.activeEventId;
+                                  return html`
+                                    <div
+                                      class="event-bar ${isActive ? "active" : ""}"
+                                      data-event-id=${seg.event.id}
+                                      style="left: ${seg.leftPct.toFixed(
+                                        3
+                                      )}%; width: max(3px, ${seg.widthPct.toFixed(
+                                        3
+                                      )}%); background: ${meta.color}; --bar-color: ${meta.color};"
+                                      @mousemove=${(e: MouseEvent) =>
+                                        this.handleEventHover(e, seg.event)}
+                                      @mouseleave=${(e: MouseEvent) =>
+                                        this.handleEventHover(e, null)}
+                                    >
+                                      ${seg.showIcon
+                                        ? html`
+                                            <svg
+                                              viewBox="0 0 24 24"
+                                              aria-hidden="true"
+                                            >
+                                              <path d=${meta.iconPath}></path>
+                                            </svg>
+                                          `
+                                        : nothing}
+                                    </div>
+                                  `;
+                                })}
+                              </div>
+                            `;
+                          })}
+                        </div>
                       </div>
                     `;
                   })}
+
+                  ${futureLeftPct < 100
+                    ? html`<div
+                        class="future-shade"
+                        style="left: ${futureLeftPct.toFixed(3)}%"
+                      ></div>`
+                    : nothing}
+
+                  ${nowRatio >= 0 && nowRatio <= 1
+                    ? html`<div
+                        class="now-marker"
+                        style="left: ${(nowRatio * 100).toFixed(3)}%"
+                      ></div>`
+                    : nothing}
                 </div>
-              `;
-            })}
 
-            ${futureLeftPct < 100
-              ? html`<div
-                  class="future-shade"
-                  style="left: ${futureLeftPct.toFixed(3)}%"
-                ></div>`
-              : nothing}
-
-            ${nowRatio >= 0 && nowRatio <= 1
-              ? html`<div
-                  class="now-marker"
-                  style="left: ${(nowRatio * 100).toFixed(3)}%"
-                ></div>`
-              : nothing}
-          </div>
-
-          <div class="center-needle">
-            <div class="center-needle-cap"></div>
-          </div>
-        </div>
+                <div class="center-needle">
+                  <div class="center-needle-cap"></div>
+                </div>
+              </div>
+            `
+          : nothing}
       </div>
 
-      ${this.hoveredEvent ? this.renderHoverTooltip(this.hoveredEvent) : nothing}
+      ${!this.collapsed && this.hoveredEvent
+        ? this.renderHoverTooltip(this.hoveredEvent)
+        : nothing}
     `;
   }
 

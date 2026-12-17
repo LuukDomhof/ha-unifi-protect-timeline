@@ -275,9 +275,40 @@ export class UnifiProtectTimelineCardEditor extends LitElement {
                 })}
             />
           </div>
+
+          <div class="field" style="flex:1">
+            <label>Default Detections Layout</label>
+            <select
+              .value=${this._config.detections_view ??
+              (this._config.show_event_drawer ? "list" : "strip")}
+              @change=${(e: Event) => {
+                const view = (e.target as HTMLSelectElement).value as
+                  | "strip"
+                  | "list";
+                this.updateConfig({
+                  detections_view: view,
+                  show_event_drawer: view === "list",
+                });
+              }}
+            >
+              <option value="strip">Strip (Horizontal Filmstrip)</option>
+              <option value="list">List (Vertical Drawer)</option>
+            </select>
+          </div>
         </div>
 
         <div class="field">
+          <label class="check-item">
+            <input
+              type="checkbox"
+              .checked=${Boolean(this._config.timeline_collapsed)}
+              @change=${(e: Event) =>
+                this.updateConfig({
+                  timeline_collapsed: (e.target as HTMLInputElement).checked,
+                })}
+            />
+            <span>Collapse timeline scrub bar by default</span>
+          </label>
           <label class="check-item">
             <input
               type="checkbox"
@@ -287,18 +318,7 @@ export class UnifiProtectTimelineCardEditor extends LitElement {
                   show_filmstrip: (e.target as HTMLInputElement).checked,
                 })}
             />
-            <span>Show recent detections filmstrip</span>
-          </label>
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${Boolean(this._config.show_event_drawer)}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  show_event_drawer: (e.target as HTMLInputElement).checked,
-                })}
-            />
-            <span>Show detections as expanded list by default</span>
+            <span>Show recent detections section</span>
           </label>
         </div>
 

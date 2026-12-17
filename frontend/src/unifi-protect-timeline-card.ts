@@ -58,6 +58,7 @@ export class UnifiProtectTimelineCard extends LitElement {
   @state() private events: TimelineEvent[] = [];
   @state() private activeFilters: FilterValue[] = ["all"];
   @state() private drawerOpen = false;
+  @state() private timelineCollapsed = false;
   @state() private isLive = true;
   @state() private playing = true;
   @state() private activeEventId: string | null = null;
@@ -103,7 +104,9 @@ export class UnifiProtectTimelineCard extends LitElement {
       default_zoom: "1h",
       playback_quality: "auto",
       show_filmstrip: true,
+      detections_view: "strip",
       show_event_drawer: false,
+      timeline_collapsed: false,
       timeline_height: 150,
     };
   }
@@ -117,12 +120,17 @@ export class UnifiProtectTimelineCard extends LitElement {
       default_zoom: "1h",
       playback_quality: "auto",
       show_filmstrip: true,
+      detections_view: "strip",
+      timeline_collapsed: false,
       timeline_height: 150,
       ...config,
     };
     this.activeZoom = zoom;
     this.spanMs = span;
-    this.drawerOpen = Boolean(config.show_event_drawer);
+    this.drawerOpen = config.detections_view
+      ? config.detections_view === "list"
+      : Boolean(config.show_event_drawer);
+    this.timelineCollapsed = Boolean(config.timeline_collapsed);
     this.nowMs = now;
     this.playheadMs = now;
     this.playing = true;
@@ -134,8 +142,9 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   getCardSize(): number {
-    if (this.drawerOpen) return 9;
-    return this.config.show_filmstrip === false ? 6 : 8;
+    let size = this.drawerOpen ? 9 : this.config.show_filmstrip === false ? 6 : 8;
+    if (this.timelineCollapsed) size -= 2;
+    return Math.max(4, size);
   }
 
   getGridOptions() {
@@ -593,6 +602,7 @@ export class UnifiProtectTimelineCard extends LitElement {
           .mode=${this.config.mode ?? "single"}
           .events=${this.events}
           .activeFilters=${this.activeFilters}
+          .activeEventId=${this.activeEventId}
           .viewStart=${this.viewStart}
           .viewEnd=${this.viewEnd}
           .playheadMs=${this.playheadMs}
@@ -601,6 +611,10 @@ export class UnifiProtectTimelineCard extends LitElement {
           .activeZoom=${this.activeZoom}
           .heightPx=${this.config.timeline_height ?? 150}
           .dataMode=${this.dataMode}
+          .collapsed=${this.timelineCollapsed}
+          @toggle-collapse=${() => {
+            this.timelineCollapsed = !this.timelineCollapsed;
+          }}
           @zoom-change=${(e: CustomEvent<{ targetSpanMs: number }>) =>
             this.handleZoomChange(e.detail.targetSpanMs)}
           @select-zoom=${(e: CustomEvent<{ preset: ZoomPreset }>) =>

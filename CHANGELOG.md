@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.4] - 2026-12-17
+
+### Added
+- **Notched Playback Speed Slider Popover**: Tapping the playback speed button (`1x`) now opens a floating glass popover with a notched range slider and direct-tap speed buttons (`0.5x`, `1x`, `2x`, `4x`, `8x`), so you can jump straight to any speed without cycling through every option.
+- **Collapsible Timeline Scrub Bar**: Added a collapse/expand toggle in the scrubber header and a `timeline_collapsed` card option (plus visual editor checkbox) to control whether the scrub bar starts collapsed by default.
+- **Double-Tap-and-Drag Zoom**: Added smooth vertical double-tap-and-drag zoom (drag down to zoom in, drag up to zoom out) alongside fixed two-finger pinch-to-zoom on touch devices.
+- **`detections_view` Card Setting**: Added an explicit `detections_view` (`strip` | `list`) setting in YAML and the visual card editor with horizontal **Strip** as the default.
+
+### Changed
+- **Multi-Track Timeline Detection Lines**: Replaced oversized overlapping detection circles on the timeline with stacked, color-coded horizontal tracks (one track per detection type) sized accurately to event duration (`min-width: 3px`) so simultaneous overlapping detections remain visible side-by-side; detection icons now render inline only when zoomed in or wide enough (`>= 22px`).
+
+### Fixed
+- **Desktop Sticky Playhead**: Moved `pointerup`, `pointercancel`, and `lostpointercapture` listeners directly onto the pointer-capturing `.lanes-area` container so releasing the mouse button cleanly ends scrubbing every time.
+- **Mobile Phantom Zoom & Broken Pinch**: Eliminated stale pointer ID leaks caused by the missing `pointerup` handler on `.lanes-area` (which previously turned subsequent single-finger scrubs into unintended pinch zooms and broke two-finger pinching), and applied `touch-action: none` directly on the scrub lanes.
+- **Desktop Detections Strip Scrolling**: Enabled horizontal scrolling on the detections filmstrip on desktop via mouse wheel, mouse click-and-drag, floating left/right scroll buttons, and a subtle fine-pointer scrollbar (plus mouse-wheel horizontal scrolling on the filter chips row).
+- **Detections Strip Left Padding**: Added `scroll-padding-inline: 12px` so scroll-snap no longer clips the `12px` left padding on the first detection card.
+
 ## [0.1.0-beta.3] - 2026-12-17
 
 ### Changed

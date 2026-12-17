@@ -207,6 +207,15 @@ export class UptControlsBar extends LitElement {
     }
   }
 
+  private handleFilterWheel(e: WheelEvent): void {
+    const el = e.currentTarget as HTMLElement | null;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  }
+
   protected render() {
     const isAllActive =
       this.activeFilters.length === 0 || this.activeFilters.includes("all");
@@ -295,7 +304,12 @@ export class UptControlsBar extends LitElement {
           </button>
         </div>
 
-        <div class="filter-strip" role="group" aria-label="Detection filters">
+        <div
+          class="filter-strip"
+          role="group"
+          aria-label="Detection filters"
+          @wheel=${this.handleFilterWheel}
+        >
           <button
             type="button"
             class="chip ${isAllActive ? "all-active" : ""}"

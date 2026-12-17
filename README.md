@@ -80,7 +80,10 @@ timeline_height: 240
 | `default_zoom` | `'24h' \| '6h' \| '1h' \| '15m' \| '5m'` | `'1h'` | Initial timeline time span. |
 | `playback_quality` | `'auto' \| 'high' \| 'medium' \| 'low'` | `'auto'` | `'auto'` uses low/medium stream while scrubbing and high stream during playback. |
 | `visible_filters` | `string[]` | All core filters | Which detection filter chips appear in the controls bar. |
-| `show_event_drawer` | `boolean` | `false` | Whether the collapsible filtered event list starts expanded. |
+| `show_filmstrip` | `boolean` | `true` | Whether to display the recent detections section below the controls bar. |
+| `detections_view` | `'strip' \| 'list'` | `'strip'` | Default layout for the detections section (`strip` filmstrip or `list` drawer). |
+| `show_event_drawer` | `boolean` | `false` | Legacy alias for starting detections in expanded list mode when `detections_view` is unset. |
+| `timeline_collapsed` | `boolean` | `false` | Whether the timeline scrub bar starts collapsed by default. |
 | `timeline_height` | `number` | `150` | Timeline canvas height in pixels. |
 | `title` | `string` | `""` | Optional card header title. |
 
