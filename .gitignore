@@ -1,0 +1,24 @@
+# Dependencies & build caches
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# Note: Do NOT ignore custom_components/unifi_protect_timeline/www/unifi-protect-timeline-card.js
+# HACS installs directly from git without running npm run build.
