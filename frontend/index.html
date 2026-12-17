@@ -7,34 +7,43 @@
     <style>
       :root {
         --ha-card-background: #ffffff;
-        --secondary-background-color: #f1f5f9;
-        --primary-text-color: #0f172a;
-        --secondary-text-color: #475569;
+        --card-background-color: #ffffff;
+        --secondary-background-color: rgba(0, 0, 0, 0.045);
+        --primary-text-color: #212121;
+        --secondary-text-color: #6b7280;
         --primary-color: #03a9f4;
-        --divider-color: rgba(15, 23, 42, 0.14);
-        --page-bg: #e2e8f0;
+        --text-primary-color: #ffffff;
+        --divider-color: rgba(0, 0, 0, 0.1);
+        --ha-card-border-color: rgba(0, 0, 0, 0.08);
+        --ha-card-border-radius: 12px;
+        --ha-card-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        --page-bg: #f5f5f5;
       }
 
       body.dark {
-        --ha-card-background: #111827;
-        --secondary-background-color: #1f2937;
-        --primary-text-color: #f8fafc;
-        --secondary-text-color: #94a3b8;
-        --primary-color: #38bdf8;
-        --divider-color: rgba(248, 250, 252, 0.14);
-        --page-bg: #030712;
+        --ha-card-background: #1c1c1c;
+        --card-background-color: #1c1c1c;
+        --secondary-background-color: rgba(255, 255, 255, 0.06);
+        --primary-text-color: #e1e1e1;
+        --secondary-text-color: #9b9b9b;
+        --primary-color: #41bdf5;
+        --text-primary-color: #062533;
+        --divider-color: rgba(225, 225, 225, 0.12);
+        --ha-card-border-color: rgba(225, 225, 225, 0.1);
+        --ha-card-box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        --page-bg: #111111;
       }
 
       body {
         margin: 0;
-        padding: 20px;
+        padding: 16px;
         background: var(--page-bg);
         color: var(--primary-text-color);
-        font-family: system-ui, -apple-system, sans-serif;
+        font-family: Roboto, system-ui, -apple-system, sans-serif;
       }
 
       .toolbar {
-        max-width: 1120px;
+        max-width: 960px;
         margin: 0 auto 16px;
         display: flex;
         flex-wrap: wrap;
@@ -42,45 +51,62 @@
         align-items: center;
         justify-content: space-between;
         padding: 10px 14px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--ha-card-background);
-        border: 1px solid var(--divider-color);
+        border: 1px solid var(--ha-card-border-color);
       }
 
       .toolbar button {
-        padding: 6px 12px;
-        border-radius: 8px;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
         border: 1px solid var(--divider-color);
         background: var(--secondary-background-color);
         color: var(--primary-text-color);
         cursor: pointer;
-        font-weight: 600;
+        font-weight: 500;
+        font-size: 13px;
       }
 
       .preview-grid {
-        max-width: 1120px;
+        max-width: 960px;
         margin: 0 auto;
-        display: grid;
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
         gap: 16px;
       }
 
+      #card-host {
+        width: 100%;
+        max-width: 390px;
+        transition: max-width 0.2s ease;
+      }
+
+      #card-host.desktop {
+        max-width: 960px;
+      }
+
       .editor-panel {
+        width: 100%;
+        max-width: 560px;
         padding: 16px;
         border-radius: 12px;
         background: var(--ha-card-background);
-        border: 1px solid var(--divider-color);
+        border: 1px solid var(--ha-card-border-color);
+        box-sizing: border-box;
       }
     </style>
   </head>
-  <body>
+  <body class="dark">
     <div class="toolbar">
-      <strong>UniFi Protect Timeline — Local Dev Preview</strong>
+      <strong>UniFi Protect Timeline — Dev Preview</strong>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="toggle-theme">Toggle Dark/Light</button>
+        <button id="toggle-viewport">Width: Mobile (390px)</button>
+        <button id="toggle-theme">Theme: HA Dark</button>
         <button id="toggle-mode">Mode: Single</button>
         <button id="toggle-data">Data: Enhanced</button>
-        <button id="toggle-editor">Toggle Visual Editor</button>
+        <button id="toggle-editor">Editor</button>
       </div>
     </div>
 
@@ -93,14 +119,15 @@
       import "/src/unifi-protect-timeline-card.ts";
       import { createMockHass } from "/src/dev/mock-hass.ts";
 
-      let darkMode = false;
+      let darkMode = true;
+      let desktopWidth = false;
       let viewMode = "single";
       let dataMode = "enhanced";
       let showEditor = false;
 
       let config = {
         type: "custom:unifi-protect-timeline-card",
-        title: "UniFi Protect Timeline (Preview)",
+        title: "Front Doorbell",
         camera: "camera.front_door_high",
         cameras: [
           "camera.front_door_high",
@@ -111,8 +138,9 @@
         show_live_grid: true,
         default_zoom: "1h",
         playback_quality: "auto",
-        show_event_drawer: true,
-        timeline_height: 180,
+        show_filmstrip: true,
+        show_event_drawer: false,
+        timeline_height: 150,
       };
 
       const cardHost = document.getElementById("card-host");
@@ -120,6 +148,7 @@
 
       function renderPreview() {
         document.body.classList.toggle("dark", darkMode);
+        cardHost.classList.toggle("desktop", desktopWidth);
         const hass = createMockHass(dataMode, darkMode);
 
         cardHost.innerHTML = "";
@@ -143,8 +172,15 @@
         }
       }
 
-      document.getElementById("toggle-theme").addEventListener("click", () => {
+      document.getElementById("toggle-viewport").addEventListener("click", (e) => {
+        desktopWidth = !desktopWidth;
+        e.target.textContent = desktopWidth ? "Width: Desktop (960px)" : "Width: Mobile (390px)";
+        cardHost.classList.toggle("desktop", desktopWidth);
+      });
+
+      document.getElementById("toggle-theme").addEventListener("click", (e) => {
         darkMode = !darkMode;
+        e.target.textContent = darkMode ? "Theme: HA Dark" : "Theme: HA Light";
         renderPreview();
       });
 

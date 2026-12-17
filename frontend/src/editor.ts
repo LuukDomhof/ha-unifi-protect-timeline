@@ -275,8 +275,21 @@ export class UnifiProtectTimelineCardEditor extends LitElement {
                 })}
             />
           </div>
+        </div>
 
-          <label class="check-item" style="margin-top:16px">
+        <div class="field">
+          <label class="check-item">
+            <input
+              type="checkbox"
+              .checked=${this._config.show_filmstrip !== false}
+              @change=${(e: Event) =>
+                this.updateConfig({
+                  show_filmstrip: (e.target as HTMLInputElement).checked,
+                })}
+            />
+            <span>Show recent detections filmstrip</span>
+          </label>
+          <label class="check-item">
             <input
               type="checkbox"
               .checked=${Boolean(this._config.show_event_drawer)}
@@ -285,7 +298,7 @@ export class UnifiProtectTimelineCardEditor extends LitElement {
                   show_event_drawer: (e.target as HTMLInputElement).checked,
                 })}
             />
-            <span>Expand event drawer by default</span>
+            <span>Show detections as expanded list by default</span>
           </label>
         </div>
 

@@ -164,3 +164,44 @@ export function parseLocalDateTimeInputs(dateStr: string, timeStr: string): numb
   const parsed = new Date(`${dateStr}T${normalizedTime}:00`);
   return Number.isNaN(parsed.getTime()) ? null : parsed.getTime();
 }
+
+export function centerWindowAround(
+  centerMs: number,
+  spanMs: number
+): { start: number; end: number } {
+  const clampedSpan = Math.max(MIN_WINDOW_MS, Math.min(MAX_WINDOW_MS, spanMs));
+  const half = clampedSpan / 2;
+  const start = Math.max(0, Math.round(centerMs - half));
+  return { start, end: Math.round(start + clampedSpan) };
+}
+
+export function formatCenterTimestamp(ms: number, nowMs: number = Date.now()): string {
+  const target = new Date(ms);
+  const now = new Date(nowMs);
+  const timeStr = formatTimeShort(ms);
+
+  const sameDay =
+    target.getFullYear() === now.getFullYear() &&
+    target.getMonth() === now.getMonth() &&
+    target.getDate() === now.getDate();
+  if (sameDay) {
+    return `Today • ${timeStr}`;
+  }
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const isYesterday =
+    target.getFullYear() === yesterday.getFullYear() &&
+    target.getMonth() === yesterday.getMonth() &&
+    target.getDate() === yesterday.getDate();
+  if (isYesterday) {
+    return `Yesterday • ${timeStr}`;
+  }
+
+  const datePart = target.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+  return `${datePart} • ${timeStr}`;
+}
+

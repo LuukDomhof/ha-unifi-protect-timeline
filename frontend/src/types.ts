@@ -84,6 +84,7 @@ export interface CardConfig {
   playback_quality?: PlaybackQuality;
   visible_filters?: DetectionType[];
   show_event_drawer?: boolean;
+  show_filmstrip?: boolean;
   timeline_height?: number;
 }
 

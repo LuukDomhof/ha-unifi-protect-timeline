@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.3] - 2026-12-17
+
+### Changed
+- **Mobile-First Home Assistant UI Redesign (UniFi Mobile × HA Scrubber)**:
+  - Redesigned the video stage with an edge-to-edge 16:9 layout, floating glass camera-switcher pill/popover, 40px circular Material Design icon buttons (Mute, Fullscreen, Download, Playback Speed), and clean `LIVE` / `PLAYBACK` / `PAUSED` status badges.
+  - Upgraded the timeline to a **center-locked scrubber** with direct-manipulation thumb glide physics, shaded future region past `NOW`, inline Zoom (`24h`–`5m`) and Jump-to-Time sheets, and a `Today • HH:MM:SS` readout pill.
+  - Replaced cramped multi-row desktop buttons with a 44–48px 5-button thumb transport dock (`Prev`, `-10s`, `LIVE` / `Play-Pause`, `+10s`, `Next`) and a single-row horizontally scrollable detection filter chip strip.
+  - Added a swipeable **Recent Detections filmstrip** with a one-tap `Strip / List` view toggle and a `show_filmstrip` option in the card editor.
+  - Adopted Home Assistant semantic theme variables (`--ha-card-*`, `--ha-color-*`, `--ha-space-*`) and added `getGridOptions()` for native Home Assistant **Sections** view sizing.
+
+### Fixed
+- Fixed UniFi Protect event fetching in Enhanced Mode by calling `uiprotect`'s `get_events_raw` (with `EventType` filters) and parsing raw event dicts alongside model objects.
+- Fixed Home Assistant camera entity matching by normalizing MAC addresses across device `connections`, `identifiers`, and entity `unique_id` prefixes.
+
 ## [0.1.0-beta.2] - 2026-12-17
 
 ### Added

@@ -6,6 +6,9 @@ import "./components/timeline-canvas";
 import "./components/video-player";
 import {
   DEFAULT_VISIBLE_FILTERS,
+  MAX_WINDOW_MS,
+  MIN_WINDOW_MS,
+  UI_ICONS,
   ZOOM_ORDER,
   ZOOM_PRESETS,
 } from "./constants";
@@ -34,7 +37,7 @@ import {
   filterEvents,
   findAdjacentEvent,
 } from "./utils/events";
-import { clampWindow, panWindow, zoomWindowAround } from "./utils/time";
+import { centerWindowAround } from "./utils/time";
 
 declare global {
   interface Window {
@@ -56,9 +59,12 @@ export class UnifiProtectTimelineCard extends LitElement {
   @state() private activeFilters: FilterValue[] = ["all"];
   @state() private drawerOpen = false;
   @state() private isLive = true;
+  @state() private playing = true;
+  @state() private activeEventId: string | null = null;
   @state() private nowMs = Date.now();
-  @state() private viewStart = Date.now() - ZOOM_PRESETS["1h"];
-  @state() private viewEnd = Date.now();
+  @state() private spanMs = ZOOM_PRESETS["1h"];
+  @state() private viewStart = Date.now() - ZOOM_PRESETS["1h"] / 2;
+  @state() private viewEnd = Date.now() + ZOOM_PRESETS["1h"] / 2;
   @state() private playheadMs = Date.now();
   @state() private activeZoom: ZoomPreset | null = "1h";
 
@@ -96,6 +102,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       mode: "single",
       default_zoom: "1h",
       playback_quality: "auto",
+      show_filmstrip: true,
       show_event_drawer: false,
       timeline_height: 150,
     };
@@ -109,15 +116,17 @@ export class UnifiProtectTimelineCard extends LitElement {
       mode: "single",
       default_zoom: "1h",
       playback_quality: "auto",
+      show_filmstrip: true,
       timeline_height: 150,
       ...config,
     };
     this.activeZoom = zoom;
+    this.spanMs = span;
     this.drawerOpen = Boolean(config.show_event_drawer);
     this.nowMs = now;
-    this.viewEnd = now;
-    this.viewStart = now - span;
     this.playheadMs = now;
+    this.playing = true;
+    this.syncCenteredWindow(now);
     this.initializedHassRef = null;
     if (this.hass) {
       void this.initDataSource();
@@ -125,7 +134,16 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   getCardSize(): number {
-    return this.drawerOpen ? 8 : 6;
+    if (this.drawerOpen) return 9;
+    return this.config.show_filmstrip === false ? 6 : 8;
+  }
+
+  getGridOptions() {
+    return {
+      columns: 12,
+      min_columns: 6,
+      rows: "auto" as const,
+    };
   }
 
   connectedCallback(): void {
@@ -149,6 +167,12 @@ export class UnifiProtectTimelineCard extends LitElement {
         void this.initDataSource();
       }
     }
+  }
+
+  private syncCenteredWindow(centerMs: number): void {
+    const next = centerWindowAround(centerMs, this.spanMs);
+    this.viewStart = next.start;
+    this.viewEnd = next.end;
   }
 
   private getConfiguredEntityIds(): string[] {
@@ -192,17 +216,12 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   private handleClockTick(): void {
-    const prevNow = this.nowMs;
     const nextNow = Date.now();
-    const delta = nextNow - prevNow;
     this.nowMs = nextNow;
 
     if (this.isLive) {
       this.playheadMs = nextNow;
-      if (Math.abs(this.viewEnd - prevNow) < 10_000) {
-        this.viewStart += delta;
-        this.viewEnd += delta;
-      }
+      this.syncCenteredWindow(nextNow);
     }
   }
 
@@ -221,7 +240,10 @@ export class UnifiProtectTimelineCard extends LitElement {
         : [this.getActiveCamera()?.camera_id ?? this.cameras[0].camera_id];
 
     const span = this.viewEnd - this.viewStart;
-    const buffer = Math.min(2 * 60 * 60 * 1000, Math.round(span * 0.25));
+    const buffer = Math.min(
+      2 * 60 * 60 * 1000,
+      Math.max(30 * 60 * 1000, Math.round(span * 0.5))
+    );
     const fetchStart = Math.max(0, Math.round(this.viewStart - buffer));
     const fetchEnd = Math.round(Math.min(this.nowMs, this.viewEnd + buffer));
     const key = `${camIds.join(",")}:${Math.floor(fetchStart / 30_000)}:${Math.floor(
@@ -259,7 +281,10 @@ export class UnifiProtectTimelineCard extends LitElement {
     const channel = selectChannelForIntent(intent, quality, cam);
 
     this.isLive = false;
+    this.playing = true;
     this.playheadMs = targetMs;
+    this.activeEventId = explicitEvent?.id ?? null;
+    this.syncCenteredWindow(targetMs);
     this.activeChannel = channel;
     this.loadingChunk = true;
     this.footageGap = false;
@@ -341,6 +366,8 @@ export class UnifiProtectTimelineCard extends LitElement {
     const now = Date.now();
     this.nowMs = now;
     this.isLive = true;
+    this.playing = true;
+    this.activeEventId = null;
     this.playheadMs = now;
     this.playbackUrl = null;
     this.downloadUrl = null;
@@ -349,28 +376,14 @@ export class UnifiProtectTimelineCard extends LitElement {
     this.footageGap = false;
     this.loadingChunk = false;
     this.prefetchedChunk = null;
-    const span = this.viewEnd - this.viewStart;
-    this.viewEnd = now;
-    this.viewStart = now - span;
-    this.scheduleEventFetch();
-  }
-
-  private ensurePlayheadVisible(targetMs: number): void {
-    const span = this.viewEnd - this.viewStart;
-    if (targetMs >= this.viewStart && targetMs <= this.viewEnd) return;
-    const centered = clampWindow(
-      targetMs - span / 2,
-      targetMs + span / 2,
-      this.nowMs
-    );
-    this.viewStart = centered.start;
-    this.viewEnd = centered.end;
+    this.syncCenteredWindow(now);
     this.scheduleEventFetch();
   }
 
   private handleSelectCamera(cameraId: string): void {
     if (!cameraId || cameraId === this.activeCameraId) return;
     this.activeCameraId = cameraId;
+    this.activeEventId = null;
     this.lastEventFetchKey = "";
     void this.fetchEventsImmediate();
     if (!this.isLive) {
@@ -378,43 +391,32 @@ export class UnifiProtectTimelineCard extends LitElement {
     }
   }
 
-  private handleZoomChange(targetSpanMs: number, anchorRatio: number): void {
-    const next = zoomWindowAround(
-      this.viewStart,
-      this.viewEnd,
-      targetSpanMs,
-      anchorRatio,
-      this.nowMs
+  private handleZoomChange(targetSpanMs: number): void {
+    const clampedSpan = Math.max(
+      MIN_WINDOW_MS,
+      Math.min(MAX_WINDOW_MS, targetSpanMs)
     );
-    this.viewStart = next.start;
-    this.viewEnd = next.end;
+    this.spanMs = clampedSpan;
+    this.syncCenteredWindow(this.isLive ? this.nowMs : this.playheadMs);
     this.activeZoom =
       ZOOM_ORDER.find(
-        (preset) => Math.abs(ZOOM_PRESETS[preset] - (next.end - next.start)) < 2000
+        (preset) => Math.abs(ZOOM_PRESETS[preset] - clampedSpan) < 2000
       ) ?? null;
     this.scheduleEventFetch();
   }
 
   private handleScrubMove(playheadMs: number): void {
+    const clamped = Math.min(this.nowMs, Math.max(0, playheadMs));
     this.isLive = false;
-    this.playheadMs = playheadMs;
-    if (playheadMs < this.viewStart || playheadMs > this.viewEnd) {
-      const next = panWindow(
-        this.viewStart,
-        this.viewEnd,
-        playheadMs < this.viewStart
-          ? playheadMs - this.viewStart
-          : playheadMs - this.viewEnd,
-        this.nowMs
-      );
-      this.viewStart = next.start;
-      this.viewEnd = next.end;
-    }
+    this.activeEventId = null;
+    this.playheadMs = clamped;
+    this.syncCenteredWindow(clamped);
+    this.scheduleEventFetch();
 
     if (this.dataMode === "enhanced") {
       if (this.scrubFetchTimer) window.clearTimeout(this.scrubFetchTimer);
       this.scrubFetchTimer = window.setTimeout(() => {
-        void this.loadPlaybackAt(playheadMs, "scrub");
+        void this.loadPlaybackAt(clamped, "scrub");
       }, 180);
     }
   }
@@ -431,20 +433,27 @@ export class UnifiProtectTimelineCard extends LitElement {
   private handleSeekTime(playheadMs: number, cameraId?: string): void {
     if (cameraId && cameraId !== this.activeCameraId) {
       this.activeCameraId = cameraId;
+      this.lastEventFetchKey = "";
     }
-    if (isNearLiveEdge(playheadMs, Date.now())) {
+    const clamped = Math.min(Date.now(), Math.max(0, playheadMs));
+    if (isNearLiveEdge(clamped, Date.now())) {
       this.returnToLive();
       return;
     }
-    this.ensurePlayheadVisible(playheadMs);
-    void this.loadPlaybackAt(playheadMs, "play");
+    this.playheadMs = clamped;
+    this.syncCenteredWindow(clamped);
+    this.scheduleEventFetch();
+    void this.loadPlaybackAt(clamped, "play");
   }
 
   private handleSelectEvent(ev: TimelineEvent): void {
     if (ev.camera_id && ev.camera_id !== this.activeCameraId) {
       this.activeCameraId = ev.camera_id;
     }
-    this.ensurePlayheadVisible(ev.start);
+    this.activeEventId = ev.id;
+    this.playheadMs = ev.start;
+    this.syncCenteredWindow(ev.start);
+    this.scheduleEventFetch();
     void this.loadPlaybackAt(ev.start, "play", ev);
   }
 
@@ -473,8 +482,18 @@ export class UnifiProtectTimelineCard extends LitElement {
       this.returnToLive();
       return;
     }
-    this.ensurePlayheadVisible(target);
+    this.playheadMs = target;
+    this.syncCenteredWindow(target);
+    this.scheduleEventFetch();
     void this.loadPlaybackAt(target, "play");
+  }
+
+  private handleTogglePlayPause(): void {
+    if (this.isLive) {
+      this.handleSkipSeconds(-10);
+      return;
+    }
+    this.playing = !this.playing;
   }
 
   private handleChunkEnded(chunkEndMs: number): void {
@@ -491,6 +510,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       this.chunkStartMs = next.start;
       this.chunkEndMs = next.end;
       this.playheadMs = next.start;
+      this.syncCenteredWindow(next.start);
       this.activeChannel = next.channel;
       return;
     }
@@ -504,22 +524,25 @@ export class UnifiProtectTimelineCard extends LitElement {
         ? this.config.visible_filters
         : DEFAULT_VISIBLE_FILTERS;
 
-    const windowEvents = filterEvents(this.events, this.activeFilters).filter(
-      (ev) => ev.end >= this.viewStart && ev.start <= this.viewEnd
+    const filteredPool = filterEvents(this.events, this.activeFilters);
+    const visibleEnd = Math.min(this.viewEnd, this.nowMs);
+    const windowEvents = filteredPool.filter(
+      (ev) => ev.end >= this.viewStart && ev.start <= visibleEnd
     );
+    const filmstripEvents = windowEvents.length > 0 ? windowEvents : filteredPool;
+    const showDetectionsSection =
+      this.config.show_filmstrip !== false || this.drawerOpen;
 
     return html`
       <ha-card class="card-shell">
-        ${this.config.title || this.dataMode === "basic"
+        ${this.dataMode === "basic"
           ? html`
-              <div class="card-header">
-                <h2 class="card-title">
-                  ${this.config.title || activeCam?.name || "UniFi Protect Timeline"}
-                </h2>
-                <span class="mode-badge ${this.dataMode}">
-                  ${this.dataMode === "basic"
-                    ? "Basic Mode (Event Clips Only)"
-                    : "Enhanced Mode"}
+              <div class="basic-notice">
+                <span class="basic-notice-left">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${UI_ICONS.alertCircle}></path>
+                  </svg>
+                  <span>Basic Mode — event clips only</span>
                 </span>
               </div>
             `
@@ -529,7 +552,9 @@ export class UnifiProtectTimelineCard extends LitElement {
           .hass=${this.hass}
           .camera=${activeCam}
           .cameras=${this.cameras}
+          .cardTitle=${this.config.title ?? ""}
           .isLive=${this.isLive}
+          .playing=${this.playing}
           .showLiveGrid=${Boolean(
             this.config.mode === "multi" && this.config.show_live_grid
           )}
@@ -543,12 +568,12 @@ export class UnifiProtectTimelineCard extends LitElement {
           .dataMode=${this.dataMode}
           .activeChannel=${this.activeChannel}
           @return-to-live=${this.returnToLive}
-          @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>
-            this.handleSkipSeconds(e.detail.deltaSeconds)}
+          @toggle-play-pause=${this.handleTogglePlayPause}
           @select-camera=${(e: CustomEvent<{ cameraId: string }>) =>
             this.handleSelectCamera(e.detail.cameraId)}
           @playback-progress=${(e: CustomEvent<{ playheadMs: number }>) => {
             this.playheadMs = e.detail.playheadMs;
+            this.syncCenteredWindow(this.playheadMs);
             if (isNearLiveEdge(this.playheadMs, Date.now())) {
               this.returnToLive();
             } else {
@@ -573,11 +598,20 @@ export class UnifiProtectTimelineCard extends LitElement {
           .playheadMs=${this.playheadMs}
           .nowMs=${this.nowMs}
           .isLive=${this.isLive}
+          .activeZoom=${this.activeZoom}
           .heightPx=${this.config.timeline_height ?? 150}
           .dataMode=${this.dataMode}
-          @zoom-change=${(
-            e: CustomEvent<{ targetSpanMs: number; anchorRatio: number }>
-          ) => this.handleZoomChange(e.detail.targetSpanMs, e.detail.anchorRatio)}
+          @zoom-change=${(e: CustomEvent<{ targetSpanMs: number }>) =>
+            this.handleZoomChange(e.detail.targetSpanMs)}
+          @select-zoom=${(e: CustomEvent<{ preset: ZoomPreset }>) =>
+            this.handleZoomChange(ZOOM_PRESETS[e.detail.preset])}
+          @step-zoom=${(e: CustomEvent<{ direction: "in" | "out" }>) => {
+            const factor = e.detail.direction === "in" ? 0.5 : 2;
+            this.handleZoomChange(this.spanMs * factor);
+          }}
+          @jump-to-time=${(e: CustomEvent<{ timeMs: number }>) =>
+            this.handleSeekTime(e.detail.timeMs)}
+          @return-to-live=${this.returnToLive}
           @scrub-move=${(e: CustomEvent<{ playheadMs: number }>) =>
             this.handleScrubMove(e.detail.playheadMs)}
           @scrub-end=${(e: CustomEvent<{ playheadMs: number }>) =>
@@ -590,44 +624,32 @@ export class UnifiProtectTimelineCard extends LitElement {
         ></upt-timeline-canvas>
 
         <upt-controls-bar
-          .cameras=${this.cameras}
-          .activeCameraId=${activeCam?.camera_id ?? ""}
-          .mode=${this.config.mode ?? "single"}
-          .activeZoom=${this.activeZoom}
-          .focusTimeMs=${this.isLive ? this.nowMs : this.playheadMs}
+          .isLive=${this.isLive}
+          .playing=${this.playing}
           .visibleFilters=${visibleFilters}
           .activeFilters=${this.activeFilters}
-          .filteredEventCount=${windowEvents.length}
-          .drawerOpen=${this.drawerOpen}
-          @select-camera=${(e: CustomEvent<{ cameraId: string }>) =>
-            this.handleSelectCamera(e.detail.cameraId)}
-          @jump-to-time=${(e: CustomEvent<{ timeMs: number }>) =>
-            this.handleSeekTime(e.detail.timeMs)}
-          @return-to-live=${this.returnToLive}
-          @select-zoom=${(e: CustomEvent<{ preset: ZoomPreset }>) =>
-            this.handleZoomChange(ZOOM_PRESETS[e.detail.preset], 0.5)}
-          @step-zoom=${(e: CustomEvent<{ direction: "in" | "out" }>) => {
-            const curSpan = this.viewEnd - this.viewStart;
-            const factor = e.detail.direction === "in" ? 0.5 : 2;
-            this.handleZoomChange(curSpan * factor, 0.5);
-          }}
+          @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>
+            this.handleSkipSeconds(e.detail.deltaSeconds)}
+          @toggle-play-pause=${this.handleTogglePlayPause}
           @filters-change=${(e: CustomEvent<{ filters: FilterValue[] }>) => {
             this.activeFilters = e.detail.filters;
           }}
           @step-event=${(e: CustomEvent<{ direction: "prev" | "next" }>) =>
             this.handleStepEvent(e.detail.direction)}
-          @toggle-drawer=${() => {
-            this.drawerOpen = !this.drawerOpen;
-          }}
         ></upt-controls-bar>
 
         <upt-event-drawer
-          .open=${this.drawerOpen}
-          .events=${windowEvents}
+          .visible=${showDetectionsSection}
+          .listExpanded=${this.drawerOpen}
+          .events=${filmstripEvents}
           .cameras=${this.cameras}
           .showCameraName=${this.config.mode === "multi"}
+          .activeEventId=${this.activeEventId}
           @select-event=${(e: CustomEvent<{ event: TimelineEvent }>) =>
             this.handleSelectEvent(e.detail.event)}
+          @toggle-drawer=${() => {
+            this.drawerOpen = !this.drawerOpen;
+          }}
         ></upt-event-drawer>
       </ha-card>
     `;
@@ -644,7 +666,7 @@ if (
     type: "unifi-protect-timeline-card",
     name: "UniFi Protect Timeline Card",
     description:
-      "UniFi Protect-style live view and interactive 24/7 timeline with smart-detection filters.",
+      "Home Assistant-native UniFi Protect live view with a center-locked mobile scrubber, smart-detection filters, and detections filmstrip.",
     preview: true,
   });
 }

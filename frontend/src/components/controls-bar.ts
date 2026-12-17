@@ -1,35 +1,19 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import {
   DEFAULT_VISIBLE_FILTERS,
   DETECTION_META,
-  ZOOM_ORDER,
+  UI_ICONS,
 } from "../constants";
-import type {
-  DetectionType,
-  FilterValue,
-  ProtectCamera,
-  ViewMode,
-  ZoomPreset,
-} from "../types";
-import {
-  parseLocalDateTimeInputs,
-  toLocalDateInputValue,
-  toLocalTimeInputValue,
-} from "../utils/time";
+import type { DetectionType, FilterValue } from "../types";
 
 @customElement("upt-controls-bar")
 export class UptControlsBar extends LitElement {
-  @property({ attribute: false }) cameras: ProtectCamera[] = [];
-  @property({ type: String }) activeCameraId = "";
-  @property({ type: String }) mode: ViewMode = "single";
-  @property({ type: String }) activeZoom: ZoomPreset | null = "1h";
-  @property({ type: Number }) focusTimeMs = Date.now();
+  @property({ type: Boolean }) isLive = true;
+  @property({ type: Boolean }) playing = true;
   @property({ attribute: false }) visibleFilters: DetectionType[] =
     DEFAULT_VISIBLE_FILTERS;
   @property({ attribute: false }) activeFilters: FilterValue[] = ["all"];
-  @property({ type: Number }) filteredEventCount = 0;
-  @property({ type: Boolean }) drawerOpen = false;
 
   static styles = css`
     :host {
@@ -37,94 +21,158 @@ export class UptControlsBar extends LitElement {
     }
 
     .controls-root {
-      padding: 10px 12px;
+      padding: 6px 12px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       background: var(--upt-bg, #ffffff);
     }
 
-    .row {
+    .transport-dock {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn,
-    select,
-    input[type="date"],
-    input[type="time"] {
+    .dock-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--upt-control-radius, 12px);
+      border: none;
       background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
       color: var(--upt-text, inherit);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-family: inherit;
-      height: 28px;
-      box-sizing: border-box;
-    }
-
-    .btn {
-      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-sizing: border-box;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
 
-    .btn:hover {
-      background: var(--upt-surface-strong, rgba(127, 127, 127, 0.16));
+    .dock-btn:hover:not(:disabled) {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
     }
 
-    .btn.active {
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .dock-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .dock-primary {
+      flex: 1 1 auto;
+      min-height: 44px;
+      border-radius: 999px;
       background: var(--upt-primary, #03a9f4);
-      border-color: var(--upt-primary, #03a9f4);
-      color: #ffffff;
+      color: var(--upt-primary-text, #ffffff);
+      padding: 0 16px;
+    }
+
+    .dock-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 88%, #000000);
+    }
+
+    .dock-primary.is-live {
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+    }
+
+    .dock-primary.is-live:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 24%, transparent);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--upt-live-red, #ef4444);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
     }
 
     .chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      color: var(--upt-text, inherit);
+      font-size: 13px;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      font-size: 11px;
-      font-weight: 600;
-      height: 26px;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-sizing: border-box;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
     }
 
     .chip.active {
       border-color: var(--chip-color, var(--upt-primary, #03a9f4));
       background: color-mix(
         in srgb,
-        var(--chip-color, var(--upt-primary, #03a9f4)) 18%,
+        var(--chip-color, var(--upt-primary, #03a9f4)) 16%,
         transparent
       );
+      color: var(--upt-text, inherit);
+      font-weight: 600;
+    }
+
+    .chip.all-active {
+      border-color: var(--upt-primary, #03a9f4);
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+      font-weight: 600;
     }
 
     .chip svg {
-      width: 13px;
-      height: 13px;
+      width: 16px;
+      height: 16px;
       fill: var(--chip-color, currentColor);
-    }
-
-    .count-pill {
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(127, 127, 127, 0.2);
-      font-size: 11px;
+      flex-shrink: 0;
     }
   `;
 
@@ -132,35 +180,6 @@ export class UptControlsBar extends LitElement {
     this.dispatchEvent(
       new CustomEvent(name, { detail, bubbles: true, composed: true })
     );
-  }
-
-  private handleDateOrTimeChange(): void {
-    const dateInput = this.renderRoot.querySelector<HTMLInputElement>("#upt-date");
-    const timeInput = this.renderRoot.querySelector<HTMLInputElement>("#upt-time");
-    const ts = parseLocalDateTimeInputs(
-      dateInput?.value ?? "",
-      timeInput?.value ?? "12:00"
-    );
-    if (ts !== null) {
-      this.emit("jump-to-time", { timeMs: ts });
-    }
-  }
-
-  private shiftDay(deltaDays: number): void {
-    this.emit("jump-to-time", {
-      timeMs: this.focusTimeMs + deltaDays * 24 * 60 * 60 * 1000,
-    });
-  }
-
-  private jumpQuickDay(which: "today" | "yesterday"): void {
-    const now = new Date();
-    if (which === "today") {
-      this.emit("return-to-live");
-      return;
-    }
-    const yest = new Date(now);
-    yest.setDate(now.getDate() - 1);
-    this.emit("jump-to-time", { timeMs: yest.getTime() });
   }
 
   private toggleFilter(val: FilterValue): void {
@@ -180,149 +199,129 @@ export class UptControlsBar extends LitElement {
     this.emit("filters-change", { filters: next });
   }
 
+  private handlePrimaryCenterClick(): void {
+    if (this.isLive) {
+      this.emit("skip-seconds", { deltaSeconds: -10 });
+    } else {
+      this.emit("toggle-play-pause");
+    }
+  }
+
   protected render() {
-    const dateVal = toLocalDateInputValue(this.focusTimeMs);
-    const timeVal = toLocalTimeInputValue(this.focusTimeMs);
     const isAllActive =
       this.activeFilters.length === 0 || this.activeFilters.includes("all");
 
     return html`
       <div class="controls-root">
-        <div class="row">
-          <div class="group">
-            ${this.cameras.length > 1
+        <div class="transport-dock" role="toolbar" aria-label="Playback controls">
+          <button
+            type="button"
+            class="dock-btn"
+            @click=${() => this.emit("step-event", { direction: "prev" })}
+            title="Previous detection"
+            aria-label="Previous detection"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.skipPrevious}></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="dock-btn"
+            @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
+            title="Rewind 10 seconds"
+            aria-label="Rewind 10 seconds"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.rewind10}></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="dock-btn dock-primary ${this.isLive ? "is-live" : ""}"
+            @click=${this.handlePrimaryCenterClick}
+            title=${this.isLive
+              ? "Streaming Live (tap to instant-replay -10s)"
+              : this.playing
+                ? "Pause playback"
+                : "Resume playback"}
+            aria-label=${this.isLive
+              ? "Live streaming, tap to replay 10 seconds"
+              : this.playing
+                ? "Pause"
+                : "Play"}
+          >
+            ${this.isLive
               ? html`
-                  <select
-                    aria-label="Camera switcher"
-                    .value=${this.activeCameraId}
-                    @change=${(e: Event) =>
-                      this.emit("select-camera", {
-                        cameraId: (e.target as HTMLSelectElement).value,
-                      })}
-                  >
-                    ${this.cameras.map(
-                      (cam) => html`
-                        <option
-                          value=${cam.camera_id}
-                          ?selected=${cam.camera_id === this.activeCameraId}
-                        >
-                          ${cam.name}
-                        </option>
-                      `
-                    )}
-                  </select>
+                  <span class="live-dot"></span>
+                  <span>LIVE</span>
                 `
-              : nothing}
+              : html`
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
+                    ></path>
+                  </svg>
+                  <span>${this.playing ? "Pause" : "Play"}</span>
+                `}
+          </button>
 
-            <button
-              class="btn"
-              @click=${() => this.shiftDay(-1)}
-              title="Previous day"
-            >
-              &lt;
-            </button>
-            <input
-              id="upt-date"
-              type="date"
-              .value=${dateVal}
-              @change=${this.handleDateOrTimeChange}
-              aria-label="Date picker"
-            />
-            <input
-              id="upt-time"
-              type="time"
-              .value=${timeVal}
-              @change=${this.handleDateOrTimeChange}
-              aria-label="Time picker"
-            />
-            <button class="btn" @click=${() => this.shiftDay(1)} title="Next day">
-              &gt;
-            </button>
-            <button class="btn" @click=${() => this.jumpQuickDay("today")}>
-              Today
-            </button>
-            <button class="btn" @click=${() => this.jumpQuickDay("yesterday")}>
-              Yesterday
-            </button>
-          </div>
+          <button
+            type="button"
+            class="dock-btn"
+            ?disabled=${this.isLive}
+            @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
+            title="Forward 10 seconds"
+            aria-label="Forward 10 seconds"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.forward10}></path>
+            </svg>
+          </button>
 
-          <div class="group">
-            <button
-              class="btn"
-              @click=${() => this.emit("step-zoom", { direction: "out" })}
-              title="Zoom out"
-            >
-              -
-            </button>
-            ${ZOOM_ORDER.map(
-              (preset) => html`
-                <button
-                  class="btn ${this.activeZoom === preset ? "active" : ""}"
-                  @click=${() => this.emit("select-zoom", { preset })}
-                >
-                  ${preset}
-                </button>
-              `
-            )}
-            <button
-              class="btn"
-              @click=${() => this.emit("step-zoom", { direction: "in" })}
-              title="Zoom in"
-            >
-              +
-            </button>
-          </div>
+          <button
+            type="button"
+            class="dock-btn"
+            ?disabled=${this.isLive}
+            @click=${() => this.emit("step-event", { direction: "next" })}
+            title="Next detection"
+            aria-label="Next detection"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.skipNext}></path>
+            </svg>
+          </button>
         </div>
 
-        <div class="row">
-          <div class="group">
-            <button
-              class="chip ${isAllActive ? "active" : ""}"
-              @click=${() => this.toggleFilter("all")}
-            >
-              All
-            </button>
-            ${this.visibleFilters.map((type) => {
-              const meta = DETECTION_META[type];
-              const active = !isAllActive && this.activeFilters.includes(type);
-              return html`
-                <button
-                  class="chip ${active ? "active" : ""}"
-                  style="--chip-color: ${meta.color}"
-                  @click=${() => this.toggleFilter(type)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${meta.iconPath}></path>
-                  </svg>
-                  <span>${meta.label}</span>
-                </button>
-              `;
-            })}
-          </div>
-
-          <div class="group">
-            <button
-              class="btn"
-              @click=${() => this.emit("step-event", { direction: "prev" })}
-              title="Jump to previous filtered event"
-            >
-              &larr; Prev Event
-            </button>
-            <button
-              class="btn"
-              @click=${() => this.emit("step-event", { direction: "next" })}
-              title="Jump to next filtered event"
-            >
-              Next Event &rarr;
-            </button>
-            <button
-              class="btn ${this.drawerOpen ? "active" : ""}"
-              @click=${() => this.emit("toggle-drawer")}
-            >
-              Events
-              <span class="count-pill">${this.filteredEventCount}</span>
-            </button>
-          </div>
+        <div class="filter-strip" role="group" aria-label="Detection filters">
+          <button
+            type="button"
+            class="chip ${isAllActive ? "all-active" : ""}"
+            aria-pressed=${String(isAllActive)}
+            @click=${() => this.toggleFilter("all")}
+          >
+            All
+          </button>
+          ${this.visibleFilters.map((type) => {
+            const meta = DETECTION_META[type];
+            const active = !isAllActive && this.activeFilters.includes(type);
+            return html`
+              <button
+                type="button"
+                class="chip ${active ? "active" : ""}"
+                style="--chip-color: ${meta.color}"
+                aria-pressed=${String(active)}
+                @click=${() => this.toggleFilter(type)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d=${meta.iconPath}></path>
+                </svg>
+                <span>${meta.label}</span>
+              </button>
+            `;
+          })}
         </div>
       </div>
     `;
