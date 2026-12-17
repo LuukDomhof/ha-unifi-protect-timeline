@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { MAX_WINDOW_MS, MIN_WINDOW_MS } from "../constants";
 import {
+  centerWindowAround,
   clampWindow,
+  formatCenterTimestamp,
   formatDuration,
   generateTicks,
   panWindow,
@@ -36,6 +38,20 @@ describe("time utilities", () => {
     const panned = panWindow(start, end, 3600_000, now);
     expect(panned.end).toBe(now);
     expect(panned.start).toBe(now - 1800_000);
+  });
+
+  it("centers window symmetrically around the active playhead", () => {
+    const centered = centerWindowAround(now, 3600_000);
+    expect(centered.start).toBe(now - 1800_000);
+    expect(centered.end).toBe(now + 1800_000);
+    expect(timeToRatio(now, centered.start, centered.end)).toBeCloseTo(0.5, 4);
+  });
+
+  it("formats center timestamp with Today/Yesterday prefixes", () => {
+    expect(formatCenterTimestamp(now, now)).toMatch(/^Today • /);
+    expect(formatCenterTimestamp(now - 24 * 60 * 60 * 1000, now)).toMatch(
+      /^Yesterday • /
+    );
   });
 
   it("maps ratios to timestamps and generates ticks", () => {

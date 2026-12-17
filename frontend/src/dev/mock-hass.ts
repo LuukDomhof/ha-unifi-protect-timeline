@@ -14,8 +14,8 @@ function makeSvgDataUrl(title: string, subtitle: string, bg: string): string {
       </linearGradient>
     </defs>
     <rect width="640" height="360" fill="url(#g)"/>
-    <text x="32" y="54" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="700">${title}</text>
-    <text x="32" y="88" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="16">${subtitle}</text>
+    <text x="320" y="176" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="600" opacity="0.92">${title}</text>
+    <text x="320" y="210" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="15" opacity="0.75">${subtitle}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
