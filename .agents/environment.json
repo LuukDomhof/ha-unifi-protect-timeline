@@ -1,0 +1,9 @@
+{
+  "install": "npm --prefix frontend ci --no-audit --no-fund && python3 -m pip install --no-input --quiet pytest pyyaml",
+  "terminals": [
+    {
+      "name": "Frontend Dev Preview",
+      "command": "npm --prefix frontend run dev"
+    }
+  ]
+}
