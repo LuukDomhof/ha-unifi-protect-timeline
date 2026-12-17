@@ -53,25 +53,91 @@ def _enum_str(value: Any) -> str:
     return str(raw)
 
 
+DEFAULT_PROTECT_EVENT_TYPE_NAMES = (
+    "ring",
+    "motion",
+    "smartDetectZone",
+    "smartDetectLine",
+    "smartAudioDetect",
+)
+
+
+def _normalize_mac(value: Any) -> str:
+    """Normalize a MAC address to lowercase hex without separators."""
+    if not value:
+        return ""
+    return str(value).lower().replace(":", "").replace("-", "").strip()
+
+
+def _event_field(event: Any, *keys: str, default: Any = None) -> Any:
+    """Read a field from either a raw Protect event dict or a model object."""
+    if isinstance(event, dict):
+        for key in keys:
+            if key in event and event[key] is not None:
+                return event[key]
+        return default
+    for key in keys:
+        val = getattr(event, key, None)
+        if val is not None:
+            return val
+    return default
+
+
+def _get_default_protect_event_types() -> list[Any] | None:
+    """Return uiprotect EventType enum values for timeline queries when available."""
+    try:
+        from uiprotect.data import EventType  # type: ignore[import-not-found]
+    except ImportError:
+        return None
+    types: list[Any] = []
+    for raw in DEFAULT_PROTECT_EVENT_TYPE_NAMES:
+        try:
+            types.append(EventType(raw))
+        except ValueError:
+            continue
+    return types or None
+
+
 def _normalize_detect_type(raw: str) -> str:
     """Normalize UniFi Protect detection type names to frontend canonical tokens."""
     cleaned = raw.strip()
+    if not cleaned:
+        return ""
+    lowered = cleaned.lower()
     mapping = {
-        "licensePlate": "license_plate",
         "licenseplate": "license_plate",
-        "smartDetectZone": "motion",
-        "smartDetectLine": "motion",
-        "smartAudioDetect": "audio",
-        "alrmSpeak": "audio",
-        "alrmBark": "audio",
-        "alrmBabyCry": "audio",
-        "alrmCarAlarm": "audio",
-        "alrmSiren": "audio",
-        "alrmGlassBreak": "audio",
+        "license_plate": "license_plate",
+        "smartdetectzone": "motion",
+        "smartdetectline": "motion",
+        "smartaudiodetect": "audio",
+        "alrmspeak": "audio",
+        "alrmbark": "audio",
+        "alrmbabycry": "audio",
+        "alrmcaralarm": "audio",
+        "alrmcarhorn": "audio",
+        "alrmsiren": "audio",
+        "alrmglassbreak": "audio",
+        "alrmsmoke": "audio",
+        "alrmcmonx": "audio",
+        "alrmsmokecmonx": "audio",
+        "alrmco": "audio",
+        "alrmburglar": "audio",
+        "speak": "audio",
+        "bark": "audio",
+        "babycry": "audio",
+        "caralarm": "audio",
+        "carhorn": "audio",
+        "siren": "audio",
+        "glassbreak": "audio",
         "smoke": "audio",
         "cmonx": "audio",
+        "smokecmonx": "audio",
     }
-    return mapping.get(cleaned, cleaned.lower() if cleaned.isupper() else cleaned)
+    if lowered in mapping:
+        return mapping[lowered]
+    if lowered.startswith("alrm"):
+        return "audio"
+    return lowered
 
 
 class ThumbnailLRUCache:
@@ -171,8 +237,11 @@ class ProtectBridge:
         if config_entries is None:
             return clients
 
+        domain_data = getattr(self.hass, "data", {}).get(UNIFIPROTECT_DOMAIN, {})
         for protect_entry in config_entries.async_entries(UNIFIPROTECT_DOMAIN):
             runtime_data = getattr(protect_entry, "runtime_data", None)
+            if runtime_data is None and isinstance(domain_data, dict):
+                runtime_data = domain_data.get(getattr(protect_entry, "entry_id", None))
             api = getattr(runtime_data, "api", None)
             if api is not None:
                 clients.append(api)
@@ -195,17 +264,29 @@ class ProtectBridge:
         if ent_reg is None:
             return []
 
-        cam_mac = str(getattr(cam, "mac", "") or "").lower()
+        cam_mac = _normalize_mac(getattr(cam, "mac", ""))
         matching_device_ids: set[str] = set()
         if dev_reg is not None:
             for device in getattr(dev_reg, "devices", {}).values():
+                dev_matched = False
                 for domain, ident in getattr(device, "identifiers", set()):
                     if domain == UNIFIPROTECT_DOMAIN and (
                         ident == cam_id
-                        or ident.lower() == cam_mac
                         or ident.endswith(f"_{cam_id}")
+                        or (cam_mac and _normalize_mac(ident) == cam_mac)
                     ):
-                        matching_device_ids.add(device.id)
+                        dev_matched = True
+                        break
+                if not dev_matched and cam_mac:
+                    for conn_type, conn_val in getattr(device, "connections", set()):
+                        if (
+                            str(conn_type).lower() == "mac"
+                            and _normalize_mac(conn_val) == cam_mac
+                        ):
+                            dev_matched = True
+                            break
+                if dev_matched:
+                    matching_device_ids.add(device.id)
 
         candidates: list[tuple[int, str]] = []
         for entity in getattr(ent_reg, "entities", {}).values():
@@ -214,12 +295,13 @@ class ProtectBridge:
             unique_id = str(getattr(entity, "unique_id", "") or "")
             entity_id = str(getattr(entity, "entity_id", "") or "")
             device_id = getattr(entity, "device_id", None)
+            uid_prefix = unique_id.split("_", 1)[0]
 
             matched = (
                 (device_id is not None and device_id in matching_device_ids)
                 or unique_id == cam_id
                 or unique_id.startswith(f"{cam_id}_")
-                or (cam_mac and unique_id.lower().startswith(f"{cam_mac}_"))
+                or (cam_mac and _normalize_mac(uid_prefix) == cam_mac)
             )
             if not matched:
                 continue
@@ -396,6 +478,45 @@ class ProtectBridge:
             "earliest_recording": earliest,
         }
 
+    async def _fetch_client_events(
+        self, client: Any, start_dt: datetime, end_dt: datetime
+    ) -> list[Any]:
+        """Fetch raw or model events from a ProtectApiClient instance."""
+        if getattr(client, "is_public_only", False):
+            _LOGGER.warning(
+                "UniFi Protect client is configured in API-key-only mode; "
+                "historical events require a local Protect user."
+            )
+            return []
+
+        get_events_raw = getattr(client, "get_events_raw", None)
+        if callable(get_events_raw):
+            event_types = _get_default_protect_event_types()
+            if event_types:
+                try:
+                    return list(
+                        await get_events_raw(
+                            start=start_dt,
+                            end=end_dt,
+                            types=event_types,
+                        )
+                        or []
+                    )
+                except TypeError:
+                    # Fallback for custom/mock clients that do not accept `types`.
+                    pass
+            return list(await get_events_raw(start=start_dt, end=end_dt) or [])
+
+        get_events = getattr(client, "get_events", None)
+        if callable(get_events):
+            return list(await get_events(start=start_dt, end=end_dt) or [])
+
+        _LOGGER.warning(
+            "UniFi Protect client %s exposes neither get_events_raw nor get_events",
+            type(client).__name__,
+        )
+        return []
+
     async def async_get_events(
         self,
         start_ms: int,
@@ -425,24 +546,39 @@ class ProtectBridge:
 
         for client in self.get_clients():
             try:
-                raw_events = await client.get_events(start=start_dt, end=end_dt)
+                raw_events = await self._fetch_client_events(client, start_dt, end_dt)
             except Exception as err:
                 _LOGGER.warning("Failed to fetch UniFi Protect events: %s", err)
                 continue
 
             for event in raw_events or []:
-                ev_id = str(getattr(event, "id", ""))
+                ev_id = str(_event_field(event, "id", default="") or "")
                 if not ev_id or ev_id in seen_ids:
                     continue
 
-                ev_cam_id = str(getattr(event, "camera_id", "") or "")
+                ev_cam_id = str(
+                    _event_field(event, "camera_id", "camera", "cameraId", default="")
+                    or ""
+                )
+                if not ev_cam_id:
+                    continue
                 if target_cam_ids is not None and ev_cam_id not in target_cam_ids:
                     continue
 
-                ev_type = _normalize_detect_type(_enum_str(getattr(event, "type", "")))
+                ev_type = _normalize_detect_type(
+                    _enum_str(_event_field(event, "type", default=""))
+                )
+                raw_smart_types = (
+                    _event_field(
+                        event,
+                        "smart_detect_types",
+                        "smartDetectTypes",
+                        default=[],
+                    )
+                    or []
+                )
                 smart_types = [
-                    _normalize_detect_type(_enum_str(st))
-                    for st in (getattr(event, "smart_detect_types", None) or [])
+                    _normalize_detect_type(_enum_str(st)) for st in raw_smart_types
                 ]
                 smart_types = [st for st in smart_types if st]
 
@@ -451,16 +587,16 @@ class ProtectBridge:
                     if not (event_tokens & target_types):
                         continue
 
-                ev_start = _to_epoch_ms(getattr(event, "start", None))
+                ev_start = _to_epoch_ms(_event_field(event, "start"))
                 if ev_start is None:
                     continue
-                ev_end = _to_epoch_ms(getattr(event, "end", None)) or (ev_start + 5000)
+                ev_end = _to_epoch_ms(_event_field(event, "end")) or (ev_start + 5000)
                 if ev_end < ev_start:
                     ev_end = ev_start
 
-                thumb_raw = getattr(event, "thumbnail", None)
+                thumb_raw = _event_field(event, "thumbnail")
                 thumbnail_id = str(thumb_raw) if thumb_raw else ev_id
-                score_raw = getattr(event, "score", None)
+                score_raw = _event_field(event, "score")
 
                 seen_ids.add(ev_id)
                 normalized.append(
