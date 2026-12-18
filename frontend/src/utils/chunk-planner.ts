@@ -1,16 +1,36 @@
 import type { PlaybackQuality, ProtectCamera } from "../types";
 
+export const INITIAL_CHUNK_DURATION_MS = 60 * 1000;
 export const DEFAULT_CHUNK_DURATION_MS = 3 * 60 * 1000;
 export const PREFETCH_LEAD_MS = 25 * 1000;
 export const LIVE_EDGE_THRESHOLD_MS = 4 * 1000;
+export const IN_BUFFER_END_MARGIN_MS = 1500;
+export const SCRUB_TRACK_LIVE_MARGIN_MS = 5000;
 
 export interface ChunkWindow {
   start: number;
   end: number;
 }
 
+export interface ScrubTrackPlan {
+  start: number;
+  end: number;
+  fps: number;
+}
+
 export function isNearLiveEdge(playheadMs: number, nowMs: number): boolean {
   return nowMs - playheadMs <= LIVE_EDGE_THRESHOLD_MS;
+}
+
+export function isTimestampInLoadedChunk(
+  targetMs: number,
+  chunkStartMs: number,
+  chunkEndMs: number,
+  endMarginMs: number = IN_BUFFER_END_MARGIN_MS
+): boolean {
+  if (chunkStartMs <= 0 || chunkEndMs <= chunkStartMs) return false;
+  const usableEnd = Math.max(chunkStartMs, chunkEndMs - endMarginMs);
+  return targetMs >= chunkStartMs && targetMs <= usableEnd;
 }
 
 export function planVideoChunk(
@@ -27,6 +47,65 @@ export function planVideoChunk(
     return null;
   }
   return { start, end };
+}
+
+/**
+ * Plan a bucket-aligned low-res Protect timelapse MP4 covering the visible past
+ * timeline window so scrubbing can seek keyframes locally at 60fps.
+ */
+export function planScrubTrack(
+  viewStart: number,
+  viewEnd: number,
+  nowMs: number
+): ScrubTrackPlan | null {
+  const safeNow = Math.max(0, Math.round(nowMs - SCRUB_TRACK_LIVE_MARGIN_MS));
+  const visibleSpan = Math.max(60_000, viewEnd - viewStart);
+
+  let windowMs: number;
+  let bucketMs: number;
+  let fps: number;
+
+  if (visibleSpan <= 90 * 60 * 1000) {
+    windowMs = 60 * 60 * 1000; // 1h window at 60x (~60s clip)
+    bucketMs = 15 * 60 * 1000;
+    fps = 4;
+  } else if (visibleSpan <= 4 * 60 * 60 * 1000) {
+    windowMs = 3 * 60 * 60 * 1000; // 3h window at 120x (~90s clip)
+    bucketMs = 30 * 60 * 1000;
+    fps = 8;
+  } else {
+    windowMs = 6 * 60 * 60 * 1000; // 6h window at 300x (~72s clip)
+    bucketMs = 60 * 60 * 1000;
+    fps = 20;
+  }
+
+  const centerMs = Math.min(safeNow, (viewStart + viewEnd) / 2);
+  let start = Math.max(
+    0,
+    Math.floor((centerMs - windowMs / 2) / bucketMs) * bucketMs
+  );
+  let end = Math.min(safeNow, start + windowMs);
+
+  // If the bucket sits against the live edge, shift start back so we still cover a full window.
+  if (end - start < windowMs && end === safeNow) {
+    start = Math.max(0, Math.floor((safeNow - windowMs) / bucketMs) * bucketMs);
+    end = safeNow;
+  }
+
+  // Round end down to 30s boundaries when near live edge so rapid ticks don't churn the cache key.
+  if (end === safeNow) {
+    end = Math.floor(safeNow / 30_000) * 30_000;
+  }
+
+  if (end - start < 60_000) {
+    return null;
+  }
+
+  return {
+    start: Math.round(start),
+    end: Math.round(end),
+    fps,
+  };
 }
 
 export function shouldPrefetchNextChunk(

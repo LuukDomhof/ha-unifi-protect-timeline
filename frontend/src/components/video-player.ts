@@ -10,6 +10,7 @@ import type {
   ViewMode,
   ZoomPreset,
 } from "../types";
+import { isTimestampInLoadedChunk } from "../utils/chunk-planner";
 
 const MIN_VIDEO_ZOOM = 1;
 const MAX_VIDEO_ZOOM = 5;
@@ -35,6 +36,11 @@ export class UptVideoPlayer extends LitElement {
   @property({ type: Number }) chunkEndMs = 0;
   @property({ type: Boolean }) loadingChunk = false;
   @property({ type: Boolean }) footageGap = false;
+  @property({ type: Boolean }) isScrubbing = false;
+  @property({ type: Number }) seekSeq = 0;
+  @property({ type: String }) scrubTrackUrl: string | null = null;
+  @property({ type: Number }) scrubTrackStartMs = 0;
+  @property({ type: Number }) scrubTrackEndMs = 0;
   @property({ type: String }) dataMode: DataMode = "enhanced";
   @property({ type: Number }) activeChannel = 0;
 
@@ -63,10 +69,16 @@ export class UptVideoPlayer extends LitElement {
   @state() private isPanningVideo = false;
   @state() private videoBuffering = false;
   @state() private hasVideoFrame = false;
+  @state() private scrubTrackReady = false;
+  @state() private holdScrubFrame = false;
 
-  @query("video") private videoEl?: HTMLVideoElement;
+  @query(".main-video") private videoEl?: HTMLVideoElement;
+  @query(".scrub-preview-video") private scrubVideoEl?: HTMLVideoElement;
   @query(".player-root") private rootEl?: HTMLElement;
   @query(".media-viewport") private viewportEl?: HTMLElement;
+
+  private pendingMainSeekSec: number | null = null;
+  private pendingScrubSeekSec: number | null = null;
 
   private videoPointers = new Map<number, { x: number; y: number }>();
   private videoPinchStartDist = 0;
@@ -263,6 +275,7 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .media-zoom-stage {
+      position: relative;
       width: 100%;
       height: 100%;
       transform-origin: center center;
@@ -286,6 +299,22 @@ export class UptVideoPlayer extends LitElement {
 
     video {
       cursor: pointer;
+    }
+
+    .scrub-preview-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0a0c10;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .scrub-preview-video.visible {
+      opacity: 1;
     }
 
     .media-viewport.zoomed video {
@@ -1108,7 +1137,17 @@ export class UptVideoPlayer extends LitElement {
   }
 
   protected updated(changed: Map<string, unknown>): void {
+    if (changed.has("scrubTrackUrl")) {
+      this.scrubTrackReady = false;
+      this.holdScrubFrame = false;
+      this.pendingScrubSeekSec = null;
+      if (this.scrubTrackUrl && this.scrubVideoEl) {
+        this.scrubVideoEl.load();
+      }
+    }
+
     if (changed.has("playbackUrl")) {
+      this.pendingMainSeekSec = null;
       if (!this.isLive && this.playbackUrl) {
         this.videoBuffering = true;
         this.hasVideoFrame = false;
@@ -1120,26 +1159,194 @@ export class UptVideoPlayer extends LitElement {
         this.hasVideoFrame = false;
       }
     }
+
     if (changed.has("isLive") && this.isLive) {
       this.speedMenuOpen = false;
       this.videoBuffering = false;
       this.hasVideoFrame = false;
+      this.holdScrubFrame = false;
+      this.pendingMainSeekSec = null;
       if (this.videoEl) {
         this.videoEl.pause();
       }
     }
+
+    if (changed.has("footageGap") && this.footageGap) {
+      this.holdScrubFrame = false;
+    }
+
     if (changed.has("camera")) {
       const prevCam = changed.get("camera") as ProtectCamera | undefined;
       if (prevCam?.camera_id && prevCam.camera_id !== this.camera?.camera_id) {
         this.resetZoom();
       }
     }
-    if (changed.has("playing") && !this.isLive && this.videoEl && this.playbackUrl) {
+
+    if (changed.has("isScrubbing")) {
+      if (this.isScrubbing) {
+        this.holdScrubFrame = false;
+        if (this.videoEl) {
+          this.videoEl.pause();
+        }
+      } else if (!this.isLive) {
+        if (!this.isPlayheadInMainChunk() && this.scrubTrackReady) {
+          this.holdScrubFrame = true;
+        } else if (this.videoEl && this.playbackUrl && this.playing) {
+          void this.videoEl.play().catch(() => undefined);
+        }
+      }
+    }
+
+    if (
+      changed.has("seekSeq") &&
+      !changed.has("playbackUrl") &&
+      !this.isLive &&
+      this.playbackUrl &&
+      this.videoEl
+    ) {
+      const targetOffsetSec = Math.max(
+        0,
+        (this.playheadMs - this.chunkStartMs) / 1000
+      );
+      this.seekVideoElement(this.videoEl, targetOffsetSec, "main");
+      if (!this.isScrubbing && this.playing && this.videoEl.paused) {
+        void this.videoEl.play().catch(() => undefined);
+      }
+    }
+
+    if (
+      this.isScrubbing &&
+      !this.isLive &&
+      !this.isPlayheadInMainChunk() &&
+      (changed.has("playheadMs") ||
+        changed.has("isScrubbing") ||
+        changed.has("scrubTrackReady") ||
+        changed.has("scrubTrackStartMs") ||
+        changed.has("scrubTrackEndMs"))
+    ) {
+      this.syncScrubVideoToPlayhead();
+    }
+
+    if (
+      changed.has("playing") &&
+      !this.isLive &&
+      !this.isScrubbing &&
+      this.videoEl &&
+      this.playbackUrl
+    ) {
       if (this.playing) {
         void this.videoEl.play().catch(() => undefined);
       } else {
         this.videoEl.pause();
       }
+    }
+  }
+
+  private isPlayheadInMainChunk(): boolean {
+    return (
+      Boolean(this.playbackUrl) &&
+      this.hasVideoFrame &&
+      isTimestampInLoadedChunk(this.playheadMs, this.chunkStartMs, this.chunkEndMs)
+    );
+  }
+
+  private isPlayheadInScrubTrack(): boolean {
+    return (
+      Boolean(this.scrubTrackUrl) &&
+      this.scrubTrackReady &&
+      this.scrubTrackEndMs > this.scrubTrackStartMs &&
+      this.playheadMs >= this.scrubTrackStartMs &&
+      this.playheadMs <= this.scrubTrackEndMs
+    );
+  }
+
+  private shouldShowScrubPreview(): boolean {
+    if (this.isLive || !this.scrubTrackReady) return false;
+    if (this.isScrubbing) {
+      return !this.isPlayheadInMainChunk() && this.isPlayheadInScrubTrack();
+    }
+    return this.holdScrubFrame;
+  }
+
+  private seekVideoElement(
+    video: HTMLVideoElement | undefined,
+    targetSec: number,
+    kind: "main" | "scrub"
+  ): void {
+    if (
+      !video ||
+      video.readyState < 1 ||
+      !Number.isFinite(video.duration) ||
+      video.duration <= 0
+    ) {
+      return;
+    }
+    const clamped = Math.max(0, Math.min(video.duration, targetSec));
+    if (Math.abs(video.currentTime - clamped) < 0.04) {
+      return;
+    }
+    if (video.seeking) {
+      if (kind === "main") {
+        this.pendingMainSeekSec = clamped;
+      } else {
+        this.pendingScrubSeekSec = clamped;
+      }
+      return;
+    }
+    if (kind === "main") {
+      this.pendingMainSeekSec = null;
+    } else {
+      this.pendingScrubSeekSec = null;
+    }
+    try {
+      const fastSeekable = video as HTMLVideoElement & {
+        fastSeek?: (time: number) => void;
+      };
+      if (kind === "scrub" && typeof fastSeekable.fastSeek === "function") {
+        fastSeekable.fastSeek(clamped);
+      } else {
+        video.currentTime = clamped;
+      }
+    } catch {
+      // Ignore transient seek errors while media initializes.
+    }
+  }
+
+  private syncScrubVideoToPlayhead(): void {
+    const video = this.scrubVideoEl;
+    if (
+      !video ||
+      !this.scrubTrackReady ||
+      this.scrubTrackEndMs <= this.scrubTrackStartMs ||
+      !Number.isFinite(video.duration) ||
+      video.duration <= 0
+    ) {
+      return;
+    }
+    const ratio = Math.max(
+      0,
+      Math.min(
+        1,
+        (this.playheadMs - this.scrubTrackStartMs) /
+          (this.scrubTrackEndMs - this.scrubTrackStartMs)
+      )
+    );
+    this.seekVideoElement(video, ratio * video.duration, "scrub");
+  }
+
+  private handleMainSeeked(): void {
+    if (this.pendingMainSeekSec !== null && this.videoEl) {
+      const next = this.pendingMainSeekSec;
+      this.pendingMainSeekSec = null;
+      this.seekVideoElement(this.videoEl, next, "main");
+    }
+  }
+
+  private handleScrubSeeked(): void {
+    if (this.pendingScrubSeekSec !== null && this.scrubVideoEl) {
+      const next = this.pendingScrubSeekSec;
+      this.pendingScrubSeekSec = null;
+      this.seekVideoElement(this.scrubVideoEl, next, "scrub");
     }
   }
 
@@ -1217,7 +1424,7 @@ export class UptVideoPlayer extends LitElement {
       ) {
         video.currentTime = targetOffsetSec;
       }
-      if (this.playing) {
+      if (this.playing && !this.isScrubbing) {
         void video.play().catch(() => {
           // Ignore autoplay restriction errors in headless/muted checks.
         });
@@ -1232,7 +1439,7 @@ export class UptVideoPlayer extends LitElement {
 
   private handleTimeUpdate(): void {
     const video = this.videoEl;
-    if (!video || this.isLive || !this.chunkStartMs) return;
+    if (!video || this.isLive || this.isScrubbing || !this.chunkStartMs) return;
     const currentMs = this.chunkStartMs + video.currentTime * 1000;
     this.emit("playback-progress", { playheadMs: Math.round(currentMs) });
   }
@@ -1774,6 +1981,15 @@ export class UptVideoPlayer extends LitElement {
     const hasMultipleCams = this.cameras.length > 1;
     const fsActive = this.fullscreenActive;
     const zoomed = this.zoomScale > 1.02;
+    const showScrubPreview = !showGrid && this.shouldShowScrubPreview();
+    const suppressLoadingForScrub =
+      this.isScrubbing &&
+      (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack());
+    const playbackBadgeText = this.isScrubbing
+      ? "SCRUBBING"
+      : this.playing
+        ? "PLAYBACK"
+        : "PAUSED";
 
     return html`
       <div
@@ -2023,6 +2239,7 @@ export class UptVideoPlayer extends LitElement {
                 ? this.renderHaStream(activeCam)
                 : html`
                     <video
+                      class="main-video"
                       .src=${this.playbackUrl ?? ""}
                       poster=${BLANK_VIDEO_POSTER}
                       ?muted=${this.muted}
@@ -2032,41 +2249,79 @@ export class UptVideoPlayer extends LitElement {
                         if (this.playbackUrl) this.videoBuffering = true;
                       }}
                       @waiting=${() => {
-                        if (this.playbackUrl) this.videoBuffering = true;
+                        if (this.playbackUrl && !this.isScrubbing) {
+                          this.videoBuffering = true;
+                        }
                       }}
                       @loadeddata=${() => {
                         this.hasVideoFrame = true;
+                        this.holdScrubFrame = false;
                         this.videoBuffering = false;
                       }}
                       @canplay=${() => {
                         this.hasVideoFrame = true;
+                        this.holdScrubFrame = false;
                         this.videoBuffering = false;
                       }}
                       @playing=${() => {
                         this.hasVideoFrame = true;
+                        this.holdScrubFrame = false;
                         this.videoBuffering = false;
                       }}
+                      @seeked=${this.handleMainSeeked}
                       @timeupdate=${this.handleTimeUpdate}
                       @ended=${this.handleEnded}
                       @error=${() => {
                         this.videoBuffering = false;
+                        this.holdScrubFrame = false;
                         this.emit("video-error");
                       }}
                     ></video>
                   `}
+            ${!showGrid && this.scrubTrackUrl
+              ? html`
+                  <video
+                    class="scrub-preview-video ${showScrubPreview
+                      ? "visible"
+                      : ""}"
+                    .src=${this.scrubTrackUrl}
+                    poster=${BLANK_VIDEO_POSTER}
+                    muted
+                    playsinline
+                    preload="auto"
+                    aria-hidden="true"
+                    @loadeddata=${() => {
+                      this.scrubTrackReady = true;
+                      if (this.isScrubbing && !this.isPlayheadInMainChunk()) {
+                        this.syncScrubVideoToPlayhead();
+                      }
+                    }}
+                    @seeked=${this.handleScrubSeeked}
+                    @error=${() => {
+                      this.scrubTrackReady = false;
+                      this.holdScrubFrame = false;
+                    }}
+                  ></video>
+                `
+              : nothing}
           </div>
         </div>
 
         ${!this.isLive &&
         !this.footageGap &&
+        !suppressLoadingForScrub &&
         (this.loadingChunk || this.videoBuffering)
           ? html`
               <div
-                class="loading-overlay ${!this.hasVideoFrame ? "opaque" : ""}"
+                class="loading-overlay ${!this.hasVideoFrame && !showScrubPreview
+                  ? "opaque"
+                  : ""}"
                 role="status"
                 aria-live="polite"
               >
-                ${!this.hasVideoFrame && this.previewThumbnailUrl
+                ${!this.hasVideoFrame &&
+                !showScrubPreview &&
+                this.previewThumbnailUrl
                   ? html`<img
                       class="loading-backdrop-img"
                       src=${this.previewThumbnailUrl}
@@ -2122,7 +2377,7 @@ export class UptVideoPlayer extends LitElement {
                         title="Jump back to Live"
                       >
                         <span class="status-dot"></span>
-                        <span>${this.playing ? "PLAYBACK" : "PAUSED"}</span>
+                        <span>${playbackBadgeText}</span>
                       </button>
                     `}
                 ${this.renderZoomControls()}
@@ -2181,7 +2436,7 @@ export class UptVideoPlayer extends LitElement {
                           title="Jump back to Live"
                         >
                           <span class="status-dot"></span>
-                          <span>${this.playing ? "PLAYBACK" : "PAUSED"}</span>
+                          <span>${playbackBadgeText}</span>
                         </button>
                       `}
 

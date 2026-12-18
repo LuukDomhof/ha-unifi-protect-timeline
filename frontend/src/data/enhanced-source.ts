@@ -75,15 +75,21 @@ export class EnhancedDataSource implements TimelineDataSource {
     camera: ProtectCamera,
     startMs: number,
     endMs: number,
-    channel: number
+    channel: number,
+    _event?: TimelineEvent,
+    fps?: number
   ): Promise<VideoUrlResult | null> {
     if (endMs <= startMs) return null;
-    return await this.hass.callWS<VideoUrlResult>({
+    const payload: Record<string, unknown> = {
       type: "unifi_protect_timeline/video_url",
       camera_id: camera.camera_id,
       start: Math.round(startMs),
       end: Math.round(endMs),
       channel,
-    });
+    };
+    if (fps !== undefined) {
+      payload.fps = Math.round(fps);
+    }
+    return await this.hass.callWS<VideoUrlResult>(payload);
   }
 }

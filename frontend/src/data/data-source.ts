@@ -23,7 +23,8 @@ export interface TimelineDataSource {
     startMs: number,
     endMs: number,
     channel: number,
-    event?: TimelineEvent
+    event?: TimelineEvent,
+    fps?: number
   ): Promise<VideoUrlResult | null>;
 }
 

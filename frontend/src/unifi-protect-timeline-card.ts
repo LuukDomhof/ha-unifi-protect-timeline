@@ -27,7 +27,10 @@ import type {
 } from "./types";
 import {
   DEFAULT_CHUNK_DURATION_MS,
+  INITIAL_CHUNK_DURATION_MS,
   isNearLiveEdge,
+  isTimestampInLoadedChunk,
+  planScrubTrack,
   planVideoChunk,
   selectChannelForIntent,
   shouldPrefetchNextChunk,
@@ -78,6 +81,11 @@ export class UnifiProtectTimelineCard extends LitElement {
   @state() private loadingChunk = false;
   @state() private footageGap = false;
   @state() private initializing = false;
+  @state() private isScrubbing = false;
+  @state() private seekSeq = 0;
+  @state() private scrubTrackUrl: string | null = null;
+  @state() private scrubTrackStartMs = 0;
+  @state() private scrubTrackEndMs = 0;
 
   private dataSource: TimelineDataSource | null = null;
   private initializedHassRef: HomeAssistant | null = null;
@@ -85,8 +93,11 @@ export class UnifiProtectTimelineCard extends LitElement {
   private prefetchingStartMs: number | null = null;
   private tickTimer?: number;
   private eventFetchTimer?: number;
-  private scrubFetchTimer?: number;
+  private scrubTrackTimer?: number;
   private lastEventFetchKey = "";
+  private lastScrubTrackKey = "";
+  private loadPlaybackSeq = 0;
+  private scrubTrackSeq = 0;
 
   static styles = cardThemeStyles;
 
@@ -170,7 +181,7 @@ export class UnifiProtectTimelineCard extends LitElement {
     super.disconnectedCallback();
     if (this.tickTimer) window.clearInterval(this.tickTimer);
     if (this.eventFetchTimer) window.clearTimeout(this.eventFetchTimer);
-    if (this.scrubFetchTimer) window.clearTimeout(this.scrubFetchTimer);
+    if (this.scrubTrackTimer) window.clearTimeout(this.scrubTrackTimer);
   }
 
   protected updated(changed: Map<string, unknown>): void {
@@ -215,6 +226,7 @@ export class UnifiProtectTimelineCard extends LitElement {
         this.activeCameraId = cameras[0].camera_id;
       }
       await this.fetchEventsImmediate();
+      this.scheduleScrubTrackFetch(250);
     } finally {
       this.initializing = false;
     }
@@ -234,6 +246,75 @@ export class UnifiProtectTimelineCard extends LitElement {
     if (this.isLive) {
       this.playheadMs = nextNow;
       this.syncCenteredWindow(nextNow);
+      if (
+        this.dataMode === "enhanced" &&
+        this.scrubTrackEndMs > 0 &&
+        nextNow - this.scrubTrackEndMs > 90_000
+      ) {
+        this.scheduleScrubTrackFetch(0);
+      }
+    }
+  }
+
+  private resetScrubTrack(): void {
+    if (this.scrubTrackTimer) {
+      window.clearTimeout(this.scrubTrackTimer);
+      this.scrubTrackTimer = undefined;
+    }
+    this.scrubTrackSeq += 1;
+    this.lastScrubTrackKey = "";
+    this.scrubTrackUrl = null;
+    this.scrubTrackStartMs = 0;
+    this.scrubTrackEndMs = 0;
+  }
+
+  private scheduleScrubTrackFetch(delayMs = 500): void {
+    if (this.dataMode !== "enhanced") return;
+    if (this.scrubTrackTimer) window.clearTimeout(this.scrubTrackTimer);
+    this.scrubTrackTimer = window.setTimeout(() => {
+      this.scrubTrackTimer = undefined;
+      void this.fetchScrubTrackImmediate();
+    }, delayMs);
+  }
+
+  private async fetchScrubTrackImmediate(): Promise<void> {
+    if (this.dataMode !== "enhanced" || !this.dataSource) return;
+    const cam = this.getActiveCamera();
+    if (!cam) return;
+
+    const now = Date.now();
+    const plan = planScrubTrack(this.viewStart, this.viewEnd, now);
+    if (!plan) return;
+
+    const scrubCh = cam.scrub_channel ?? cam.high_channel ?? 0;
+    const key = `${cam.camera_id}:${plan.start}:${plan.end}:${scrubCh}:${plan.fps}`;
+    if (key === this.lastScrubTrackKey) return;
+    this.lastScrubTrackKey = key;
+    const reqSeq = ++this.scrubTrackSeq;
+
+    try {
+      const res = await this.dataSource.getVideoUrl(
+        cam,
+        plan.start,
+        plan.end,
+        scrubCh,
+        undefined,
+        plan.fps
+      );
+      if (reqSeq !== this.scrubTrackSeq || cam.camera_id !== this.activeCameraId) {
+        return;
+      }
+      if (res && res.url) {
+        this.scrubTrackUrl = res.url;
+        this.scrubTrackStartMs = res.start;
+        this.scrubTrackEndMs = res.end;
+      } else {
+        this.lastScrubTrackKey = "";
+      }
+    } catch {
+      if (reqSeq === this.scrubTrackSeq) {
+        this.lastScrubTrackKey = "";
+      }
     }
   }
 
@@ -283,15 +364,64 @@ export class UnifiProtectTimelineCard extends LitElement {
       return;
     }
 
-    const chunk = planVideoChunk(targetMs, now, DEFAULT_CHUNK_DURATION_MS);
+    const quality = this.config.playback_quality ?? "auto";
+    const channel = selectChannelForIntent(intent, quality, cam);
+
+    // Instant in-buffer seek when target lands inside the already-loaded chunk.
+    if (
+      this.dataMode === "enhanced" &&
+      !this.isLive &&
+      this.playbackUrl &&
+      this.activeChannel === channel &&
+      isTimestampInLoadedChunk(targetMs, this.chunkStartMs, this.chunkEndMs)
+    ) {
+      this.playing = true;
+      this.playheadMs = targetMs;
+      this.activeEventId = explicitEvent?.id ?? null;
+      this.syncCenteredWindow(targetMs);
+      this.footageGap = false;
+      this.loadingChunk = false;
+      this.seekSeq += 1;
+      void this.maybePrefetchNext(targetMs);
+      return;
+    }
+
+    // Reuse an already-prefetched continuation chunk if it covers targetMs.
+    if (
+      this.dataMode === "enhanced" &&
+      this.prefetchedChunk &&
+      this.prefetchedChunk.channel === channel &&
+      isTimestampInLoadedChunk(
+        targetMs,
+        this.prefetchedChunk.start,
+        this.prefetchedChunk.end
+      )
+    ) {
+      const next = this.prefetchedChunk;
+      this.prefetchedChunk = null;
+      this.isLive = false;
+      this.playing = true;
+      this.playheadMs = targetMs;
+      this.activeEventId = explicitEvent?.id ?? null;
+      this.syncCenteredWindow(targetMs);
+      this.playbackUrl = next.url;
+      this.downloadUrl = next.download_url;
+      this.chunkStartMs = next.start;
+      this.chunkEndMs = next.end;
+      this.activeChannel = next.channel;
+      this.footageGap = false;
+      this.loadingChunk = false;
+      void this.maybePrefetchNext(targetMs);
+      return;
+    }
+
+    const chunk = planVideoChunk(targetMs, now, INITIAL_CHUNK_DURATION_MS);
     if (!chunk) {
       this.returnToLive();
       return;
     }
 
-    const quality = this.config.playback_quality ?? "auto";
-    const channel = selectChannelForIntent(intent, quality, cam);
-
+    const requestSeq = ++this.loadPlaybackSeq;
     this.isLive = false;
     this.playing = true;
     this.playheadMs = targetMs;
@@ -311,9 +441,14 @@ export class UnifiProtectTimelineCard extends LitElement {
         channel,
         explicitEvent
       );
+      if (requestSeq !== this.loadPlaybackSeq || this.isLive) {
+        return;
+      }
       if (!res || !res.url) {
         this.playbackUrl = null;
         this.downloadUrl = null;
+        this.chunkStartMs = 0;
+        this.chunkEndMs = 0;
         this.footageGap = true;
         return;
       }
@@ -324,11 +459,18 @@ export class UnifiProtectTimelineCard extends LitElement {
       this.activeChannel = res.channel;
       this.footageGap = false;
     } catch {
+      if (requestSeq !== this.loadPlaybackSeq || this.isLive) {
+        return;
+      }
       this.playbackUrl = null;
       this.downloadUrl = null;
+      this.chunkStartMs = 0;
+      this.chunkEndMs = 0;
       this.footageGap = true;
     } finally {
-      this.loadingChunk = false;
+      if (requestSeq === this.loadPlaybackSeq) {
+        this.loadingChunk = false;
+      }
     }
   }
 
@@ -376,8 +518,10 @@ export class UnifiProtectTimelineCard extends LitElement {
 
   private returnToLive(): void {
     const now = Date.now();
+    this.loadPlaybackSeq += 1;
     this.nowMs = now;
     this.isLive = true;
+    this.isScrubbing = false;
     this.playing = true;
     this.activeEventId = null;
     this.playheadMs = now;
@@ -390,14 +534,23 @@ export class UnifiProtectTimelineCard extends LitElement {
     this.prefetchedChunk = null;
     this.syncCenteredWindow(now);
     this.scheduleEventFetch();
+    this.scheduleScrubTrackFetch(300);
   }
 
   private handleSelectCamera(cameraId: string): void {
     if (!cameraId || cameraId === this.activeCameraId) return;
     this.activeCameraId = cameraId;
     this.activeEventId = null;
+    this.isScrubbing = false;
     this.lastEventFetchKey = "";
+    this.playbackUrl = null;
+    this.downloadUrl = null;
+    this.chunkStartMs = 0;
+    this.chunkEndMs = 0;
+    this.prefetchedChunk = null;
+    this.resetScrubTrack();
     void this.fetchEventsImmediate();
+    this.scheduleScrubTrackFetch(200);
     if (!this.isLive) {
       void this.loadPlaybackAt(this.playheadMs, "play");
     }
@@ -415,37 +568,59 @@ export class UnifiProtectTimelineCard extends LitElement {
         (preset) => Math.abs(ZOOM_PRESETS[preset] - clampedSpan) < 2000
       ) ?? null;
     this.scheduleEventFetch();
+    this.scheduleScrubTrackFetch(550);
   }
 
   private handleScrubMove(playheadMs: number): void {
     const clamped = Math.min(this.nowMs, Math.max(0, playheadMs));
+    this.isScrubbing = true;
     this.isLive = false;
     this.activeEventId = null;
+    this.footageGap = false;
     this.playheadMs = clamped;
     this.syncCenteredWindow(clamped);
     this.scheduleEventFetch();
 
     if (this.dataMode === "enhanced") {
-      if (this.scrubFetchTimer) window.clearTimeout(this.scrubFetchTimer);
-      this.scrubFetchTimer = window.setTimeout(() => {
-        void this.loadPlaybackAt(clamped, "scrub");
-      }, 180);
+      if (
+        this.playbackUrl &&
+        isTimestampInLoadedChunk(clamped, this.chunkStartMs, this.chunkEndMs)
+      ) {
+        this.seekSeq += 1;
+      } else if (
+        !this.scrubTrackUrl ||
+        clamped < this.scrubTrackStartMs ||
+        clamped > this.scrubTrackEndMs
+      ) {
+        this.scheduleScrubTrackFetch(450);
+      }
     }
   }
 
   private handleScrubEnd(playheadMs: number): void {
-    if (this.scrubFetchTimer) window.clearTimeout(this.scrubFetchTimer);
-    if (isNearLiveEdge(playheadMs, Date.now())) {
+    this.isScrubbing = false;
+    const now = Date.now();
+    this.nowMs = now;
+    const clamped = Math.min(now, Math.max(0, playheadMs));
+    if (isNearLiveEdge(clamped, now)) {
       this.returnToLive();
       return;
     }
-    void this.loadPlaybackAt(playheadMs, "play");
+    this.scheduleScrubTrackFetch(300);
+    void this.loadPlaybackAt(clamped, "play");
   }
 
   private handleSeekTime(playheadMs: number, cameraId?: string): void {
+    this.isScrubbing = false;
     if (cameraId && cameraId !== this.activeCameraId) {
       this.activeCameraId = cameraId;
       this.lastEventFetchKey = "";
+      this.playbackUrl = null;
+      this.downloadUrl = null;
+      this.chunkStartMs = 0;
+      this.chunkEndMs = 0;
+      this.prefetchedChunk = null;
+      this.resetScrubTrack();
     }
     const clamped = Math.min(Date.now(), Math.max(0, playheadMs));
     if (isNearLiveEdge(clamped, Date.now())) {
@@ -455,17 +630,27 @@ export class UnifiProtectTimelineCard extends LitElement {
     this.playheadMs = clamped;
     this.syncCenteredWindow(clamped);
     this.scheduleEventFetch();
+    this.scheduleScrubTrackFetch(450);
     void this.loadPlaybackAt(clamped, "play");
   }
 
   private handleSelectEvent(ev: TimelineEvent): void {
+    this.isScrubbing = false;
     if (ev.camera_id && ev.camera_id !== this.activeCameraId) {
       this.activeCameraId = ev.camera_id;
+      this.lastEventFetchKey = "";
+      this.playbackUrl = null;
+      this.downloadUrl = null;
+      this.chunkStartMs = 0;
+      this.chunkEndMs = 0;
+      this.prefetchedChunk = null;
+      this.resetScrubTrack();
     }
     this.activeEventId = ev.id;
     this.playheadMs = ev.start;
     this.syncCenteredWindow(ev.start);
     this.scheduleEventFetch();
+    this.scheduleScrubTrackFetch(450);
     void this.loadPlaybackAt(ev.start, "play", ev);
   }
 
@@ -488,6 +673,7 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   private handleSkipSeconds(deltaSeconds: number): void {
+    this.isScrubbing = false;
     const base = this.isLive ? this.nowMs : this.playheadMs;
     const target = Math.min(Date.now(), Math.max(0, base + deltaSeconds * 1000));
     if (isNearLiveEdge(target, Date.now())) {
@@ -592,6 +778,11 @@ export class UnifiProtectTimelineCard extends LitElement {
           .chunkEndMs=${this.chunkEndMs}
           .loadingChunk=${this.loadingChunk}
           .footageGap=${this.footageGap}
+          .isScrubbing=${this.isScrubbing}
+          .seekSeq=${this.seekSeq}
+          .scrubTrackUrl=${this.scrubTrackUrl}
+          .scrubTrackStartMs=${this.scrubTrackStartMs}
+          .scrubTrackEndMs=${this.scrubTrackEndMs}
           .dataMode=${this.dataMode}
           .activeChannel=${this.activeChannel}
           .activeCameraId=${activeCam?.camera_id ?? ""}
@@ -629,6 +820,7 @@ export class UnifiProtectTimelineCard extends LitElement {
           @select-camera=${(e: CustomEvent<{ cameraId: string }>) =>
             this.handleSelectCamera(e.detail.cameraId)}
           @playback-progress=${(e: CustomEvent<{ playheadMs: number }>) => {
+            if (this.isScrubbing) return;
             this.playheadMs = e.detail.playheadMs;
             this.syncCenteredWindow(this.playheadMs);
             if (isNearLiveEdge(this.playheadMs, Date.now())) {

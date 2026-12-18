@@ -69,6 +69,7 @@ export interface VideoUrlResult {
   start: number;
   end: number;
   channel: number;
+  fps?: number;
 }
 
 export interface IntegrationStatus {

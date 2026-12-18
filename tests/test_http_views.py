@@ -89,6 +89,33 @@ class TestHttpViews(unittest.IsolatedAsyncioTestCase):
         self.assertIn("attachment;", resp.headers["Content-Disposition"])
         self.assertIn("protect_cam1_1000_2000.mp4", resp.headers["Content-Disposition"])
 
+    async def test_video_proxy_timelapse_fps_and_validation(self) -> None:
+        view = VideoProxyView()
+        req = web.Request(
+            app={"hass": self.hass},
+            query={"start": "1000", "end": "3601000", "channel": "2", "fps": "4"},
+        )
+        resp = await view.get(req, "cam1")
+        self.assertEqual(resp.status, 200)
+        self.assertEqual(resp.headers["Cache-Control"], "private, max-age=120")
+        self.bridge.async_get_video.assert_awaited_with(
+            "cam1", start_ms=1000, end_ms=3601000, channel=2, fps=4
+        )
+
+        bad_fps_req = web.Request(
+            app={"hass": self.hass},
+            query={"start": "1000", "end": "2000", "fps": "999"},
+        )
+        bad_resp = await view.get(bad_fps_req, "cam1")
+        self.assertEqual(bad_resp.status, 400)
+
+        non_int_fps_req = web.Request(
+            app={"hass": self.hass},
+            query={"start": "1000", "end": "2000", "fps": "fast"},
+        )
+        non_int_resp = await view.get(non_int_fps_req, "cam1")
+        self.assertEqual(non_int_resp.status, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
