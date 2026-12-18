@@ -58,6 +58,11 @@ export interface TimelineEvent {
   media_content_id?: string | null;
 }
 
+export interface GroupedTimelineEvent extends TimelineEvent {
+  merged_types: DetectionType[];
+  member_event_ids: string[];
+}
+
 export interface VideoUrlResult {
   url: string;
   download_url: string | null;
@@ -88,6 +93,7 @@ export interface CardConfig {
   detections_view?: DetectionsView;
   show_event_drawer?: boolean;
   show_filmstrip?: boolean;
+  group_overlapping_events?: boolean;
   timeline_collapsed?: boolean;
   timeline_height?: number;
 }

@@ -1,15 +1,22 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { DETECTION_META, UI_ICONS } from "../constants";
-import type { ProtectCamera, TimelineEvent } from "../types";
+import type {
+  DetectionType,
+  GroupedTimelineEvent,
+  ProtectCamera,
+  TimelineEvent,
+} from "../types";
 import { getEventPrimaryType, getEventTokens } from "../utils/events";
 import { formatDuration, formatTimeShort } from "../utils/time";
+
+type DrawerEvent = TimelineEvent | GroupedTimelineEvent;
 
 @customElement("upt-event-drawer")
 export class UptEventDrawer extends LitElement {
   @property({ type: Boolean }) visible = true;
   @property({ type: Boolean }) listExpanded = false;
-  @property({ attribute: false }) events: TimelineEvent[] = [];
+  @property({ attribute: false }) events: DrawerEvent[] = [];
   @property({ attribute: false }) cameras: ProtectCamera[] = [];
   @property({ type: Boolean }) showCameraName = false;
   @property({ type: String }) activeEventId: string | null = null;
@@ -276,23 +283,41 @@ export class UptEventDrawer extends LitElement {
       fill: currentColor;
     }
 
-    .strip-tag {
+    .strip-tags-stack {
       position: absolute;
       top: 6px;
       left: 6px;
-      padding: 2px 7px;
+      right: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .strip-tag {
+      padding: 2px 6px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 600;
+      line-height: 1.3;
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       gap: 3px;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-      max-width: calc(100% - 12px);
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .strip-tag.overflow {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .strip-tag svg {
@@ -402,22 +427,41 @@ export class UptEventDrawer extends LitElement {
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
 
-    .title-line {
-      font-size: 13px;
-      font-weight: 600;
+    .list-chips {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      overflow: hidden;
+      gap: 4px;
+      min-width: 0;
     }
 
-    .title-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .list-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .list-chip.overflow {
+      background: var(--upt-surface-strong, rgba(127, 127, 127, 0.24));
+      color: var(--upt-text, inherit);
+    }
+
+    .list-chip svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      flex-shrink: 0;
     }
 
     .sub-line {
@@ -599,6 +643,78 @@ export class UptEventDrawer extends LitElement {
     });
   }
 
+  private getDisplayTypes(ev: DrawerEvent): DetectionType[] {
+    if ("merged_types" in ev && ev.merged_types.length > 0) {
+      return ev.merged_types;
+    }
+    return getEventTokens(ev);
+  }
+
+  private isEventActive(ev: DrawerEvent): boolean {
+    if (!this.activeEventId) return false;
+    if (ev.id === this.activeEventId) return true;
+    return (
+      "member_event_ids" in ev &&
+      ev.member_event_ids.includes(this.activeEventId)
+    );
+  }
+
+  private renderStripChips(types: DetectionType[]) {
+    // Strip thumbnails are compact: show up to 2 full chips (wrapping horizontally
+    // or vertically as space permits), or the smartest chip + "+N" when 3+ types overlap.
+    const visible = types.length <= 2 ? types : types.slice(0, 1);
+    const overflow = types.length - visible.length;
+    const allLabels = types
+      .map((t) => DETECTION_META[t]?.label ?? t)
+      .join(", ");
+
+    return html`
+      <div class="strip-tags-stack" title=${allLabels}>
+        ${visible.map((t) => {
+          const meta = DETECTION_META[t] ?? DETECTION_META.motion;
+          return html`
+            <span class="strip-tag" style="background:${meta.color}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${meta.iconPath}></path>
+              </svg>
+              <span>${meta.label}</span>
+            </span>
+          `;
+        })}
+        ${overflow > 0
+          ? html`<span class="strip-tag overflow">+${overflow}</span>`
+          : nothing}
+      </div>
+    `;
+  }
+
+  private renderListChips(types: DetectionType[]) {
+    const visible = types.length <= 3 ? types : types.slice(0, 2);
+    const overflow = types.length - visible.length;
+    const allLabels = types
+      .map((t) => DETECTION_META[t]?.label ?? t)
+      .join(", ");
+
+    return html`
+      <div class="list-chips" title=${allLabels}>
+        ${visible.map((t) => {
+          const meta = DETECTION_META[t] ?? DETECTION_META.motion;
+          return html`
+            <span class="list-chip" style="background:${meta.color}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${meta.iconPath}></path>
+              </svg>
+              <span>${meta.label}</span>
+            </span>
+          `;
+        })}
+        ${overflow > 0
+          ? html`<span class="list-chip overflow">+${overflow}</span>`
+          : nothing}
+      </div>
+    `;
+  }
+
   protected render() {
     if (!this.visible) return nothing;
 
@@ -642,13 +758,14 @@ export class UptEventDrawer extends LitElement {
             ? html`
                 <div class="list-drawer">
                   ${ordered.map((ev) => {
-                    const primary = getEventPrimaryType(ev);
+                    const types = this.getDisplayTypes(ev);
+                    const primary = types[0] ?? getEventPrimaryType(ev);
                     const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
-                    const labels = getEventTokens(ev)
+                    const labels = types
                       .map((t) => DETECTION_META[t]?.label ?? t)
                       .join(", ");
                     const camName = camMap.get(ev.camera_id) ?? ev.camera_id;
-                    const isActive = ev.id === this.activeEventId;
+                    const isActive = this.isEventActive(ev);
 
                     return html`
                       <button
@@ -680,15 +797,12 @@ export class UptEventDrawer extends LitElement {
                             `}
 
                         <div class="meta">
-                          <div class="title-line">
-                            <span class="title-text">${labels}</span>
-                            ${this.showCameraName
-                              ? html`<span class="sub-line">• ${camName}</span>`
-                              : nothing}
-                          </div>
+                          ${this.renderListChips(types)}
                           <div class="sub-line">
                             ${formatTimeShort(ev.start)} •
-                            ${formatDuration(ev.end - ev.start)}
+                            ${formatDuration(ev.end - ev.start)}${this.showCameraName
+                              ? ` • ${camName}`
+                              : ""}
                           </div>
                         </div>
 
@@ -730,10 +844,11 @@ export class UptEventDrawer extends LitElement {
                     @lostpointercapture=${this.endStripDrag}
                   >
                     ${ordered.map((ev) => {
-                      const primary = getEventPrimaryType(ev);
+                      const types = this.getDisplayTypes(ev);
+                      const primary = types[0] ?? getEventPrimaryType(ev);
                       const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
                       const camName = camMap.get(ev.camera_id) ?? ev.camera_id;
-                      const isActive = ev.id === this.activeEventId;
+                      const isActive = this.isEventActive(ev);
 
                       return html`
                         <button
@@ -765,15 +880,7 @@ export class UptEventDrawer extends LitElement {
                                     </svg>
                                   </div>
                                 `}
-                            <span
-                              class="strip-tag"
-                              style="background:${meta.color}"
-                            >
-                              <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d=${meta.iconPath}></path>
-                              </svg>
-                              <span>${meta.label}</span>
-                            </span>
+                            ${this.renderStripChips(types)}
                           </div>
 
                           <div class="strip-info">

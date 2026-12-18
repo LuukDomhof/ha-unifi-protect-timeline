@@ -320,6 +320,17 @@ export class UnifiProtectTimelineCardEditor extends LitElement {
             />
             <span>Show recent detections section</span>
           </label>
+          <label class="check-item">
+            <input
+              type="checkbox"
+              .checked=${this._config.group_overlapping_events !== false}
+              @change=${(e: Event) =>
+                this.updateConfig({
+                  group_overlapping_events: (e.target as HTMLInputElement).checked,
+                })}
+            />
+            <span>Group overlapping detections in strip &amp; list</span>
+          </label>
         </div>
 
         ${cameras.length === 0

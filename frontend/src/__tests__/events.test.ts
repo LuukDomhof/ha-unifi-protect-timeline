@@ -6,6 +6,7 @@ import {
   findAdjacentEvent,
   getEventPrimaryType,
   getEventTrackTypes,
+  groupOverlappingEvents,
 } from "../utils/events";
 
 const sampleEvents: TimelineEvent[] = [
@@ -118,5 +119,70 @@ describe("event utilities", () => {
     expect(personTrack?.hasIcons).toBe(true);
     expect(personTrack?.segments[0].showIcon).toBe(true);
     expect(personTrack?.segments[0].widthPx).toBeCloseTo(60, 1);
+  });
+
+  it("groups overlapping detections of different types on the same camera while keeping separate/barely-touching events distinct", () => {
+    const events: TimelineEvent[] = [
+      {
+        id: "m1",
+        camera_id: "cam1",
+        entity_id: "camera.cam1",
+        type: "motion",
+        smart_detect_types: [],
+        start: 100_000,
+        end: 130_000,
+        score: 65,
+        thumbnail_url: "/thumb/motion.jpg",
+      },
+      {
+        id: "a1",
+        camera_id: "cam1",
+        entity_id: "camera.cam1",
+        type: "animal",
+        smart_detect_types: ["animal"],
+        start: 105_000,
+        end: 117_000,
+        score: 91,
+        thumbnail_url: "/thumb/animal.jpg",
+      },
+      {
+        // Barely grazes m1 by 1s out of 20s (5% overlap) -> must NOT merge
+        id: "p_separate",
+        camera_id: "cam1",
+        entity_id: "camera.cam1",
+        type: "person",
+        smart_detect_types: ["person"],
+        start: 129_000,
+        end: 149_000,
+        score: 89,
+        thumbnail_url: "/thumb/person.jpg",
+      },
+      {
+        // Different camera at identical time -> must NOT merge
+        id: "cam2_animal",
+        camera_id: "cam2",
+        entity_id: "camera.cam2",
+        type: "animal",
+        smart_detect_types: ["animal"],
+        start: 105_000,
+        end: 117_000,
+        score: 88,
+        thumbnail_url: "/thumb/cam2.jpg",
+      },
+    ];
+
+    const grouped = groupOverlappingEvents(events);
+    expect(grouped).toHaveLength(3);
+
+    const merged = grouped[0];
+    expect(merged.start).toBe(100_000);
+    expect(merged.end).toBe(130_000);
+    expect(merged.merged_types).toEqual(["animal", "motion"]);
+    expect(merged.member_event_ids).toEqual(["m1", "a1"]);
+    expect(merged.thumbnail_url).toBe("/thumb/animal.jpg");
+    expect(merged.score).toBe(91);
+
+    expect(grouped.some((g) => g.id === "p_separate")).toBe(true);
+    expect(grouped.some((g) => g.id === "cam2_animal")).toBe(true);
   });
 });
