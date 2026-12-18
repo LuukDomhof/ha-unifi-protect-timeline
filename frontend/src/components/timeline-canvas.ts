@@ -51,6 +51,7 @@ export class UptTimelineCanvas extends LitElement {
   @property({ type: Number }) heightPx = 150;
   @property({ type: String }) dataMode: DataMode = "enhanced";
   @property({ type: Boolean }) collapsed = false;
+  @property({ type: Boolean }) compact = false;
 
   @state() private hoveredEvent: TimelineEvent | null = null;
   @state() private hoverX = 0;
@@ -100,6 +101,74 @@ export class UptTimelineCanvas extends LitElement {
     .scrubber-section.collapsed {
       padding: 8px 12px 4px;
       gap: 0;
+    }
+
+    .scrubber-section.compact {
+      padding: 0;
+      gap: 6px;
+      background: transparent;
+      color: #f8fafc;
+    }
+
+    .scrubber-section.compact .header-pill-btn {
+      min-height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 12px;
+    }
+
+    .scrubber-section.compact .header-pill-btn.icon-only {
+      width: 30px;
+      padding: 0;
+    }
+
+    .scrubber-section.compact .timestamp-pill {
+      min-height: 30px;
+      background: rgba(15, 18, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e2e8f0;
+    }
+
+    .scrubber-section.compact .live-jump-chip {
+      min-height: 30px;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .scrubber-section.compact .timeline-well {
+      background: rgba(12, 16, 23, 0.76);
+      border-color: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .scrubber-section.compact .axis-row {
+      height: 20px;
+      font-size: 10px;
+      color: rgba(241, 245, 249, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .scrubber-section.compact .tick {
+      border-left-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .scrubber-section.compact .tick.major {
+      border-left-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .scrubber-section.compact .lane {
+      min-height: 44px;
+      padding: 6px 0 10px;
     }
 
     .scrubber-header {
@@ -610,7 +679,7 @@ export class UptTimelineCanvas extends LitElement {
   }
 
   private getDisplayedCameras(): ProtectCamera[] {
-    if (this.mode === "multi" && this.cameras.length > 0) {
+    if (!this.compact && this.mode === "multi" && this.cameras.length > 0) {
       return this.cameras;
     }
     const active =
@@ -900,8 +969,10 @@ export class UptTimelineCanvas extends LitElement {
       this.eventLookup.set(ev.id, ev);
     }
 
-    const laneMinHeight =
-      lanes.length > 1
+    const isCollapsed = !this.compact && this.collapsed;
+    const laneMinHeight = this.compact
+      ? 44
+      : lanes.length > 1
         ? Math.max(54, Math.floor(this.heightPx / lanes.length))
         : Math.max(60, Math.min(92, this.heightPx - 58));
 
@@ -910,44 +981,73 @@ export class UptTimelineCanvas extends LitElement {
     const timeVal = toLocalTimeInputValue(focusMs);
 
     return html`
-      <div class="scrubber-section ${this.collapsed ? "collapsed" : ""}">
+      <div
+        class="scrubber-section ${isCollapsed ? "collapsed" : ""} ${this.compact
+          ? "compact"
+          : ""}"
+      >
         <div class="scrubber-header">
           <div class="header-left">
-            ${this.collapsed
+            ${this.compact
               ? html`
                   <button
                     type="button"
-                    class="header-pill-btn"
-                    aria-expanded="false"
-                    aria-label="Expand timeline scrub bar"
-                    @click=${this.handleToggleCollapse}
+                    class="header-pill-btn icon-only"
+                    aria-label="Zoom out timeline"
+                    title="Zoom out"
+                    @click=${() => this.emit("step-zoom", { direction: "out" })}
                   >
-                    <span>Timeline</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.chevronDown}></path>
+                      <path d=${UI_ICONS.zoomOut}></path>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only"
+                    aria-label="Zoom in timeline"
+                    title="Zoom in"
+                    @click=${() => this.emit("step-zoom", { direction: "in" })}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.zoomIn}></path>
                     </svg>
                   </button>
                 `
-              : html`
-                  <button
-                    type="button"
-                    class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
-                    aria-expanded=${String(this.zoomMenuOpen)}
-                    aria-label="Timeline zoom range"
-                    @click=${() => {
-                      this.zoomMenuOpen = !this.zoomMenuOpen;
-                      if (this.zoomMenuOpen) this.jumpSheetOpen = false;
-                    }}
-                  >
-                    <span>${this.activeZoom ?? "Zoom"}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.chevronDown}></path>
-                    </svg>
-                  </button>
-                `}
+              : isCollapsed
+                ? html`
+                    <button
+                      type="button"
+                      class="header-pill-btn"
+                      aria-expanded="false"
+                      aria-label="Expand timeline scrub bar"
+                      @click=${this.handleToggleCollapse}
+                    >
+                      <span>Timeline</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.chevronDown}></path>
+                      </svg>
+                    </button>
+                  `
+                : html`
+                    <button
+                      type="button"
+                      class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
+                      aria-expanded=${String(this.zoomMenuOpen)}
+                      aria-label="Timeline zoom range"
+                      @click=${() => {
+                        this.zoomMenuOpen = !this.zoomMenuOpen;
+                        if (this.zoomMenuOpen) this.jumpSheetOpen = false;
+                      }}
+                    >
+                      <span>${this.activeZoom ?? "Zoom"}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.chevronDown}></path>
+                      </svg>
+                    </button>
+                  `}
           </div>
 
-          ${this.collapsed
+          ${isCollapsed
             ? html`
                 <button
                   type="button"
@@ -978,7 +1078,7 @@ export class UptTimelineCanvas extends LitElement {
                   </button>
                 `
               : nothing}
-            ${!this.collapsed
+            ${!this.compact && !isCollapsed
               ? html`
                   <button
                     type="button"
@@ -999,28 +1099,32 @@ export class UptTimelineCanvas extends LitElement {
                   </button>
                 `
               : nothing}
-            <button
-              type="button"
-              class="header-pill-btn icon-only"
-              aria-expanded=${String(!this.collapsed)}
-              aria-label=${this.collapsed
-                ? "Expand scrub bar"
-                : "Collapse scrub bar"}
-              title=${this.collapsed
-                ? "Expand scrub bar"
-                : "Collapse scrub bar"}
-              @click=${this.handleToggleCollapse}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d=${this.collapsed ? UI_ICONS.chevronDown : UI_ICONS.chevronUp}
-                ></path>
-              </svg>
-            </button>
+            ${!this.compact
+              ? html`
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only"
+                    aria-expanded=${String(!isCollapsed)}
+                    aria-label=${isCollapsed
+                      ? "Expand scrub bar"
+                      : "Collapse scrub bar"}
+                    title=${isCollapsed
+                      ? "Expand scrub bar"
+                      : "Collapse scrub bar"}
+                    @click=${this.handleToggleCollapse}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d=${isCollapsed ? UI_ICONS.chevronDown : UI_ICONS.chevronUp}
+                      ></path>
+                    </svg>
+                  </button>
+                `
+              : nothing}
           </div>
         </div>
 
-        ${!this.collapsed && this.zoomMenuOpen
+        ${!this.compact && !isCollapsed && this.zoomMenuOpen
           ? html`
               <div class="inline-sheet">
                 <div class="sheet-row">
@@ -1063,7 +1167,7 @@ export class UptTimelineCanvas extends LitElement {
             `
           : nothing}
 
-        ${!this.collapsed && this.jumpSheetOpen
+        ${!this.compact && !isCollapsed && this.jumpSheetOpen
           ? html`
               <div class="inline-sheet">
                 <div class="sheet-row">
@@ -1156,7 +1260,7 @@ export class UptTimelineCanvas extends LitElement {
             `
           : nothing}
 
-        ${!this.collapsed
+        ${!isCollapsed
           ? html`
               <div class="timeline-well">
                 <div class="axis-row">

@@ -82,6 +82,7 @@ timeline_height: 240
 | `visible_filters` | `string[]` | All core filters | Which detection filter chips appear in the controls bar. |
 | `show_filmstrip` | `boolean` | `true` | Whether to display the recent detections section below the controls bar. |
 | `detections_view` | `'strip' \| 'list'` | `'strip'` | Default layout for the detections section (`strip` filmstrip or `list` drawer). |
+| `group_overlapping_events` | `boolean` | `true` | Merge overlapping detections of different types (e.g. Animal + Motion) into a single card/row with multiple chips in the strip & list while keeping separate tracks on the timeline. |
 | `show_event_drawer` | `boolean` | `false` | Legacy alias for starting detections in expanded list mode when `detections_view` is unset. |
 | `timeline_collapsed` | `boolean` | `false` | Whether the timeline scrub bar starts collapsed by default. |
 | `timeline_height` | `number` | `150` | Timeline canvas height in pixels. |

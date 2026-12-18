@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.5] - 2026-12-18
+
+### Added
+- **Video Player Digital Pan & Zoom (`1x`–`5x`)**: Added two-finger pinch-to-zoom, double-tap/double-click zoom (`1x ↔ 2.5x`), drag-to-pan while zoomed in, and a subtle zoom/reset pill in the player without hijacking desktop dashboard scrolling.
+- **Fullscreen Playback HUD & Toggleable Simplified Timeline**: Added an auto-hiding fullscreen bottom HUD with `Prev`, `-10s`, `Play/Pause` (or `LIVE`), `+10s`, `Next`, keyboard shortcuts (`Space`, `←`/`→`, `Shift+←`/`→`, `T`, `M`, `F`, `+`/`-`/`0`), and a **Timeline** toggle button (hidden by default) that reveals a compact dark-glass scrub bar right inside fullscreen. Also added Shadow DOM `fullscreenElement` support and a viewport-fill fallback for webviews/iOS where native fullscreen is unavailable.
+- **Overlapping Detection Grouping in Strip & List**: Automatically groups overlapping detections of different types on the same camera (e.g. `Animal` + `Motion` or `Face` + `Person` + `Motion`) into a single card/row with responsive color-coded chips (stacking horizontally/vertically and showing the smartest chip + `+1`/`+2` overflow when tight), preferring the smartest detection's thumbnail while unioning the duration. Individual raw tracks remain separate on the timeline, and grouping can be toggled via `group_overlapping_events` (default `true`) in YAML or the visual card editor.
+
+### Changed
+- **Cleaner Playback Speed Slider Popover**: Removed the redundant row of `0.5x`–`8x` preset buttons beneath the notched speed slider for a tighter, cleaner popover.
+
 ## [0.1.0-beta.4] - 2026-12-17
 
 ### Added

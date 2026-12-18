@@ -1,7 +1,20 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { PLAYBACK_SPEEDS, UI_ICONS } from "../constants";
-import type { DataMode, HomeAssistant, ProtectCamera } from "../types";
+import type {
+  DataMode,
+  FilterValue,
+  HomeAssistant,
+  ProtectCamera,
+  TimelineEvent,
+  ViewMode,
+  ZoomPreset,
+} from "../types";
+
+const MIN_VIDEO_ZOOM = 1;
+const MAX_VIDEO_ZOOM = 5;
+const DOUBLE_TAP_ZOOM = 2.5;
+const FS_HUD_HIDE_MS = 3500;
 
 @customElement("upt-video-player")
 export class UptVideoPlayer extends LitElement {
@@ -22,23 +35,175 @@ export class UptVideoPlayer extends LitElement {
   @property({ type: String }) dataMode: DataMode = "enhanced";
   @property({ type: Number }) activeChannel = 0;
 
+  // Timeline state passed through for the optional fullscreen simplified timeline
+  @property({ type: String }) activeCameraId = "";
+  @property({ type: String }) mode: ViewMode = "single";
+  @property({ attribute: false }) events: TimelineEvent[] = [];
+  @property({ attribute: false }) activeFilters: FilterValue[] = ["all"];
+  @property({ type: String }) activeEventId: string | null = null;
+  @property({ type: Number }) viewStart = Date.now() - 1800_000;
+  @property({ type: Number }) viewEnd = Date.now() + 1800_000;
+  @property({ type: Number }) nowMs = Date.now();
+  @property({ type: String }) activeZoom: ZoomPreset | null = "1h";
+
   @state() private muted = true;
   @state() private speedIndex = 1; // 1x
   @state() private cameraMenuOpen = false;
   @state() private speedMenuOpen = false;
   @state() private isFullscreen = false;
+  @state() private pseudoFullscreen = false;
+  @state() private fsTimelineOpen = false;
+  @state() private fsControlsVisible = true;
+  @state() private zoomScale = 1;
+  @state() private panX = 0;
+  @state() private panY = 0;
+  @state() private isPanningVideo = false;
 
   @query("video") private videoEl?: HTMLVideoElement;
   @query(".player-root") private rootEl?: HTMLElement;
+  @query(".media-viewport") private viewportEl?: HTMLElement;
+
+  private videoPointers = new Map<number, { x: number; y: number }>();
+  private videoPinchStartDist = 0;
+  private videoPinchStartScale = 1;
+  private videoPinchStartPanX = 0;
+  private videoPinchStartPanY = 0;
+  private videoPinchStartMidX = 0;
+  private videoPinchStartMidY = 0;
+  private videoGestureMode: "none" | "pan" | "pinch" = "none";
+  private videoPanPointerId: number | null = null;
+  private videoPanStartX = 0;
+  private videoPanStartY = 0;
+  private videoPanOriginX = 0;
+  private videoPanOriginY = 0;
+  private videoDidMove = false;
+  private lastVideoTapTime = 0;
+  private lastVideoTapX = 0;
+  private lastVideoTapY = 0;
+  private singleTapTimer?: number;
+  private fsHideTimer?: number;
+  private fsHudHovered = false;
+
+  private get fullscreenActive(): boolean {
+    return this.isFullscreen || this.pseudoFullscreen;
+  }
+
+  private get isNativeFullscreenOnRoot(): boolean {
+    if (!this.rootEl) return false;
+    const rootFs =
+      this.renderRoot instanceof ShadowRoot
+        ? this.renderRoot.fullscreenElement
+        : document.fullscreenElement;
+    return rootFs === this.rootEl || document.fullscreenElement === this.rootEl;
+  }
 
   private boundFullscreenChange = () => {
-    this.isFullscreen = document.fullscreenElement === this.rootEl;
+    const active = this.isNativeFullscreenOnRoot;
+    this.isFullscreen = active;
+    if (!active) {
+      if (
+        this.nativeFsRequestedAt > 0 &&
+        Date.now() - this.nativeFsRequestedAt < 400
+      ) {
+        this.nativeFsRequestedAt = 0;
+        this.enterPseudoFullscreen();
+        return;
+      }
+      this.fsTimelineOpen = false;
+      this.fsControlsVisible = true;
+      this.clearFsHideTimer();
+    } else {
+      this.pseudoFullscreen = false;
+      this.fsTimelineOpen = false;
+      this.revealFsControls();
+    }
   };
 
   private boundKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && (this.cameraMenuOpen || this.speedMenuOpen)) {
-      this.cameraMenuOpen = false;
-      this.speedMenuOpen = false;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT")
+    ) {
+      if (e.key === "Escape" && (this.cameraMenuOpen || this.speedMenuOpen)) {
+        this.cameraMenuOpen = false;
+        this.speedMenuOpen = false;
+      }
+      return;
+    }
+
+    if (e.key === "Escape") {
+      if (this.cameraMenuOpen || this.speedMenuOpen) {
+        this.cameraMenuOpen = false;
+        this.speedMenuOpen = false;
+        return;
+      }
+      if (this.pseudoFullscreen) {
+        this.exitPseudoFullscreen();
+        return;
+      }
+    }
+
+    if (!this.fullscreenActive) return;
+
+    switch (e.key) {
+      case " ":
+        e.preventDefault();
+        this.emitTogglePlayPause();
+        this.revealFsControls();
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        if (e.shiftKey) {
+          this.emit("step-event", { direction: "prev" });
+        } else {
+          this.emit("skip-seconds", { deltaSeconds: -10 });
+        }
+        this.revealFsControls();
+        break;
+      case "ArrowRight":
+        e.preventDefault();
+        if (e.shiftKey) {
+          if (!this.isLive) this.emit("step-event", { direction: "next" });
+        } else if (!this.isLive) {
+          this.emit("skip-seconds", { deltaSeconds: 10 });
+        }
+        this.revealFsControls();
+        break;
+      case "t":
+      case "T":
+        e.preventDefault();
+        this.toggleFsTimeline();
+        break;
+      case "m":
+      case "M":
+        e.preventDefault();
+        this.toggleMute();
+        this.revealFsControls();
+        break;
+      case "f":
+      case "F":
+        e.preventDefault();
+        this.toggleFullscreen();
+        break;
+      case "+":
+      case "=":
+        e.preventDefault();
+        this.stepZoom(0.5);
+        this.revealFsControls();
+        break;
+      case "-":
+        e.preventDefault();
+        this.stepZoom(-0.5);
+        this.revealFsControls();
+        break;
+      case "0":
+        e.preventDefault();
+        this.resetZoom();
+        this.revealFsControls();
+        break;
     }
   };
 
@@ -56,6 +221,50 @@ export class UptVideoPlayer extends LitElement {
       user-select: none;
     }
 
+    .player-root.is-fullscreen {
+      aspect-ratio: auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .player-root.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100dvh;
+      aspect-ratio: auto;
+    }
+
+    .media-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .media-viewport.zoomed {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .media-viewport.panning {
+      cursor: grabbing;
+    }
+
+    .media-zoom-stage {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.16s ease-out;
+      will-change: transform;
+    }
+
+    .media-zoom-stage.interacting {
+      transition: none;
+    }
+
     ha-camera-stream,
     video,
     .mock-live-stage {
@@ -68,6 +277,10 @@ export class UptVideoPlayer extends LitElement {
 
     video {
       cursor: pointer;
+    }
+
+    .media-viewport.zoomed video {
+      cursor: inherit;
     }
 
     .mock-live-stage {
@@ -90,6 +303,7 @@ export class UptVideoPlayer extends LitElement {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      pointer-events: none;
     }
 
     .mock-live-stage .cam-label {
@@ -152,8 +366,15 @@ export class UptVideoPlayer extends LitElement {
       align-items: flex-start;
       justify-content: space-between;
       pointer-events: none;
-      z-index: 4;
+      z-index: 5;
       gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-root.is-fullscreen.hud-hidden .top-overlay,
+    .player-root.is-fullscreen.hud-hidden .fs-hud {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .cam-selector-wrap {
@@ -180,6 +401,10 @@ export class UptVideoPlayer extends LitElement {
       max-width: 100%;
       box-sizing: border-box;
       transition: background 0.15s ease;
+    }
+
+    button.glass-pill {
+      cursor: pointer;
     }
 
     button.glass-pill:hover {
@@ -246,6 +471,7 @@ export class UptVideoPlayer extends LitElement {
       text-align: left;
       width: 100%;
       box-sizing: border-box;
+      cursor: pointer;
     }
 
     .camera-option:hover {
@@ -295,7 +521,7 @@ export class UptVideoPlayer extends LitElement {
       padding: 0;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
     .icon-btn:hover {
@@ -346,7 +572,7 @@ export class UptVideoPlayer extends LitElement {
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 236px;
+      width: 212px;
       max-width: calc(100vw - 32px);
       background: rgba(18, 22, 30, 0.92);
       backdrop-filter: blur(14px);
@@ -355,12 +581,12 @@ export class UptVideoPlayer extends LitElement {
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      padding: 10px 12px 10px;
+      padding: 10px 12px;
       box-sizing: border-box;
       z-index: 12;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .speed-popover-header {
@@ -474,37 +700,6 @@ export class UptVideoPlayer extends LitElement {
       cursor: pointer;
     }
 
-    .speed-notches-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 2px;
-    }
-
-    .speed-notch-btn {
-      min-height: 28px;
-      padding: 0 2px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: rgba(248, 250, 252, 0.72);
-      font-size: 11px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: background 0.12s ease, color 0.12s ease;
-    }
-
-    .speed-notch-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-    }
-
-    .speed-notch-btn.active {
-      background: color-mix(in srgb, var(--upt-primary, #41bdf5) 26%, transparent);
-      color: var(--upt-primary, #41bdf5);
-      font-weight: 700;
-    }
-
     .bottom-badge-row {
       position: absolute;
       left: 10px;
@@ -513,8 +708,9 @@ export class UptVideoPlayer extends LitElement {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
     }
 
     .status-pill {
@@ -533,6 +729,10 @@ export class UptVideoPlayer extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    button.status-pill {
+      cursor: pointer;
     }
 
     .status-dot {
@@ -555,6 +755,212 @@ export class UptVideoPlayer extends LitElement {
       50% {
         opacity: 0.35;
       }
+    }
+
+    /* Digital Zoom Pill */
+    .zoom-controls {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .zoom-trigger-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .player-root:hover .zoom-trigger-btn,
+    .zoom-trigger-btn:hover,
+    .zoom-trigger-btn:focus-visible {
+      opacity: 1;
+      background: rgba(15, 18, 24, 0.84);
+    }
+
+    .zoom-trigger-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .zoom-pill {
+      height: 34px;
+      padding: 0 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 18, 24, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .zoom-pill-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .zoom-pill-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .zoom-pill-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .zoom-pill-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .zoom-pill-label {
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: var(--upt-primary, #41bdf5);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      min-height: 28px;
+      border-radius: 999px;
+    }
+
+    .zoom-pill-label:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Fullscreen Bottom HUD */
+    .fs-hud {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      padding: 28px 16px max(14px, env(safe-area-inset-bottom));
+      background: linear-gradient(
+        to top,
+        rgba(6, 9, 14, 0.88) 0%,
+        rgba(6, 9, 14, 0.56) 65%,
+        transparent 100%
+      );
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      transition: opacity 0.2s ease;
+    }
+
+    .fs-timeline-wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .fs-bar-row {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .fs-transport {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .fs-btn {
+      min-width: 42px;
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .fs-btn:hover:not(:disabled) {
+      background: rgba(28, 34, 46, 0.9);
+    }
+
+    .fs-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .fs-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .fs-btn.primary {
+      min-width: 106px;
+      background: var(--upt-primary, #03a9f4);
+      border-color: var(--upt-primary, #03a9f4);
+      color: var(--upt-primary-text, #ffffff);
+      padding: 0 16px;
+    }
+
+    .fs-btn.primary.is-live {
+      background: rgba(3, 169, 244, 0.24);
+      border-color: rgba(65, 189, 245, 0.45);
+      color: #7dd3fc;
+    }
+
+    .fs-btn.active {
+      border-color: var(--upt-primary, #41bdf5);
+      background: color-mix(in srgb, var(--upt-primary, #41bdf5) 26%, rgba(15, 18, 24, 0.82));
+      color: #ffffff;
+    }
+
+    .fs-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
     }
 
     .status-banner {
@@ -596,6 +1002,7 @@ export class UptVideoPlayer extends LitElement {
       color: var(--upt-primary-text, #ffffff);
       font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
     }
 
     .spinner {
@@ -616,7 +1023,7 @@ export class UptVideoPlayer extends LitElement {
     .popover-backdrop {
       position: absolute;
       inset: 0;
-      z-index: 3;
+      z-index: 4;
     }
   `;
 
@@ -626,10 +1033,23 @@ export class UptVideoPlayer extends LitElement {
     document.addEventListener("keydown", this.boundKeyDown);
   }
 
+  firstUpdated(): void {
+    this.renderRoot.addEventListener(
+      "fullscreenchange",
+      this.boundFullscreenChange
+    );
+  }
+
   disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("fullscreenchange", this.boundFullscreenChange);
+    this.renderRoot.removeEventListener(
+      "fullscreenchange",
+      this.boundFullscreenChange
+    );
     document.removeEventListener("keydown", this.boundKeyDown);
+    this.clearFsHideTimer();
+    if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
   }
 
   protected updated(changed: Map<string, unknown>): void {
@@ -642,6 +1062,12 @@ export class UptVideoPlayer extends LitElement {
         this.videoEl.pause();
       }
     }
+    if (changed.has("camera")) {
+      const prevCam = changed.get("camera") as ProtectCamera | undefined;
+      if (prevCam?.camera_id && prevCam.camera_id !== this.camera?.camera_id) {
+        this.resetZoom();
+      }
+    }
     if (changed.has("playing") && !this.isLive && this.videoEl && this.playbackUrl) {
       if (this.playing) {
         void this.videoEl.play().catch(() => undefined);
@@ -649,6 +1075,66 @@ export class UptVideoPlayer extends LitElement {
         this.videoEl.pause();
       }
     }
+  }
+
+  private emit(name: string, detail?: unknown): void {
+    this.dispatchEvent(
+      new CustomEvent(name, { detail, bubbles: true, composed: true })
+    );
+  }
+
+  private clearFsHideTimer(): void {
+    if (this.fsHideTimer) {
+      window.clearTimeout(this.fsHideTimer);
+      this.fsHideTimer = undefined;
+    }
+  }
+
+  private revealFsControls(): void {
+    if (!this.fullscreenActive) return;
+    this.fsControlsVisible = true;
+    this.scheduleFsHide();
+  }
+
+  private scheduleFsHide(): void {
+    this.clearFsHideTimer();
+    if (
+      !this.fullscreenActive ||
+      this.fsHudHovered ||
+      this.fsTimelineOpen ||
+      this.cameraMenuOpen ||
+      this.speedMenuOpen
+    ) {
+      return;
+    }
+    this.fsHideTimer = window.setTimeout(() => {
+      if (
+        this.fullscreenActive &&
+        !this.fsHudHovered &&
+        !this.fsTimelineOpen &&
+        !this.cameraMenuOpen &&
+        !this.speedMenuOpen
+      ) {
+        this.fsControlsVisible = false;
+      }
+    }, FS_HUD_HIDE_MS);
+  }
+
+  private toggleFsTimeline(): void {
+    this.fsTimelineOpen = !this.fsTimelineOpen;
+    this.fsControlsVisible = true;
+    if (this.fsTimelineOpen) {
+      this.clearFsHideTimer();
+    } else {
+      this.scheduleFsHide();
+    }
+  }
+
+  private exitPseudoFullscreen(): void {
+    this.pseudoFullscreen = false;
+    this.fsTimelineOpen = false;
+    this.fsControlsVisible = true;
+    this.clearFsHideTimer();
   }
 
   private syncVideoOffsetAndPlay(): void {
@@ -682,24 +1168,12 @@ export class UptVideoPlayer extends LitElement {
     const video = this.videoEl;
     if (!video || this.isLive || !this.chunkStartMs) return;
     const currentMs = this.chunkStartMs + video.currentTime * 1000;
-    this.dispatchEvent(
-      new CustomEvent("playback-progress", {
-        detail: { playheadMs: Math.round(currentMs) },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this.emit("playback-progress", { playheadMs: Math.round(currentMs) });
   }
 
   private handleEnded(): void {
     if (this.isLive) return;
-    this.dispatchEvent(
-      new CustomEvent("chunk-ended", {
-        detail: { chunkEndMs: this.chunkEndMs },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this.emit("chunk-ended", { chunkEndMs: this.chunkEndMs });
   }
 
   private setSpeedIndex(nextIndex: number): void {
@@ -717,6 +1191,9 @@ export class UptVideoPlayer extends LitElement {
     this.speedMenuOpen = !this.speedMenuOpen;
     if (this.speedMenuOpen) {
       this.cameraMenuOpen = false;
+      this.clearFsHideTimer();
+    } else {
+      this.scheduleFsHide();
     }
   }
 
@@ -727,37 +1204,368 @@ export class UptVideoPlayer extends LitElement {
     }
   }
 
+  private nativeFsRequestedAt = 0;
+
+  private enterPseudoFullscreen(): void {
+    this.pseudoFullscreen = true;
+    this.fsTimelineOpen = false;
+    this.revealFsControls();
+  }
+
   private toggleFullscreen(): void {
     const el = this.rootEl;
     if (!el) return;
-    if (document.fullscreenElement) {
+
+    if (this.pseudoFullscreen) {
+      this.exitPseudoFullscreen();
+      return;
+    }
+
+    if (this.isNativeFullscreenOnRoot || document.fullscreenElement) {
       void document.exitFullscreen().catch(() => undefined);
-    } else if (el.requestFullscreen) {
-      void el.requestFullscreen().catch(() => undefined);
+      return;
+    }
+
+    if (
+      document.fullscreenEnabled !== false &&
+      typeof el.requestFullscreen === "function"
+    ) {
+      this.nativeFsRequestedAt = Date.now();
+      let settled = false;
+      const fallbackTimer = window.setTimeout(() => {
+        if (!settled && !this.isNativeFullscreenOnRoot) {
+          settled = true;
+          this.enterPseudoFullscreen();
+        }
+      }, 300);
+
+      void el
+        .requestFullscreen()
+        .then(() => {
+          window.clearTimeout(fallbackTimer);
+          if (settled) return;
+          settled = true;
+          if (this.isNativeFullscreenOnRoot) {
+            this.isFullscreen = true;
+            this.pseudoFullscreen = false;
+            this.fsTimelineOpen = false;
+            this.revealFsControls();
+          } else {
+            this.enterPseudoFullscreen();
+          }
+        })
+        .catch(() => {
+          window.clearTimeout(fallbackTimer);
+          if (settled) return;
+          settled = true;
+          this.enterPseudoFullscreen();
+        });
+    } else {
+      this.enterPseudoFullscreen();
+    }
+  }
+
+  // ---- Digital Zoom & Pan ----
+
+  private clampPan(
+    x: number,
+    y: number,
+    scale: number
+  ): { x: number; y: number } {
+    const vp = this.viewportEl;
+    if (!vp || scale <= 1) return { x: 0, y: 0 };
+    const maxX = Math.max(0, ((scale - 1) * vp.clientWidth) / 2);
+    const maxY = Math.max(0, ((scale - 1) * vp.clientHeight) / 2);
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }
+
+  private setZoomAtPoint(
+    nextScale: number,
+    clientX?: number,
+    clientY?: number
+  ): void {
+    const clampedScale = Math.max(
+      MIN_VIDEO_ZOOM,
+      Math.min(MAX_VIDEO_ZOOM, Math.round(nextScale * 100) / 100)
+    );
+
+    if (clampedScale <= 1.02) {
+      this.zoomScale = 1;
+      this.panX = 0;
+      this.panY = 0;
+      return;
+    }
+
+    const vp = this.viewportEl;
+    const prevScale = this.zoomScale || 1;
+    const ratio = clampedScale / prevScale;
+
+    let rawX = this.panX * ratio;
+    let rawY = this.panY * ratio;
+
+    if (vp && clientX !== undefined && clientY !== undefined) {
+      const rect = vp.getBoundingClientRect();
+      const fx = clientX - (rect.left + rect.width / 2);
+      const fy = clientY - (rect.top + rect.height / 2);
+      rawX = fx - (fx - this.panX) * ratio;
+      rawY = fy - (fy - this.panY) * ratio;
+    }
+
+    const clamped = this.clampPan(rawX, rawY, clampedScale);
+    this.zoomScale = clampedScale;
+    this.panX = clamped.x;
+    this.panY = clamped.y;
+  }
+
+  private stepZoom(delta: number): void {
+    const next = Math.round((this.zoomScale + delta) * 2) / 2;
+    this.setZoomAtPoint(next);
+  }
+
+  private resetZoom(): void {
+    this.zoomScale = 1;
+    this.panX = 0;
+    this.panY = 0;
+  }
+
+  private resetVideoGestureState(): void {
+    this.videoPointers.clear();
+    this.videoGestureMode = "none";
+    this.videoPanPointerId = null;
+    this.videoDidMove = false;
+    this.isPanningVideo = false;
+  }
+
+  private releaseVideoCaptureSafe(pointerId: number): void {
+    try {
+      if (this.viewportEl?.hasPointerCapture(pointerId)) {
+        this.viewportEl.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture already ended.
+    }
+  }
+
+  private handleViewportPointerDown(e: PointerEvent): void {
+    if (this.showLiveGrid && this.isLive && this.cameras.length > 1) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    if (e.pointerType === "mouse") {
+      this.videoPointers.clear();
+    }
+
+    this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (this.videoPointers.size >= 2) {
+      const pts = Array.from(this.videoPointers.values());
+      this.videoPinchStartDist = Math.max(
+        12,
+        Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      );
+      this.videoPinchStartScale = this.zoomScale;
+      this.videoPinchStartPanX = this.panX;
+      this.videoPinchStartPanY = this.panY;
+      this.videoPinchStartMidX = (pts[0].x + pts[1].x) / 2;
+      this.videoPinchStartMidY = (pts[0].y + pts[1].y) / 2;
+      this.videoGestureMode = "pinch";
+      this.videoPanPointerId = null;
+      this.videoDidMove = true;
+      this.isPanningVideo = true;
+      this.lastVideoTapTime = 0;
+      if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
+      try {
+        this.viewportEl?.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore unsupported capture.
+      }
+      return;
+    }
+
+    this.videoGestureMode = "pan";
+    this.videoPanPointerId = e.pointerId;
+    this.videoPanStartX = e.clientX;
+    this.videoPanStartY = e.clientY;
+    this.videoPanOriginX = this.panX;
+    this.videoPanOriginY = this.panY;
+    this.videoDidMove = false;
+  }
+
+  private handleViewportPointerMove(e: PointerEvent): void {
+    if (this.fullscreenActive && e.pointerType === "mouse") {
+      this.revealFsControls();
+    }
+
+    if (
+      e.pointerType === "mouse" &&
+      e.buttons === 0 &&
+      this.videoGestureMode !== "none"
+    ) {
+      this.handleViewportPointerCancel(e);
+      return;
+    }
+
+    if (this.videoPointers.has(e.pointerId)) {
+      this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (this.videoGestureMode === "pinch" && this.videoPointers.size >= 2) {
+      const pts = Array.from(this.videoPointers.values());
+      const dist = Math.max(
+        12,
+        Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+      );
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const nextScale = Math.max(
+        MIN_VIDEO_ZOOM,
+        Math.min(
+          MAX_VIDEO_ZOOM,
+          this.videoPinchStartScale * (dist / this.videoPinchStartDist)
+        )
+      );
+
+      if (nextScale <= 1.02) {
+        this.zoomScale = 1;
+        this.panX = 0;
+        this.panY = 0;
+        return;
+      }
+
+      const vp = this.viewportEl;
+      if (vp) {
+        const rect = vp.getBoundingClientRect();
+        const fx = this.videoPinchStartMidX - (rect.left + rect.width / 2);
+        const fy = this.videoPinchStartMidY - (rect.top + rect.height / 2);
+        const ratio = nextScale / this.videoPinchStartScale;
+        const rawX =
+          fx - (fx - this.videoPinchStartPanX) * ratio + (midX - this.videoPinchStartMidX);
+        const rawY =
+          fy - (fy - this.videoPinchStartPanY) * ratio + (midY - this.videoPinchStartMidY);
+        const clamped = this.clampPan(rawX, rawY, nextScale);
+        this.zoomScale = Math.round(nextScale * 100) / 100;
+        this.panX = clamped.x;
+        this.panY = clamped.y;
+      }
+      return;
+    }
+
+    if (
+      this.videoGestureMode !== "pan" ||
+      e.pointerId !== this.videoPanPointerId ||
+      this.zoomScale <= 1
+    ) {
+      return;
+    }
+
+    const dx = e.clientX - this.videoPanStartX;
+    const dy = e.clientY - this.videoPanStartY;
+    if (!this.videoDidMove && Math.hypot(dx, dy) > 5) {
+      this.videoDidMove = true;
+      this.isPanningVideo = true;
+      try {
+        this.viewportEl?.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore unsupported capture.
+      }
+    }
+
+    if (this.videoDidMove) {
+      const clamped = this.clampPan(
+        this.videoPanOriginX + dx,
+        this.videoPanOriginY + dy,
+        this.zoomScale
+      );
+      this.panX = clamped.x;
+      this.panY = clamped.y;
+    }
+  }
+
+  private handleViewportPointerUp(e: PointerEvent): void {
+    this.releaseVideoCaptureSafe(e.pointerId);
+    this.videoPointers.delete(e.pointerId);
+
+    if (this.videoGestureMode === "pinch") {
+      if (this.videoPointers.size === 0) {
+        this.resetVideoGestureState();
+      }
+      return;
+    }
+
+    if (this.videoGestureMode !== "pan" || e.pointerId !== this.videoPanPointerId) {
+      if (this.videoPointers.size === 0) {
+        this.resetVideoGestureState();
+      }
+      return;
+    }
+
+    const moved = this.videoDidMove;
+    this.resetVideoGestureState();
+    if (moved) return;
+
+    const now = Date.now();
+    const isDoubleTap =
+      now - this.lastVideoTapTime < 280 &&
+      Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40;
+
+    if (isDoubleTap) {
+      if (this.singleTapTimer) {
+        window.clearTimeout(this.singleTapTimer);
+        this.singleTapTimer = undefined;
+      }
+      this.lastVideoTapTime = 0;
+      if (this.zoomScale > 1.05) {
+        this.resetZoom();
+      } else {
+        this.setZoomAtPoint(DOUBLE_TAP_ZOOM, e.clientX, e.clientY);
+      }
+      if (this.fullscreenActive) {
+        this.revealFsControls();
+      }
+      return;
+    }
+
+    this.lastVideoTapTime = now;
+    this.lastVideoTapX = e.clientX;
+    this.lastVideoTapY = e.clientY;
+
+    if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
+    this.singleTapTimer = window.setTimeout(() => {
+      this.singleTapTimer = undefined;
+      if (this.fullscreenActive) {
+        this.fsControlsVisible = !this.fsControlsVisible;
+        if (this.fsControlsVisible) {
+          this.scheduleFsHide();
+        } else {
+          this.clearFsHideTimer();
+        }
+      } else if (!this.isLive) {
+        this.emitTogglePlayPause();
+      }
+    }, 240);
+  }
+
+  private handleViewportPointerCancel(e: PointerEvent): void {
+    this.releaseVideoCaptureSafe(e.pointerId);
+    this.videoPointers.delete(e.pointerId);
+    if (this.videoPointers.size === 0 || e.pointerId === this.videoPanPointerId) {
+      this.resetVideoGestureState();
     }
   }
 
   private emitReturnToLive(): void {
-    this.dispatchEvent(
-      new CustomEvent("return-to-live", { bubbles: true, composed: true })
-    );
+    this.emit("return-to-live");
   }
 
   private emitTogglePlayPause(): void {
-    this.dispatchEvent(
-      new CustomEvent("toggle-play-pause", { bubbles: true, composed: true })
-    );
+    this.emit("toggle-play-pause");
   }
 
   private emitSelectCamera(cameraId: string): void {
     this.cameraMenuOpen = false;
-    this.dispatchEvent(
-      new CustomEvent("select-camera", {
-        detail: { cameraId },
-        bubbles: true,
-        composed: true,
-      })
-    );
+    this.emit("select-camera", { cameraId });
   }
 
   private renderHaStream(cam?: ProtectCamera) {
@@ -782,7 +1590,7 @@ export class UptVideoPlayer extends LitElement {
     return html`
       <div class="mock-live-stage">
         ${poster
-          ? html`<img src=${poster} alt=${cam?.name ?? "Camera"} />`
+          ? html`<img src=${poster} alt=${cam?.name ?? "Camera"} draggable="false" />`
           : nothing}
         ${!poster
           ? html`
@@ -800,6 +1608,82 @@ export class UptVideoPlayer extends LitElement {
     `;
   }
 
+  private renderZoomControls() {
+    if (this.showLiveGrid && this.isLive && this.cameras.length > 1) {
+      return nothing;
+    }
+
+    if (this.zoomScale <= 1.02) {
+      return html`
+        <div class="zoom-controls">
+          <button
+            type="button"
+            class="zoom-trigger-btn"
+            aria-label="Zoom in video"
+            title="Zoom in (or double-tap / pinch)"
+            @click=${() => this.setZoomAtPoint(2)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.magnifyPlus}></path>
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    const formattedZoom = `${Number(this.zoomScale.toFixed(1))}x`;
+    return html`
+      <div class="zoom-controls">
+        <div class="zoom-pill" role="group" aria-label="Video zoom controls">
+          <button
+            type="button"
+            class="zoom-pill-btn"
+            ?disabled=${this.zoomScale <= MIN_VIDEO_ZOOM}
+            aria-label="Zoom out video"
+            title="Zoom out"
+            @click=${() => this.stepZoom(-0.5)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.zoomOut}></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="zoom-pill-label"
+            aria-label="Reset video zoom to 1x"
+            title="Reset zoom to 1x"
+            @click=${this.resetZoom}
+          >
+            ${formattedZoom}
+          </button>
+          <button
+            type="button"
+            class="zoom-pill-btn"
+            ?disabled=${this.zoomScale >= MAX_VIDEO_ZOOM}
+            aria-label="Zoom in video"
+            title="Zoom in"
+            @click=${() => this.stepZoom(0.5)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.zoomIn}></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="zoom-pill-btn"
+            aria-label="Reset zoom"
+            title="Reset zoom"
+            @click=${this.resetZoom}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.close}></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   protected render() {
     const activeCam = this.camera;
     const showGrid = this.isLive && this.showLiveGrid && this.cameras.length > 1;
@@ -807,15 +1691,22 @@ export class UptVideoPlayer extends LitElement {
     const displayName =
       activeCam?.name || this.cardTitle || "UniFi Protect";
     const hasMultipleCams = this.cameras.length > 1;
+    const fsActive = this.fullscreenActive;
+    const zoomed = this.zoomScale > 1.02;
 
     return html`
-      <div class="player-root">
+      <div
+        class="player-root ${fsActive ? "is-fullscreen" : ""} ${this.pseudoFullscreen
+          ? "pseudo-fullscreen"
+          : ""} ${fsActive && !this.fsControlsVisible ? "hud-hidden" : ""}"
+      >
         ${this.cameraMenuOpen || this.speedMenuOpen
           ? html`<div
               class="popover-backdrop"
               @click=${() => {
                 this.cameraMenuOpen = false;
                 this.speedMenuOpen = false;
+                this.scheduleFsHide();
               }}
             ></div>`
           : nothing}
@@ -832,7 +1723,12 @@ export class UptVideoPlayer extends LitElement {
                     aria-label="Switch camera"
                     @click=${() => {
                       this.cameraMenuOpen = !this.cameraMenuOpen;
-                      if (this.cameraMenuOpen) this.speedMenuOpen = false;
+                      if (this.cameraMenuOpen) {
+                        this.speedMenuOpen = false;
+                        this.clearFsHideTimer();
+                      } else {
+                        this.scheduleFsHide();
+                      }
                     }}
                   >
                     <span
@@ -961,22 +1857,6 @@ export class UptVideoPlayer extends LitElement {
                           )}
                       />
                     </div>
-
-                    <div class="speed-notches-row">
-                      ${PLAYBACK_SPEEDS.map(
-                        (spd, idx) => html`
-                          <button
-                            type="button"
-                            class="speed-notch-btn ${idx === this.speedIndex
-                              ? "active"
-                              : ""}"
-                            @click=${() => this.setSpeedIndex(idx)}
-                          >
-                            ${spd}x
-                          </button>
-                        `
-                      )}
-                    </div>
                   </div>
                 `
               : nothing}
@@ -1012,57 +1892,66 @@ export class UptVideoPlayer extends LitElement {
               type="button"
               class="icon-btn"
               @click=${this.toggleFullscreen}
-              title=${this.isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-              aria-label=${this.isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              title=${fsActive ? "Exit fullscreen" : "Fullscreen"}
+              aria-label=${fsActive ? "Exit fullscreen" : "Fullscreen"}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path
-                  d=${this.isFullscreen
-                    ? UI_ICONS.fullscreenExit
-                    : UI_ICONS.fullscreen}
+                  d=${fsActive ? UI_ICONS.fullscreenExit : UI_ICONS.fullscreen}
                 ></path>
               </svg>
             </button>
           </div>
         </div>
 
-        ${showGrid
-          ? html`
-              <div class="live-grid">
-                ${this.cameras.map(
-                  (cam) => html`
-                    <div
-                      class="grid-tile ${cam.camera_id === activeCam?.camera_id
-                        ? "active"
-                        : ""}"
-                      @click=${() => this.emitSelectCamera(cam.camera_id)}
-                    >
-                      ${this.renderHaStream(cam)}
-                      <span class="grid-tile-label">${cam.name}</span>
-                    </div>
-                  `
-                )}
-              </div>
-            `
-          : this.isLive
-            ? this.renderHaStream(activeCam)
-            : html`
-                <video
-                  .src=${this.playbackUrl ?? ""}
-                  ?muted=${this.muted}
-                  playsinline
-                  @click=${this.emitTogglePlayPause}
-                  @timeupdate=${this.handleTimeUpdate}
-                  @ended=${this.handleEnded}
-                  @error=${() =>
-                    this.dispatchEvent(
-                      new CustomEvent("video-error", {
-                        bubbles: true,
-                        composed: true,
-                      })
+        <div
+          class="media-viewport ${zoomed ? "zoomed" : ""} ${this.isPanningVideo
+            ? "panning"
+            : ""}"
+          @pointerdown=${this.handleViewportPointerDown}
+          @pointermove=${this.handleViewportPointerMove}
+          @pointerup=${this.handleViewportPointerUp}
+          @pointercancel=${this.handleViewportPointerCancel}
+          @lostpointercapture=${this.handleViewportPointerCancel}
+        >
+          <div
+            class="media-zoom-stage ${this.isPanningVideo ? "interacting" : ""}"
+            style="transform: translate3d(${this.panX.toFixed(1)}px, ${this.panY.toFixed(
+              1
+            )}px, 0) scale(${this.zoomScale});"
+          >
+            ${showGrid
+              ? html`
+                  <div class="live-grid">
+                    ${this.cameras.map(
+                      (cam) => html`
+                        <div
+                          class="grid-tile ${cam.camera_id === activeCam?.camera_id
+                            ? "active"
+                            : ""}"
+                          @click=${() => this.emitSelectCamera(cam.camera_id)}
+                        >
+                          ${this.renderHaStream(cam)}
+                          <span class="grid-tile-label">${cam.name}</span>
+                        </div>
+                      `
                     )}
-                ></video>
-              `}
+                  </div>
+                `
+              : this.isLive
+                ? this.renderHaStream(activeCam)
+                : html`
+                    <video
+                      .src=${this.playbackUrl ?? ""}
+                      ?muted=${this.muted}
+                      playsinline
+                      @timeupdate=${this.handleTimeUpdate}
+                      @ended=${this.handleEnded}
+                      @error=${() => this.emit("video-error")}
+                    ></video>
+                  `}
+          </div>
+        </div>
 
         ${!this.isLive && this.loadingChunk
           ? html`
@@ -1095,26 +1984,190 @@ export class UptVideoPlayer extends LitElement {
             `
           : nothing}
 
-        <div class="bottom-badge-row">
-          ${this.isLive
-            ? html`
-                <div class="status-pill is-live">
-                  <span class="status-dot"></span>
-                  <span>LIVE</span>
+        ${!fsActive
+          ? html`
+              <div class="bottom-badge-row">
+                ${this.isLive
+                  ? html`
+                      <div class="status-pill is-live">
+                        <span class="status-dot"></span>
+                        <span>LIVE</span>
+                      </div>
+                    `
+                  : html`
+                      <button
+                        type="button"
+                        class="status-pill"
+                        @click=${this.emitReturnToLive}
+                        title="Jump back to Live"
+                      >
+                        <span class="status-dot"></span>
+                        <span>${this.playing ? "PLAYBACK" : "PAUSED"}</span>
+                      </button>
+                    `}
+                ${this.renderZoomControls()}
+              </div>
+            `
+          : html`
+              <div
+                class="fs-hud"
+                @pointerenter=${() => {
+                  this.fsHudHovered = true;
+                  this.clearFsHideTimer();
+                }}
+                @pointerleave=${() => {
+                  this.fsHudHovered = false;
+                  this.scheduleFsHide();
+                }}
+              >
+                ${this.fsTimelineOpen
+                  ? html`
+                      <div class="fs-timeline-wrap">
+                        <upt-timeline-canvas
+                          .compact=${true}
+                          .cameras=${this.cameras}
+                          .activeCameraId=${this.activeCameraId ||
+                          activeCam?.camera_id ||
+                          ""}
+                          .mode=${this.mode}
+                          .events=${this.events}
+                          .activeFilters=${this.activeFilters}
+                          .activeEventId=${this.activeEventId}
+                          .viewStart=${this.viewStart}
+                          .viewEnd=${this.viewEnd}
+                          .playheadMs=${this.playheadMs}
+                          .nowMs=${this.nowMs}
+                          .isLive=${this.isLive}
+                          .activeZoom=${this.activeZoom}
+                          .dataMode=${this.dataMode}
+                        ></upt-timeline-canvas>
+                      </div>
+                    `
+                  : nothing}
+
+                <div class="fs-bar-row">
+                  ${this.isLive
+                    ? html`
+                        <div class="status-pill is-live">
+                          <span class="status-dot"></span>
+                          <span>LIVE</span>
+                        </div>
+                      `
+                    : html`
+                        <button
+                          type="button"
+                          class="status-pill"
+                          @click=${this.emitReturnToLive}
+                          title="Jump back to Live"
+                        >
+                          <span class="status-dot"></span>
+                          <span>${this.playing ? "PLAYBACK" : "PAUSED"}</span>
+                        </button>
+                      `}
+
+                  <div
+                    class="fs-transport"
+                    role="toolbar"
+                    aria-label="Fullscreen playback controls"
+                  >
+                    <button
+                      type="button"
+                      class="fs-btn"
+                      @click=${() => this.emit("step-event", { direction: "prev" })}
+                      title="Previous detection (Shift+←)"
+                      aria-label="Previous detection"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.skipPrevious}></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="fs-btn"
+                      @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
+                      title="Rewind 10 seconds (←)"
+                      aria-label="Rewind 10 seconds"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.rewind10}></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="fs-btn primary ${this.isLive ? "is-live" : ""}"
+                      @click=${this.emitTogglePlayPause}
+                      title=${this.isLive
+                        ? "Tap to instant-replay -10s (Space)"
+                        : this.playing
+                          ? "Pause (Space)"
+                          : "Play (Space)"}
+                      aria-label=${this.isLive
+                        ? "Live streaming, tap to replay 10 seconds"
+                        : this.playing
+                          ? "Pause"
+                          : "Play"}
+                    >
+                      ${this.isLive
+                        ? html`
+                            <span class="status-dot"></span>
+                            <span>LIVE</span>
+                          `
+                        : html`
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path
+                                d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
+                              ></path>
+                            </svg>
+                            <span>${this.playing ? "Pause" : "Play"}</span>
+                          `}
+                    </button>
+
+                    <button
+                      type="button"
+                      class="fs-btn"
+                      ?disabled=${this.isLive}
+                      @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
+                      title="Forward 10 seconds (→)"
+                      aria-label="Forward 10 seconds"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.forward10}></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="fs-btn"
+                      ?disabled=${this.isLive}
+                      @click=${() => this.emit("step-event", { direction: "next" })}
+                      title="Next detection (Shift+→)"
+                      aria-label="Next detection"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.skipNext}></path>
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="fs-btn ${this.fsTimelineOpen ? "active" : ""}"
+                      aria-pressed=${String(this.fsTimelineOpen)}
+                      aria-label="Toggle fullscreen timeline"
+                      title="Toggle timeline (T)"
+                      @click=${this.toggleFsTimeline}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.timeline}></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  ${this.renderZoomControls()}
                 </div>
-              `
-            : html`
-                <button
-                  type="button"
-                  class="status-pill"
-                  @click=${this.emitReturnToLive}
-                  title="Jump back to Live"
-                >
-                  <span class="status-dot"></span>
-                  <span>${this.playing ? "PLAYBACK" : "PAUSED"}</span>
-                </button>
-              `}
-        </div>
+              </div>
+            `}
       </div>
     `;
   }

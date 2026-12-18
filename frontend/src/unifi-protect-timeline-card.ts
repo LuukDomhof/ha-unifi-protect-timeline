@@ -36,6 +36,7 @@ import {
   dedupeAndSortEvents,
   filterEvents,
   findAdjacentEvent,
+  groupOverlappingEvents,
 } from "./utils/events";
 import { centerWindowAround } from "./utils/time";
 
@@ -106,6 +107,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       show_filmstrip: true,
       detections_view: "strip",
       show_event_drawer: false,
+      group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
     };
@@ -121,6 +123,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       playback_quality: "auto",
       show_filmstrip: true,
       detections_view: "strip",
+      group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
       ...config,
@@ -538,7 +541,11 @@ export class UnifiProtectTimelineCard extends LitElement {
     const windowEvents = filteredPool.filter(
       (ev) => ev.end >= this.viewStart && ev.start <= visibleEnd
     );
-    const filmstripEvents = windowEvents.length > 0 ? windowEvents : filteredPool;
+    const rawDrawerEvents = windowEvents.length > 0 ? windowEvents : filteredPool;
+    const filmstripEvents =
+      this.config.group_overlapping_events !== false
+        ? groupOverlappingEvents(rawDrawerEvents)
+        : rawDrawerEvents;
     const showDetectionsSection =
       this.config.show_filmstrip !== false || this.drawerOpen;
 
@@ -576,8 +583,38 @@ export class UnifiProtectTimelineCard extends LitElement {
           .footageGap=${this.footageGap}
           .dataMode=${this.dataMode}
           .activeChannel=${this.activeChannel}
+          .activeCameraId=${activeCam?.camera_id ?? ""}
+          .mode=${this.config.mode ?? "single"}
+          .events=${this.events}
+          .activeFilters=${this.activeFilters}
+          .activeEventId=${this.activeEventId}
+          .viewStart=${this.viewStart}
+          .viewEnd=${this.viewEnd}
+          .nowMs=${this.nowMs}
+          .activeZoom=${this.activeZoom}
           @return-to-live=${this.returnToLive}
           @toggle-play-pause=${this.handleTogglePlayPause}
+          @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>
+            this.handleSkipSeconds(e.detail.deltaSeconds)}
+          @step-event=${(e: CustomEvent<{ direction: "prev" | "next" }>) =>
+            this.handleStepEvent(e.detail.direction)}
+          @zoom-change=${(e: CustomEvent<{ targetSpanMs: number }>) =>
+            this.handleZoomChange(e.detail.targetSpanMs)}
+          @select-zoom=${(e: CustomEvent<{ preset: ZoomPreset }>) =>
+            this.handleZoomChange(ZOOM_PRESETS[e.detail.preset])}
+          @step-zoom=${(e: CustomEvent<{ direction: "in" | "out" }>) => {
+            const factor = e.detail.direction === "in" ? 0.5 : 2;
+            this.handleZoomChange(this.spanMs * factor);
+          }}
+          @scrub-move=${(e: CustomEvent<{ playheadMs: number }>) =>
+            this.handleScrubMove(e.detail.playheadMs)}
+          @scrub-end=${(e: CustomEvent<{ playheadMs: number }>) =>
+            this.handleScrubEnd(e.detail.playheadMs)}
+          @seek-time=${(
+            e: CustomEvent<{ playheadMs: number; cameraId?: string }>
+          ) => this.handleSeekTime(e.detail.playheadMs, e.detail.cameraId)}
+          @select-event=${(e: CustomEvent<{ event: TimelineEvent }>) =>
+            this.handleSelectEvent(e.detail.event)}
           @select-camera=${(e: CustomEvent<{ cameraId: string }>) =>
             this.handleSelectCamera(e.detail.cameraId)}
           @playback-progress=${(e: CustomEvent<{ playheadMs: number }>) => {
