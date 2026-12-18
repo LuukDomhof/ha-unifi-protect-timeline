@@ -921,6 +921,13 @@ export class UptTimelineCanvas extends LitElement {
     }
   }
 
+  private handleLostPointerCapture(e: PointerEvent): void {
+    // Ignore bubbled lostpointercapture when implicit touch capture moves from
+    // a child (.lane / .event-bar) up to .lanes-area.
+    if (e.target !== e.currentTarget) return;
+    this.handlePointerCancel(e);
+  }
+
   private handleEventHover(e: MouseEvent, ev: TimelineEvent | null): void {
     if ("ontouchstart" in window && ev !== null) return;
     if (this.isActivelyDragging && ev !== null) return;
@@ -1286,7 +1293,7 @@ export class UptTimelineCanvas extends LitElement {
                   @pointermove=${this.handlePointerMove}
                   @pointerup=${this.handlePointerUp}
                   @pointercancel=${this.handlePointerCancel}
-                  @lostpointercapture=${this.handlePointerCancel}
+                  @lostpointercapture=${this.handleLostPointerCapture}
                 >
                   ${lanes.map((cam) => {
                     const camEvents = filteredEvents.filter(

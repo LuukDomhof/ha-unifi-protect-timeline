@@ -548,6 +548,16 @@ export class UnifiProtectTimelineCard extends LitElement {
         : rawDrawerEvents;
     const showDetectionsSection =
       this.config.show_filmstrip !== false || this.drawerOpen;
+    const activeEventThumb =
+      (this.activeEventId
+        ? this.events.find((e) => e.id === this.activeEventId)?.thumbnail_url ??
+          filmstripEvents.find((e) => e.id === this.activeEventId)
+            ?.thumbnail_url
+        : null) ??
+      ((activeCam?.entity_id
+        ? (this.hass?.states?.[activeCam.entity_id]?.attributes
+            ?.entity_picture as string | undefined)
+        : undefined) ?? null);
 
     return html`
       <ha-card class="card-shell">
@@ -577,6 +587,7 @@ export class UnifiProtectTimelineCard extends LitElement {
           .playheadMs=${this.playheadMs}
           .playbackUrl=${this.playbackUrl}
           .downloadUrl=${this.downloadUrl}
+          .previewThumbnailUrl=${activeEventThumb}
           .chunkStartMs=${this.chunkStartMs}
           .chunkEndMs=${this.chunkEndMs}
           .loadingChunk=${this.loadingChunk}
