@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.6] - 2026-12-18
+
+### Fixed
+- **Clean Custom Clip Loading Overlay**: Added a dark SVG `poster` on `<video>` to eliminate Android WebView's default gray play-button placeholder while clips buffer, and added a sleek frosted-glass `"Loading clip…"` pill over a softly blurred preview backdrop tied to real `<video>` buffering events (`loadstart`/`waiting`/`loadeddata`/`canplay`).
+- **Single-Finger Panning When Zoomed In**: Fixed single-finger touch pan stopping after 1–2 pixels by ignoring bubbled `lostpointercapture` events emitted when Android/mobile browsers transfer implicit touch capture from child `<video>` / `<ha-camera-stream>` elements to `.media-viewport`, capturing immediately on `pointerdown` while zoomed, and applying `touch-action: none` to zoomed children.
+- **Touch Gesture Reliability on Timeline & Strip**: Applied the same `e.target !== e.currentTarget` guard on `@lostpointercapture` in the timeline canvas and detections strip so touch gestures (including double-tap-and-drag zoom) are never cancelled by child capture handoffs.
+
 ## [0.1.0-beta.5] - 2026-12-18
 
 ### Added

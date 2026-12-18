@@ -607,6 +607,11 @@ export class UptEventDrawer extends LitElement {
     this.isDraggingStrip = false;
   }
 
+  private handleStripLostPointerCapture(e: PointerEvent): void {
+    if (e.target !== e.currentTarget) return;
+    this.endStripDrag(e);
+  }
+
   private handleStripCardClick(ev: TimelineEvent): void {
     if (this.suppressNextClick) {
       this.suppressNextClick = false;
@@ -841,7 +846,7 @@ export class UptEventDrawer extends LitElement {
                     @pointermove=${this.handleStripPointerMove}
                     @pointerup=${this.endStripDrag}
                     @pointercancel=${this.endStripDrag}
-                    @lostpointercapture=${this.endStripDrag}
+                    @lostpointercapture=${this.handleStripLostPointerCapture}
                   >
                     ${ordered.map((ev) => {
                       const types = this.getDisplayTypes(ev);

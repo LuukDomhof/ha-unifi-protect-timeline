@@ -15,6 +15,8 @@ const MIN_VIDEO_ZOOM = 1;
 const MAX_VIDEO_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
 const FS_HUD_HIDE_MS = 3500;
+const BLANK_VIDEO_POSTER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
 
 @customElement("upt-video-player")
 export class UptVideoPlayer extends LitElement {
@@ -28,6 +30,7 @@ export class UptVideoPlayer extends LitElement {
   @property({ type: Number }) playheadMs = Date.now();
   @property({ type: String }) playbackUrl: string | null = null;
   @property({ type: String }) downloadUrl: string | null = null;
+  @property({ type: String }) previewThumbnailUrl: string | null = null;
   @property({ type: Number }) chunkStartMs = 0;
   @property({ type: Number }) chunkEndMs = 0;
   @property({ type: Boolean }) loadingChunk = false;
@@ -58,6 +61,8 @@ export class UptVideoPlayer extends LitElement {
   @state() private panX = 0;
   @state() private panY = 0;
   @state() private isPanningVideo = false;
+  @state() private videoBuffering = false;
+  @state() private hasVideoFrame = false;
 
   @query("video") private videoEl?: HTMLVideoElement;
   @query(".player-root") private rootEl?: HTMLElement;
@@ -244,8 +249,12 @@ export class UptVideoPlayer extends LitElement {
       touch-action: pan-y;
     }
 
-    .media-viewport.zoomed {
+    .media-viewport.zoomed,
+    .media-viewport.zoomed * {
       touch-action: none;
+    }
+
+    .media-viewport.zoomed {
       cursor: grab;
     }
 
@@ -1005,13 +1014,59 @@ export class UptVideoPlayer extends LitElement {
       cursor: pointer;
     }
 
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .loading-overlay.opaque {
+      background: #0a0c10;
+    }
+
+    .loading-backdrop-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(10px) brightness(0.45);
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    .loading-pill {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.74);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
     .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
       border-top-color: var(--upt-primary, #41bdf5);
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     @keyframes spin {
@@ -1053,11 +1108,22 @@ export class UptVideoPlayer extends LitElement {
   }
 
   protected updated(changed: Map<string, unknown>): void {
-    if (changed.has("playbackUrl") && !this.isLive && this.videoEl && this.playbackUrl) {
-      this.syncVideoOffsetAndPlay();
+    if (changed.has("playbackUrl")) {
+      if (!this.isLive && this.playbackUrl) {
+        this.videoBuffering = true;
+        this.hasVideoFrame = false;
+        if (this.videoEl) {
+          this.syncVideoOffsetAndPlay();
+        }
+      } else {
+        this.videoBuffering = false;
+        this.hasVideoFrame = false;
+      }
     }
     if (changed.has("isLive") && this.isLive) {
       this.speedMenuOpen = false;
+      this.videoBuffering = false;
+      this.hasVideoFrame = false;
       if (this.videoEl) {
         this.videoEl.pause();
       }
@@ -1391,6 +1457,14 @@ export class UptVideoPlayer extends LitElement {
     this.videoPanOriginX = this.panX;
     this.videoPanOriginY = this.panY;
     this.videoDidMove = false;
+
+    if (this.zoomScale > 1.02) {
+      try {
+        this.viewportEl?.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore unsupported capture.
+      }
+    }
   }
 
   private handleViewportPointerMove(e: PointerEvent): void {
@@ -1553,6 +1627,13 @@ export class UptVideoPlayer extends LitElement {
     if (this.videoPointers.size === 0 || e.pointerId === this.videoPanPointerId) {
       this.resetVideoGestureState();
     }
+  }
+
+  private handleViewportLostPointerCapture(e: PointerEvent): void {
+    // Ignore bubbled lostpointercapture emitted when implicit touch capture
+    // transfers from a child (<video> / <ha-camera-stream>) to .media-viewport.
+    if (e.target !== e.currentTarget) return;
+    this.handleViewportPointerCancel(e);
   }
 
   private emitReturnToLive(): void {
@@ -1912,7 +1993,7 @@ export class UptVideoPlayer extends LitElement {
           @pointermove=${this.handleViewportPointerMove}
           @pointerup=${this.handleViewportPointerUp}
           @pointercancel=${this.handleViewportPointerCancel}
-          @lostpointercapture=${this.handleViewportPointerCancel}
+          @lostpointercapture=${this.handleViewportLostPointerCapture}
         >
           <div
             class="media-zoom-stage ${this.isPanningVideo ? "interacting" : ""}"
@@ -1943,21 +2024,60 @@ export class UptVideoPlayer extends LitElement {
                 : html`
                     <video
                       .src=${this.playbackUrl ?? ""}
+                      poster=${BLANK_VIDEO_POSTER}
                       ?muted=${this.muted}
                       playsinline
+                      preload="auto"
+                      @loadstart=${() => {
+                        if (this.playbackUrl) this.videoBuffering = true;
+                      }}
+                      @waiting=${() => {
+                        if (this.playbackUrl) this.videoBuffering = true;
+                      }}
+                      @loadeddata=${() => {
+                        this.hasVideoFrame = true;
+                        this.videoBuffering = false;
+                      }}
+                      @canplay=${() => {
+                        this.hasVideoFrame = true;
+                        this.videoBuffering = false;
+                      }}
+                      @playing=${() => {
+                        this.hasVideoFrame = true;
+                        this.videoBuffering = false;
+                      }}
                       @timeupdate=${this.handleTimeUpdate}
                       @ended=${this.handleEnded}
-                      @error=${() => this.emit("video-error")}
+                      @error=${() => {
+                        this.videoBuffering = false;
+                        this.emit("video-error");
+                      }}
                     ></video>
                   `}
           </div>
         </div>
 
-        ${!this.isLive && this.loadingChunk
+        ${!this.isLive &&
+        !this.footageGap &&
+        (this.loadingChunk || this.videoBuffering)
           ? html`
-              <div class="status-banner">
-                <div class="spinner" aria-hidden="true"></div>
-                <span>Loading recorded footage…</span>
+              <div
+                class="loading-overlay ${!this.hasVideoFrame ? "opaque" : ""}"
+                role="status"
+                aria-live="polite"
+              >
+                ${!this.hasVideoFrame && this.previewThumbnailUrl
+                  ? html`<img
+                      class="loading-backdrop-img"
+                      src=${this.previewThumbnailUrl}
+                      alt=""
+                      aria-hidden="true"
+                    />`
+                  : nothing}
+                <div class="loading-pill">
+                  <div class="spinner" aria-hidden="true"></div>
+                  <span>Loading clip…</span>
+                </div>
               </div>
             `
           : nothing}
