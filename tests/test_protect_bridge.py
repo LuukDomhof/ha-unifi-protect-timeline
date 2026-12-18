@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import time
@@ -24,6 +25,7 @@ from custom_components.unifi_protect_timeline.const import (
 from custom_components.unifi_protect_timeline.protect_bridge import (
     ProtectBridge,
     ThumbnailLRUCache,
+    VideoChunkLRUCache,
 )
 
 
@@ -278,6 +280,89 @@ class TestProtectBridge(unittest.IsolatedAsyncioTestCase):
             end_ms=now_ms,
         )
         self.assertEqual(events, [])
+
+    async def test_video_cache_and_inflight_coalescing(self) -> None:
+        now_ms = int(time.time() * 1000)
+        start_ms = now_ms - 120_000
+        end_ms = now_ms - 60_000
+
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def slow_export(*args, **kwargs):
+            started.set()
+            await release.wait()
+            return b"coalesced_mp4"
+
+        self.api.get_camera_video = AsyncMock(side_effect=slow_export)
+
+        task1 = asyncio.create_task(
+            self.bridge.async_get_video("cam_front", start_ms, end_ms, channel=0)
+        )
+        await started.wait()
+        task2 = asyncio.create_task(
+            self.bridge.async_get_video("cam_front", start_ms, end_ms, channel=0)
+        )
+        await asyncio.sleep(0)
+        release.set()
+
+        res1, res2 = await asyncio.gather(task1, task2)
+        self.assertEqual(res1, b"coalesced_mp4")
+        self.assertEqual(res2, b"coalesced_mp4")
+        self.assertEqual(self.api.get_camera_video.await_count, 1)
+
+        # Subsequent Range-style fetch hits the short-TTL LRU cache without hitting NVR
+        res3 = await self.bridge.async_get_video("cam_front", start_ms, end_ms, channel=0)
+        self.assertEqual(res3, b"coalesced_mp4")
+        self.assertEqual(self.api.get_camera_video.await_count, 1)
+
+    async def test_video_timelapse_fps_forwarding_and_window_cap(self) -> None:
+        now_ms = int(time.time() * 1000)
+        # 2-hour timelapse window exceeds normal 10m cap but is allowed when fps is set
+        start_ms = now_ms - 2 * 3600 * 1000
+        end_ms = now_ms - 10_000
+        data = await self.bridge.async_get_video(
+            "cam_front", start_ms, end_ms, channel=2, fps=4
+        )
+        self.assertEqual(data, b"mp4bytes")
+        _, kwargs = self.api.get_camera_video.call_args
+        self.assertEqual(kwargs["channel_index"], 2)
+        self.assertEqual(kwargs["fps"], 4)
+        self.assertAlmostEqual(
+            (kwargs["end"] - kwargs["start"]).total_seconds(),
+            (end_ms - start_ms) / 1000.0,
+            places=2,
+        )
+
+        # Over-6h timelapse window gets clamped to 6h
+        long_start = now_ms - 10 * 3600 * 1000
+        await self.bridge.async_get_video(
+            "cam_front", long_start, end_ms, channel=2, fps=20
+        )
+        _, kwargs2 = self.api.get_camera_video.call_args
+        self.assertEqual(kwargs2["fps"], 20)
+        self.assertAlmostEqual(
+            (kwargs2["end"] - kwargs2["start"]).total_seconds(),
+            6 * 3600,
+            places=1,
+        )
+
+
+class TestVideoChunkLRUCache(unittest.TestCase):
+    def test_byte_budget_and_entry_eviction(self) -> None:
+        cache = VideoChunkLRUCache(max_entries=3, max_bytes=10, ttl_seconds=60)
+        cache.set("a", b"12345")  # 5 bytes
+        cache.set("b", b"67890")  # 10 bytes total
+        self.assertEqual(cache.get("a"), b"12345")  # refresh 'a'
+        cache.set("c", b"abcde")  # exceeds 10 bytes -> evicts 'b'
+        self.assertIsNone(cache.get("b"))
+        self.assertEqual(cache.get("a"), b"12345")
+        self.assertEqual(cache.get("c"), b"abcde")
+
+        # Oversized single payload is ignored without crashing
+        cache.set("huge", b"x" * 11)
+        self.assertIsNone(cache.get("huge"))
+        self.assertEqual(cache.get("a"), b"12345")
 
 
 if __name__ == "__main__":

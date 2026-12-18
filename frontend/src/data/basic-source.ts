@@ -313,8 +313,10 @@ export class BasicDataSource implements TimelineDataSource {
     startMs: number,
     endMs: number,
     channel: number,
-    event?: TimelineEvent
+    event?: TimelineEvent,
+    fps?: number
   ): Promise<VideoUrlResult | null> {
+    if (fps !== undefined) return null;
     const targetTime = event?.start ?? startMs;
     const directId = event?.media_content_id;
 

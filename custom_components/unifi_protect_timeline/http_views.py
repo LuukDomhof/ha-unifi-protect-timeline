@@ -15,6 +15,8 @@ from .const import (
     API_THUMBNAIL_PATH,
     API_VIDEO_PATH,
     DOMAIN,
+    MAX_TIMELAPSE_FPS,
+    MIN_TIMELAPSE_FPS,
 )
 
 _RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
@@ -26,17 +28,21 @@ def _get_bridge(request: web.Request) -> Any | None:
     return hass.data.get(DOMAIN, {}).get("bridge")
 
 
-def _parse_video_query(request: web.Request) -> tuple[int, int, int] | None:
-    """Parse start, end, and channel query parameters for video requests."""
+def _parse_video_query(request: web.Request) -> tuple[int, int, int, int | None] | None:
+    """Parse start, end, channel, and optional timelapse fps query parameters."""
     try:
         start_ms = int(request.query["start"])
         end_ms = int(request.query["end"])
         channel = int(request.query.get("channel", "0"))
+        raw_fps = request.query.get("fps")
+        fps = int(raw_fps) if raw_fps not in (None, "") else None
     except (KeyError, TypeError, ValueError):
         return None
     if start_ms < 0 or end_ms <= start_ms or channel < 0:
         return None
-    return start_ms, end_ms, channel
+    if fps is not None and not (MIN_TIMELAPSE_FPS <= fps <= MAX_TIMELAPSE_FPS):
+        return None
+    return start_ms, end_ms, channel, fps
 
 
 def _parse_byte_range(header_val: str, total_len: int) -> tuple[int, int] | None:
@@ -74,12 +80,19 @@ async def _fetch_video_bytes(
 
     parsed = _parse_video_query(request)
     if parsed is None:
-        return web.Response(status=400, text="Invalid start, end, or channel parameters")
+        return web.Response(
+            status=400, text="Invalid start, end, channel, or fps parameters"
+        )
 
-    start_ms, end_ms, channel = parsed
-    video_bytes = await bridge.async_get_video(
-        camera_id, start_ms=start_ms, end_ms=end_ms, channel=channel
-    )
+    start_ms, end_ms, channel, fps = parsed
+    if fps is not None:
+        video_bytes = await bridge.async_get_video(
+            camera_id, start_ms=start_ms, end_ms=end_ms, channel=channel, fps=fps
+        )
+    else:
+        video_bytes = await bridge.async_get_video(
+            camera_id, start_ms=start_ms, end_ms=end_ms, channel=channel
+        )
     if not video_bytes:
         return web.Response(status=404, text="No recorded video for requested range")
 
@@ -120,7 +133,7 @@ class VideoProxyView(HomeAssistantView):
                     "Content-Range": f"bytes {start_b}-{end_b}/{total_len}",
                     "Accept-Ranges": "bytes",
                     "Content-Length": str(len(chunk)),
-                    "Cache-Control": "private, max-age=60",
+                    "Cache-Control": "private, max-age=120",
                 },
             )
 
@@ -131,7 +144,7 @@ class VideoProxyView(HomeAssistantView):
                 "Content-Type": "video/mp4",
                 "Accept-Ranges": "bytes",
                 "Content-Length": str(total_len),
-                "Cache-Control": "private, max-age=60",
+                "Cache-Control": "private, max-age=120",
             },
         )
 

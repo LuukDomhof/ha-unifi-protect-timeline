@@ -97,6 +97,28 @@ class TestWebSocketApi(unittest.IsolatedAsyncioTestCase):
         self.assertIn("authSig=", res["download_url"])
         self.assertEqual(res["channel"], 2)
 
+    async def test_ws_video_url_with_timelapse_fps(self) -> None:
+        conn = ActiveConnection()
+        await ws_video_url(
+            self.hass,
+            conn,
+            {
+                "id": 4,
+                "type": "unifi_protect_timeline/video_url",
+                "camera_id": "cam1",
+                "start": 1000,
+                "end": 3601000,
+                "channel": 2,
+                "fps": 4,
+            },
+        )
+        self.assertEqual(len(conn.results), 1)
+        res = conn.results[0][1]
+        self.assertIn("fps=4", res["url"])
+        self.assertIn("authSig=", res["url"])
+        self.assertEqual(res["fps"], 4)
+        self.assertIsNone(res["download_url"])
+
 
 if __name__ == "__main__":
     unittest.main()

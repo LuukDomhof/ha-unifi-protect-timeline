@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ProtectCamera } from "../types";
 import {
+  INITIAL_CHUNK_DURATION_MS,
   isNearLiveEdge,
+  isTimestampInLoadedChunk,
+  planScrubTrack,
   planVideoChunk,
   selectChannelForIntent,
   shouldPrefetchNextChunk,
@@ -35,6 +38,46 @@ describe("chunk planner", () => {
 
     const chunk = planVideoChunk(now - 60_000, now, 180_000);
     expect(chunk).toEqual({ start: now - 60_000, end: now });
+
+    const initialChunk = planVideoChunk(now - 5 * 60_000, now, INITIAL_CHUNK_DURATION_MS);
+    expect(initialChunk).toEqual({
+      start: now - 5 * 60_000,
+      end: now - 4 * 60_000,
+    });
+  });
+
+  it("detects timestamps inside a loaded chunk with end margin", () => {
+    const start = now - 120_000;
+    const end = now - 60_000;
+    expect(isTimestampInLoadedChunk(start, start, end)).toBe(true);
+    expect(isTimestampInLoadedChunk(start + 30_000, start, end)).toBe(true);
+    expect(isTimestampInLoadedChunk(end - 1500, start, end)).toBe(true);
+    expect(isTimestampInLoadedChunk(end - 500, start, end)).toBe(false);
+    expect(isTimestampInLoadedChunk(start - 1, start, end)).toBe(false);
+    expect(isTimestampInLoadedChunk(start + 1000, 0, 0)).toBe(false);
+  });
+
+  it("plans bucket-aligned timelapse scrub tracks across zoom levels", () => {
+    // 1h visible span -> 1h window at fps=4 (60x)
+    const plan1h = planScrubTrack(now - 30 * 60_000, now + 30 * 60_000, now);
+    expect(plan1h).not.toBeNull();
+    expect(plan1h!.fps).toBe(4);
+    expect(plan1h!.end).toBeLessThanOrEqual(now - 5_000);
+    expect(plan1h!.end - plan1h!.start).toBeGreaterThanOrEqual(45 * 60_000);
+
+    // 3h visible span -> 3h window at fps=8 (120x)
+    const plan3h = planScrubTrack(now - 90 * 60_000, now + 90 * 60_000, now);
+    expect(plan3h).not.toBeNull();
+    expect(plan3h!.fps).toBe(8);
+
+    // 12h visible span -> 6h window at fps=20 (300x)
+    const plan12h = planScrubTrack(now - 6 * 3600_000, now + 6 * 3600_000, now);
+    expect(plan12h).not.toBeNull();
+    expect(plan12h!.fps).toBe(20);
+    expect(plan12h!.end - plan12h!.start).toBeLessThanOrEqual(6 * 3600_000 + 3600_000);
+
+    // Too close to epoch / <60s available -> null
+    expect(planScrubTrack(0, 30_000, 30_000)).toBeNull();
   });
 
   it("triggers prefetch within lead window unless near live edge", () => {

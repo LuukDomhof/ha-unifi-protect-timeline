@@ -131,6 +131,7 @@ async def ws_events(
         vol.Required("start"): int,
         vol.Required("end"): int,
         vol.Optional("channel", default=0): int,
+        vol.Optional("fps"): vol.All(int, vol.Range(min=1, max=60)),
     }
 )
 @websocket_api.async_response
@@ -149,6 +150,7 @@ async def ws_video_url(
     start_ms = int(msg["start"])
     end_ms = int(msg["end"])
     channel = int(msg.get("channel", 0))
+    fps = int(msg["fps"]) if msg.get("fps") is not None else None
 
     if end_ms <= start_ms:
         connection.send_error(msg["id"], "invalid_range", "end must be greater than start")
@@ -156,22 +158,30 @@ async def ws_video_url(
 
     ttl = _get_signed_ttl(bridge)
     cam_escaped = quote(camera_id, safe="")
-    query = urlencode({"start": start_ms, "end": end_ms, "channel": channel})
+    params: dict[str, int] = {"start": start_ms, "end": end_ms, "channel": channel}
+    if fps is not None:
+        params["fps"] = fps
+    query = urlencode(params)
 
     video_url = _sign_url(
         hass, f"/api/unifi_protect_timeline/video/{cam_escaped}?{query}", ttl
     )
-    download_url = _sign_url(
-        hass, f"/api/unifi_protect_timeline/download/{cam_escaped}?{query}", ttl
+    download_url = (
+        None
+        if fps is not None
+        else _sign_url(
+            hass, f"/api/unifi_protect_timeline/download/{cam_escaped}?{query}", ttl
+        )
     )
 
-    connection.send_result(
-        msg["id"],
-        {
-            "url": video_url,
-            "download_url": download_url,
-            "start": start_ms,
-            "end": end_ms,
-            "channel": channel,
-        },
-    )
+    result: dict[str, Any] = {
+        "url": video_url,
+        "download_url": download_url,
+        "start": start_ms,
+        "end": end_ms,
+        "channel": channel,
+    }
+    if fps is not None:
+        result["fps"] = fps
+
+    connection.send_result(msg["id"], result)

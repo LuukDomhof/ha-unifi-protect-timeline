@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.7] - 2026-12-18
+
+### Added
+- **Real-Time Low-Res Scrubbing (UniFi Protect Timelapse Track)**: In Enhanced Mode, the card preloads a lightweight, bucket-aligned low-resolution timelapse MP4 from UniFi Protect (`fps=4`/`8`/`20` depending on zoom level) in the background. Dragging the timeline now seeks smoothly frame-by-frame in real time without spamming NVR clip exports, and holds the last scrubbed frame behind the frosted loader pill on release until the full-resolution clip is ready.
+- **Instant In-Buffer Seeking**: Scrubbing, tapping the timeline, stepping detections, or pressing `-10s` / `+10s` inside the currently loaded video chunk now seeks `video.currentTime` directly at 0ms latency with zero network reload or buffering flash.
+
+### Changed
+- **Faster Clip Loading (MP4 Cache + Coalescing + 60s Initial Chunks)**:
+  - Added a byte-bounded short-TTL LRU MP4 chunk cache (`48 MiB` / `120s`) and concurrent in-flight request coalescing to `ProtectBridge` so browser HTTP `Range` probes (`bytes=0-1`, `bytes=0-`, moov atom reads) hit memory instead of triggering 2–3× redundant NVR exports per clip.
+  - Reduced initial playback chunk length from `180s` to `60s` for faster time-to-first-frame while keeping background continuation prefetches at `180s`.
+  - Added `Cache-Control: private, max-age=120` on video proxy responses and optional timelapse `fps` (`1..60`, up to 6h window) support on the WebSocket and HTTP proxy endpoints.
+
 ## [0.1.0-beta.6] - 2026-12-18
 
 ### Fixed

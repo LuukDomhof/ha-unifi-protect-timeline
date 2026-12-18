@@ -33,6 +33,16 @@ describe("data sources", () => {
             earliest_recording: null,
           } as T;
         }
+        if (msg.type === "unifi_protect_timeline/video_url") {
+          return {
+            url: `/api/unifi_protect_timeline/video/${msg.camera_id}?fps=${msg.fps ?? ""}`,
+            download_url: msg.fps ? null : "/api/download",
+            start: msg.start,
+            end: msg.end,
+            channel: msg.channel,
+            fps: msg.fps,
+          } as T;
+        }
         return { events: [] } as T;
       },
     };
@@ -40,6 +50,18 @@ describe("data sources", () => {
     const { source, cameras } = await createDataSource(hass, ["camera.front_door"]);
     expect(source.mode).toBe("enhanced");
     expect(cameras[0].camera_id).toBe("cam1");
+
+    const scrubRes = await source.getVideoUrl(
+      cameras[0],
+      1000,
+      3601000,
+      2,
+      undefined,
+      4
+    );
+    expect(scrubRes?.fps).toBe(4);
+    expect(scrubRes?.url).toContain("fps=4");
+    expect(scrubRes?.download_url).toBeNull();
   });
 
   it("falls back to Basic mode and parses entity registry, recorder history, and media source", async () => {
@@ -121,6 +143,16 @@ describe("data sources", () => {
       events[0]
     );
     expect(resolved?.url).toBe("/media/local/clip_1.mp4");
+
+    const timelapse = await source.getVideoUrl(
+      cameras[0],
+      startSec * 1000,
+      (startSec + 3600) * 1000,
+      2,
+      undefined,
+      4
+    );
+    expect(timelapse).toBeNull();
   });
 
   it("infers detection types from entity ids", () => {

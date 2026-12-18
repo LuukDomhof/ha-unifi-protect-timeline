@@ -22,7 +22,13 @@ from .const import (
     DEFAULT_THUMBNAIL_CACHE_SIZE,
     DEFAULT_THUMBNAIL_CACHE_TTL,
     DEFAULT_VERIFY_SSL,
+    DEFAULT_VIDEO_CACHE_ENTRIES,
+    DEFAULT_VIDEO_CACHE_MAX_BYTES,
+    DEFAULT_VIDEO_CACHE_TTL,
+    MAX_TIMELAPSE_FPS,
+    MAX_TIMELAPSE_WINDOW_MS,
     MAX_VIDEO_WINDOW_MS,
+    MIN_TIMELAPSE_FPS,
     MODE_AUTO_REUSE,
     MODE_DIRECT_NVR,
     SMART_DETECT_TYPES,
@@ -179,6 +185,61 @@ class ThumbnailLRUCache:
         self._entries.clear()
 
 
+class VideoChunkLRUCache:
+    """Bounded in-memory LRU + byte-budget + TTL cache for exported MP4 chunks."""
+
+    def __init__(
+        self,
+        max_entries: int = DEFAULT_VIDEO_CACHE_ENTRIES,
+        max_bytes: int = DEFAULT_VIDEO_CACHE_MAX_BYTES,
+        ttl_seconds: int = DEFAULT_VIDEO_CACHE_TTL,
+    ) -> None:
+        self._max_entries = max(1, int(max_entries))
+        self._max_bytes = max(1, int(max_bytes))
+        self._ttl_seconds = max(1, int(ttl_seconds))
+        self._entries: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
+        self._total_bytes = 0
+
+    def get(self, key: str) -> bytes | None:
+        """Return cached MP4 bytes if present and unexpired, refreshing LRU order."""
+        item = self._entries.get(key)
+        if item is None:
+            return None
+        expires_at, data = item
+        if time.monotonic() > expires_at:
+            self._entries.pop(key, None)
+            self._total_bytes = max(0, self._total_bytes - len(data))
+            return None
+        self._entries.move_to_end(key)
+        return data
+
+    def set(self, key: str, data: bytes) -> None:
+        """Insert or update a cached MP4 chunk, evicting oldest entries to fit budget."""
+        size = len(data)
+        if size == 0 or size > self._max_bytes:
+            return
+        old = self._entries.pop(key, None)
+        if old is not None:
+            self._total_bytes = max(0, self._total_bytes - len(old[1]))
+
+        expires_at = time.monotonic() + self._ttl_seconds
+        self._entries[key] = (expires_at, data)
+        self._total_bytes += size
+        self._entries.move_to_end(key)
+
+        while (
+            len(self._entries) > self._max_entries
+            or self._total_bytes > self._max_bytes
+        ):
+            _, (_, evicted) = self._entries.popitem(last=False)
+            self._total_bytes = max(0, self._total_bytes - len(evicted))
+
+    def clear(self) -> None:
+        """Clear all cached MP4 chunks."""
+        self._entries.clear()
+        self._total_bytes = 0
+
+
 class ProtectBridge:
     """Unified access to UniFi Protect clients, cameras, events, video, and thumbnails."""
 
@@ -192,6 +253,8 @@ class ProtectBridge:
             CONF_THUMBNAIL_CACHE_SIZE, DEFAULT_THUMBNAIL_CACHE_SIZE
         )
         self._thumbnail_cache = ThumbnailLRUCache(max_entries=cache_size)
+        self._video_cache = VideoChunkLRUCache()
+        self._inflight_video: dict[str, asyncio.Future[bytes | None]] = {}
         self._direct_client: Any = None
         self._camera_to_client: dict[str, Any] = {}
         self._entity_to_camera: dict[str, str] = {}
@@ -219,6 +282,8 @@ class ProtectBridge:
     async def async_close(self) -> None:
         """Release resources on integration unload."""
         self._thumbnail_cache.clear()
+        self._video_cache.clear()
+        self._inflight_video.clear()
         if self._direct_client is not None:
             close_session = getattr(self._direct_client, "close_session", None)
             if callable(close_session):
@@ -622,43 +687,97 @@ class ProtectBridge:
         start_ms: int,
         end_ms: int,
         channel: int = 0,
+        fps: int | None = None,
     ) -> bytes | None:
-        """Fetch an MP4 clip chunk from Protect, clamping window and handling gaps."""
+        """Fetch an MP4 clip (or timelapse scrub track) with caching and coalescing."""
         client, cam_id = await self._resolve_client_for_camera(camera_or_entity_id)
         if client is None:
             return None
 
+        fps_val: int | None = None
+        if fps is not None:
+            fps_val = max(MIN_TIMELAPSE_FPS, min(MAX_TIMELAPSE_FPS, int(fps)))
+
         now_ms = int(time.time() * 1000)
+        max_window = (
+            MAX_TIMELAPSE_WINDOW_MS if fps_val is not None else MAX_VIDEO_WINDOW_MS
+        )
         clamped_start = max(0, int(start_ms))
         clamped_end = min(
             int(end_ms),
             now_ms,
-            clamped_start + MAX_VIDEO_WINDOW_MS,
+            clamped_start + max_window,
         )
         if clamped_end <= clamped_start:
             return None
 
+        channel_int = int(channel)
+        cache_key = (
+            f"{cam_id}:{clamped_start}:{clamped_end}:{channel_int}:{fps_val or 0}"
+        )
+
+        cached = self._video_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        existing = self._inflight_video.get(cache_key)
+        if existing is not None:
+            return await asyncio.shield(existing)
+
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[bytes | None] = loop.create_future()
+        self._inflight_video[cache_key] = future
+
         start_dt = datetime.fromtimestamp(clamped_start / 1000.0, tz=timezone.utc)
         end_dt = datetime.fromtimestamp(clamped_end / 1000.0, tz=timezone.utc)
 
+        data: bytes | None = None
         try:
-            data = await client.get_camera_video(
-                cam_id,
-                start=start_dt,
-                end=end_dt,
-                channel_index=int(channel),
-            )
-            return data if data else None
+            if fps_val is not None:
+                try:
+                    data = await client.get_camera_video(
+                        cam_id,
+                        start=start_dt,
+                        end=end_dt,
+                        channel_index=channel_int,
+                        fps=fps_val,
+                    )
+                except TypeError:
+                    # Fallback for clients/mocks that do not accept `fps`.
+                    data = None
+            else:
+                data = await client.get_camera_video(
+                    cam_id,
+                    start=start_dt,
+                    end=end_dt,
+                    channel_index=channel_int,
+                )
+
+            result = data if data else None
+            if result is not None:
+                self._video_cache.set(cache_key, result)
+            if not future.done():
+                future.set_result(result)
+            return result
+        except (asyncio.CancelledError, KeyboardInterrupt):
+            if not future.done():
+                future.set_result(None)
+            raise
         except Exception as err:
             _LOGGER.debug(
-                "No video available for camera %s [%s..%s] ch=%s: %s",
+                "No video available for camera %s [%s..%s] ch=%s fps=%s: %s",
                 cam_id,
                 clamped_start,
                 clamped_end,
-                channel,
+                channel_int,
+                fps_val,
                 err,
             )
+            if not future.done():
+                future.set_result(None)
             return None
+        finally:
+            self._inflight_video.pop(cache_key, None)
 
     async def async_get_thumbnail(
         self,
