@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.12] - 2026-12-27
+
+### Changed
+- **Floating Zoom Popover**: Replaced the inline expanding zoom pill (`− 2x + ×`) with a compact zoom button (`2x` when zoomed) that opens a floating glass slider popover matching **Playback speed**, preventing bottom-edge wrapping and keeping button alignment crisp in narrow tiles.
+- **Top-Level Interactions Panel**: Moved `tap_action`, `hold_action`, and `double_tap_action` out of **Sections & Order → Viewer** into a dedicated top-level **Interactions** panel in the Timeline card editor (right before **Playback & Sync**) so card-wide actions match standard Home Assistant expectations.
+
+### Fixed
+- **Overlay Row Width When Center Zone Is Empty**: Switched `.overlay-row` to flex layout (`no-center`) whenever `top_center` or `bottom_center` has no controls so left and right overlay zones share 100% of the viewer width instead of being capped at 50%.
+
 ## [0.1.0-beta.11] - 2026-12-27
 
 ### Added

@@ -101,6 +101,7 @@ export class UptVideoPlayer extends LitElement {
   @state() private speedIndex = 1; // 1x
   @state() private cameraMenuOpen = false;
   @state() private speedMenuOpen = false;
+  @state() private zoomMenuOpen = false;
   @state() private isFullscreen = false;
   @state() private pseudoFullscreen = false;
   @state() private fsTimelineOpen = false;
@@ -217,17 +218,22 @@ export class UptVideoPlayer extends LitElement {
         target.tagName === "TEXTAREA" ||
         target.tagName === "SELECT")
     ) {
-      if (e.key === "Escape" && (this.cameraMenuOpen || this.speedMenuOpen)) {
+      if (
+        e.key === "Escape" &&
+        (this.cameraMenuOpen || this.speedMenuOpen || this.zoomMenuOpen)
+      ) {
         this.cameraMenuOpen = false;
         this.speedMenuOpen = false;
+        this.zoomMenuOpen = false;
       }
       return;
     }
 
     if (e.key === "Escape") {
-      if (this.cameraMenuOpen || this.speedMenuOpen) {
+      if (this.cameraMenuOpen || this.speedMenuOpen || this.zoomMenuOpen) {
         this.cameraMenuOpen = false;
         this.speedMenuOpen = false;
+        this.zoomMenuOpen = false;
         return;
       }
       if (this.pseudoFullscreen) {
@@ -869,104 +875,93 @@ export class UptVideoPlayer extends LitElement {
       }
     }
 
-    /* Digital Zoom Pill */
-    .zoom-controls {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .zoom-trigger-btn {
-      width: var(--upt-ctrl-size);
-      height: var(--upt-ctrl-size);
-      border-radius: 50%;
+    /* Digital Zoom Popover */
+    .zoom-popover {
+      position: absolute;
+      width: 224px;
+      max-width: calc(100vw - 32px);
+      background: rgba(18, 22, 30, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 18, 24, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      padding: 10px 12px;
+      box-sizing: border-box;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zoom-popover-right {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 0;
-      box-sizing: border-box;
-      cursor: pointer;
-      opacity: 1;
-      transition: background 0.15s ease, transform 0.1s ease;
+      gap: 6px;
     }
 
-    .zoom-trigger-btn:hover,
-    .zoom-trigger-btn:focus-visible {
-      background: rgba(15, 18, 24, 0.84);
-    }
-
-    .zoom-trigger-btn svg {
-      width: var(--upt-ctrl-icon);
-      height: var(--upt-ctrl-icon);
-      fill: currentColor;
-    }
-
-    .zoom-pill {
-      height: var(--upt-ctrl-size);
-      padding: 0 4px;
+    .zoom-reset-btn {
+      padding: 2px 8px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 18, 24, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      box-sizing: border-box;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    .zoom-pill-btn {
-      width: calc(var(--upt-ctrl-size) - 8px);
-      height: calc(var(--upt-ctrl-size) - 8px);
-      border-radius: 50%;
-      border: none;
       background: transparent;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
+      color: rgba(248, 250, 252, 0.88);
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.12s ease;
+      transition: background 0.12s ease, opacity 0.12s ease;
     }
 
-    .zoom-pill-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.16);
+    .zoom-reset-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    .zoom-pill-btn:disabled {
+    .zoom-reset-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
 
-    .zoom-pill-btn svg {
+    .zoom-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .zoom-step-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .zoom-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .zoom-step-btn svg {
       width: 16px;
       height: 16px;
       fill: currentColor;
     }
 
-    .zoom-pill-label {
-      padding: 0 6px;
-      border: none;
-      background: transparent;
-      color: var(--upt-primary, #41bdf5);
-      font-size: 11px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      min-height: calc(var(--upt-ctrl-size) - 8px);
-      border-radius: 999px;
-    }
-
-    .zoom-pill-label:hover {
-      background: rgba(255, 255, 255, 0.12);
+    .zoom-slider-shell {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     /* Fullscreen Bottom Stack */
@@ -1198,6 +1193,16 @@ export class UptVideoPlayer extends LitElement {
       transition: opacity 0.2s ease;
     }
 
+    .overlay-row.no-center {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .overlay-row.no-center .slot-top_right,
+    .overlay-row.no-center .slot-bottom_right {
+      margin-left: auto;
+    }
+
     .overlay-top {
       top: 10px;
       align-items: flex-start;
@@ -1292,38 +1297,44 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .camera-popover.pop-down,
-    .speed-popover.pop-down {
+    .speed-popover.pop-down,
+    .zoom-popover.pop-down {
       top: calc(100% + 6px);
       bottom: auto;
     }
 
     .camera-popover.pop-up,
-    .speed-popover.pop-up {
+    .speed-popover.pop-up,
+    .zoom-popover.pop-up {
       bottom: calc(100% + 6px);
       top: auto;
     }
 
     .camera-popover.align-left,
-    .speed-popover.align-left {
+    .speed-popover.align-left,
+    .zoom-popover.align-left {
       left: 0;
       right: auto;
     }
 
     .camera-popover.align-center,
-    .speed-popover.align-center {
+    .speed-popover.align-center,
+    .zoom-popover.align-center {
       left: 50%;
       right: auto;
       transform: translateX(-50%);
     }
 
     .camera-popover.align-right,
-    .speed-popover.align-right {
+    .speed-popover.align-right,
+    .zoom-popover.align-right {
       right: 0;
       left: auto;
     }
 
     .camera-popover.pop-right,
-    .speed-popover.pop-right {
+    .speed-popover.pop-right,
+    .zoom-popover.pop-right {
       left: calc(100% + 8px);
       right: auto;
       top: 50%;
@@ -1332,7 +1343,8 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .camera-popover.pop-left,
-    .speed-popover.pop-left {
+    .speed-popover.pop-left,
+    .zoom-popover.pop-left {
       right: calc(100% + 8px);
       left: auto;
       top: 50%;
@@ -1488,13 +1500,19 @@ export class UptVideoPlayer extends LitElement {
       this.fullscreenActive ||
       this.cameraMenuOpen ||
       this.speedMenuOpen ||
+      this.zoomMenuOpen ||
       this.cardHudHovered
     ) {
       return;
     }
     this.cardHideTimer = window.setTimeout(() => {
       this.cardHideTimer = undefined;
-      if (!this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered) {
+      if (
+        !this.cameraMenuOpen &&
+        !this.speedMenuOpen &&
+        !this.zoomMenuOpen &&
+        !this.cardHudHovered
+      ) {
         this.cardControlsVisible = false;
       }
     }, delayMs);
@@ -1544,13 +1562,18 @@ export class UptVideoPlayer extends LitElement {
       window.clearTimeout(this.cardHideTimer);
       this.cardHideTimer = undefined;
     }
-    if (this.cameraMenuOpen || this.speedMenuOpen) return;
+    if (this.cameraMenuOpen || this.speedMenuOpen || this.zoomMenuOpen) return;
     if (this.cardLeaveTimer !== undefined) {
       window.clearTimeout(this.cardLeaveTimer);
     }
     this.cardLeaveTimer = window.setTimeout(() => {
       this.cardLeaveTimer = undefined;
-      if (!this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered) {
+      if (
+        !this.cameraMenuOpen &&
+        !this.speedMenuOpen &&
+        !this.zoomMenuOpen &&
+        !this.cardHudHovered
+      ) {
         this.cardControlsVisible = false;
       }
     }, CARD_HUD_LEAVE_MS);
@@ -1564,6 +1587,15 @@ export class UptVideoPlayer extends LitElement {
   };
 
   protected updated(changed: Map<string, unknown>): void {
+    if (
+      (changed.has("showLiveGrid") ||
+        changed.has("isLive") ||
+        changed.has("cameras")) &&
+      this.isMultiLiveGrid
+    ) {
+      this.zoomMenuOpen = false;
+    }
+
     if (
       (changed.has("inactiveControls") || changed.has("activeControls")) &&
       !this.hasActiveControlsSwap
@@ -1811,7 +1843,8 @@ export class UptVideoPlayer extends LitElement {
       this.fsHudHovered ||
       this.fsTimelineOpen ||
       this.cameraMenuOpen ||
-      this.speedMenuOpen
+      this.speedMenuOpen ||
+      this.zoomMenuOpen
     ) {
       return;
     }
@@ -1821,7 +1854,8 @@ export class UptVideoPlayer extends LitElement {
         !this.fsHudHovered &&
         !this.fsTimelineOpen &&
         !this.cameraMenuOpen &&
-        !this.speedMenuOpen
+        !this.speedMenuOpen &&
+        !this.zoomMenuOpen
       ) {
         this.fsControlsVisible = false;
       }
@@ -1900,9 +1934,30 @@ export class UptVideoPlayer extends LitElement {
     this.speedMenuOpen = !this.speedMenuOpen;
     if (this.speedMenuOpen) {
       this.cameraMenuOpen = false;
+      this.zoomMenuOpen = false;
       this.clearFsHideTimer();
+      this.clearCardTimers();
     } else {
       this.scheduleFsHide();
+      this.scheduleCardHide();
+    }
+  }
+
+  private toggleZoomMenu(): void {
+    if (!this.zoomMenuOpen && this.zoomScale <= 1.02) {
+      this.setZoomAtPoint(2);
+      this.zoomMenuOpen = true;
+    } else {
+      this.zoomMenuOpen = !this.zoomMenuOpen;
+    }
+    if (this.zoomMenuOpen) {
+      this.cameraMenuOpen = false;
+      this.speedMenuOpen = false;
+      this.clearFsHideTimer();
+      this.clearCardTimers();
+    } else {
+      this.scheduleFsHide();
+      this.scheduleCardHide();
     }
   }
 
@@ -2040,6 +2095,9 @@ export class UptVideoPlayer extends LitElement {
     this.zoomScale = 1;
     this.panX = 0;
     this.panY = 0;
+    this.zoomMenuOpen = false;
+    this.scheduleFsHide();
+    this.scheduleCardHide();
   }
 
   private resetVideoGestureState(): void {
@@ -2365,78 +2423,130 @@ export class UptVideoPlayer extends LitElement {
     `;
   }
 
-  private renderZoomControls() {
+  private renderZoomControls(zone: OverlayZone) {
     if (this.showLiveGrid && this.isLive && this.cameras.length > 1) {
       return nothing;
     }
 
-    if (this.zoomScale <= 1.02) {
-      return html`
-        <div class="zoom-controls">
-          <button
-            type="button"
-            class="zoom-trigger-btn"
-            aria-label="Zoom in video"
-            title="Zoom in (or double-tap / pinch)"
-            @click=${() => this.setZoomAtPoint(2)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.magnifyPlus}></path>
-            </svg>
-          </button>
-        </div>
-      `;
-    }
-
+    const zoomed = this.zoomScale > 1.02;
     const formattedZoom = `${Number(this.zoomScale.toFixed(1))}x`;
+    const dirClass = this.popoverDirClass(zone);
+    const fillPct =
+      ((this.zoomScale - MIN_VIDEO_ZOOM) / (MAX_VIDEO_ZOOM - MIN_VIDEO_ZOOM)) *
+      100;
+
     return html`
-      <div class="zoom-controls">
-        <div class="zoom-pill" role="group" aria-label="Video zoom controls">
-          <button
-            type="button"
-            class="zoom-pill-btn"
-            ?disabled=${this.zoomScale <= MIN_VIDEO_ZOOM}
-            aria-label="Zoom out video"
-            title="Zoom out"
-            @click=${() => this.stepZoom(-0.5)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.zoomOut}></path>
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="zoom-pill-label"
-            aria-label="Reset video zoom to 1x"
-            title="Reset zoom to 1x"
-            @click=${this.resetZoom}
-          >
-            ${formattedZoom}
-          </button>
-          <button
-            type="button"
-            class="zoom-pill-btn"
-            ?disabled=${this.zoomScale >= MAX_VIDEO_ZOOM}
-            aria-label="Zoom in video"
-            title="Zoom in"
-            @click=${() => this.stepZoom(0.5)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.zoomIn}></path>
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="zoom-pill-btn"
-            aria-label="Reset zoom"
-            title="Reset zoom"
-            @click=${this.resetZoom}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.close}></path>
-            </svg>
-          </button>
-        </div>
+      <div class="control-anchor">
+        ${zoomed
+          ? html`
+              <button
+                type="button"
+                class="speed-btn ${this.zoomMenuOpen ? "active" : "modified"}"
+                aria-haspopup="dialog"
+                aria-expanded=${String(this.zoomMenuOpen)}
+                aria-label=${`Video zoom ${formattedZoom}`}
+                title="Adjust video zoom"
+                @pointerdown=${this.stopOverlayPointer}
+                @click=${(e: Event) => {
+                  e.stopPropagation();
+                  this.toggleZoomMenu();
+                }}
+              >
+                ${formattedZoom}
+              </button>
+            `
+          : html`
+              <button
+                type="button"
+                class="icon-btn ${this.zoomMenuOpen ? "active" : ""}"
+                aria-haspopup="dialog"
+                aria-expanded=${String(this.zoomMenuOpen)}
+                aria-label="Zoom in video"
+                title="Zoom in (or double-tap / pinch)"
+                @pointerdown=${this.stopOverlayPointer}
+                @click=${(e: Event) => {
+                  e.stopPropagation();
+                  this.toggleZoomMenu();
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d=${UI_ICONS.magnifyPlus}></path>
+                </svg>
+              </button>
+            `}
+        ${this.zoomMenuOpen
+          ? html`
+              <div
+                class="zoom-popover ${dirClass}"
+                role="dialog"
+                aria-label="Video zoom controls"
+                @pointerdown=${(e: Event) => e.stopPropagation()}
+                @click=${(e: Event) => e.stopPropagation()}
+              >
+                <div class="speed-popover-header">
+                  <span>Zoom</span>
+                  <div class="zoom-popover-right">
+                    <span class="speed-current-badge">${formattedZoom}</span>
+                    <button
+                      type="button"
+                      class="zoom-reset-btn"
+                      ?disabled=${!zoomed}
+                      @click=${this.resetZoom}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+                <div class="zoom-slider-row">
+                  <button
+                    type="button"
+                    class="zoom-step-btn"
+                    ?disabled=${this.zoomScale <= MIN_VIDEO_ZOOM}
+                    aria-label="Zoom out video"
+                    title="Zoom out"
+                    @click=${() => this.stepZoom(-0.5)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.zoomOut}></path>
+                    </svg>
+                  </button>
+                  <div class="speed-slider-shell zoom-slider-shell">
+                    <div class="speed-track-bg"></div>
+                    <div
+                      class="speed-track-fill"
+                      style="width: ${Math.max(0, Math.min(100, fillPct)).toFixed(2)}%"
+                    ></div>
+                    <input
+                      class="speed-range"
+                      type="range"
+                      min=${String(MIN_VIDEO_ZOOM)}
+                      max=${String(MAX_VIDEO_ZOOM)}
+                      step="0.1"
+                      .value=${String(this.zoomScale)}
+                      aria-label="Video zoom level"
+                      aria-valuetext=${formattedZoom}
+                      @input=${(e: Event) =>
+                        this.setZoomAtPoint(
+                          Number((e.target as HTMLInputElement).value)
+                        )}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="zoom-step-btn"
+                    ?disabled=${this.zoomScale >= MAX_VIDEO_ZOOM}
+                    aria-label="Zoom in video"
+                    title="Zoom in"
+                    @click=${() => this.stepZoom(0.5)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${UI_ICONS.zoomIn}></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `
+          : nothing}
       </div>
     `;
   }
@@ -2505,6 +2615,7 @@ export class UptVideoPlayer extends LitElement {
             this.cameraMenuOpen = !this.cameraMenuOpen;
             if (this.cameraMenuOpen) {
               this.speedMenuOpen = false;
+              this.zoomMenuOpen = false;
               this.clearFsHideTimer();
               this.clearCardTimers();
             } else {
@@ -2890,14 +3001,7 @@ export class UptVideoPlayer extends LitElement {
         if (this.isMultiLiveGrid || (!this.canZoomNow && this.zoomScale <= 1.02)) {
           return null;
         }
-        return html`
-          <div
-            @pointerdown=${this.stopOverlayPointer}
-            @click=${(e: Event) => e.stopPropagation()}
-          >
-            ${this.renderZoomControls()}
-          </div>
-        `;
+        return this.renderZoomControls(zone);
       case "speed":
         return this.renderSpeedControl(zone);
       case "download":
@@ -2974,7 +3078,10 @@ export class UptVideoPlayer extends LitElement {
       (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack());
 
     const isCardActive =
-      this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen;
+      this.cardControlsVisible ||
+      this.cameraMenuOpen ||
+      this.speedMenuOpen ||
+      this.zoomMenuOpen;
 
     let displayedZones: OverlayZoneMap<FullscreenControl> = {};
     if (fsActive) {
@@ -3008,17 +3115,24 @@ export class UptVideoPlayer extends LitElement {
       }
     }
 
-    const topHasItems =
-      this.collectZoneTemplates(displayedZones, "top_left", fsActive).length > 0 ||
-      this.collectZoneTemplates(displayedZones, "top_center", fsActive).length > 0 ||
-      this.collectZoneTemplates(displayedZones, "top_right", fsActive).length > 0;
-    const bottomHasItems =
-      this.collectZoneTemplates(displayedZones, "bottom_left", fsActive).length >
-        0 ||
+    const topHasCenter =
+      this.collectZoneTemplates(displayedZones, "top_center", fsActive).length >
+      0;
+    const bottomHasCenter =
       this.collectZoneTemplates(displayedZones, "bottom_center", fsActive)
-        .length > 0 ||
-      this.collectZoneTemplates(displayedZones, "bottom_right", fsActive).length >
+        .length > 0;
+    const topHasItems =
+      this.collectZoneTemplates(displayedZones, "top_left", fsActive).length >
+        0 ||
+      topHasCenter ||
+      this.collectZoneTemplates(displayedZones, "top_right", fsActive).length >
         0;
+    const bottomHasItems =
+      this.collectZoneTemplates(displayedZones, "bottom_left", fsActive)
+        .length > 0 ||
+      bottomHasCenter ||
+      this.collectZoneTemplates(displayedZones, "bottom_right", fsActive)
+        .length > 0;
 
     const ratioStyle =
       !fsActive && this.aspectRatio !== "auto" && ASPECT_RATIO_MAP[this.aspectRatio]
@@ -3037,7 +3151,7 @@ export class UptVideoPlayer extends LitElement {
         @pointermove=${this.handleRootPointerMove}
         @pointerleave=${this.handleRootPointerLeave}
       >
-        ${this.cameraMenuOpen || this.speedMenuOpen
+        ${this.cameraMenuOpen || this.speedMenuOpen || this.zoomMenuOpen
           ? html`<div
               class="popover-backdrop"
               @pointerdown=${(e: Event) => e.stopPropagation()}
@@ -3045,6 +3159,7 @@ export class UptVideoPlayer extends LitElement {
                 e.stopPropagation();
                 this.cameraMenuOpen = false;
                 this.speedMenuOpen = false;
+                this.zoomMenuOpen = false;
                 this.scheduleFsHide();
                 this.scheduleCardHide();
               }}
@@ -3054,7 +3169,9 @@ export class UptVideoPlayer extends LitElement {
         ${topHasItems
           ? html`
               <div
-                class="overlay-row overlay-top ${fsActive ? "fs-top-row" : ""}"
+                class="overlay-row overlay-top ${fsActive
+                  ? "fs-top-row"
+                  : ""} ${!topHasCenter ? "no-center" : ""}"
               >
                 ${this.renderZoneSlot(displayedZones, "top_left", fsActive)}
                 ${this.renderZoneSlot(displayedZones, "top_center", fsActive)}
@@ -3066,7 +3183,11 @@ export class UptVideoPlayer extends LitElement {
         ${this.renderZoneSlot(displayedZones, "middle_right", fsActive)}
         ${!fsActive && bottomHasItems
           ? html`
-              <div class="overlay-row overlay-bottom">
+              <div
+                class="overlay-row overlay-bottom ${!bottomHasCenter
+                  ? "no-center"
+                  : ""}"
+              >
                 ${this.renderZoneSlot(displayedZones, "bottom_left", false)}
                 ${this.renderZoneSlot(displayedZones, "bottom_center", false)}
                 ${this.renderZoneSlot(displayedZones, "bottom_right", false)}
@@ -3265,7 +3386,11 @@ export class UptVideoPlayer extends LitElement {
                   : nothing}
                 ${bottomHasItems
                   ? html`
-                      <div class="overlay-row overlay-bottom fs-bottom-row">
+                      <div
+                        class="overlay-row overlay-bottom fs-bottom-row ${!bottomHasCenter
+                          ? "no-center"
+                          : ""}"
+                      >
                         ${this.renderZoneSlot(displayedZones, "bottom_left", true)}
                         ${this.renderZoneSlot(displayedZones, "bottom_center", true)}
                         ${this.renderZoneSlot(displayedZones, "bottom_right", true)}

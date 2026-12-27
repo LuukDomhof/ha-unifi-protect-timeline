@@ -166,17 +166,11 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
         },
       },
       { name: "enable_zoom", selector: { boolean: {} } },
-      { name: "tap_action", selector: { ui_action: {} } },
-      { name: "hold_action", selector: { ui_action: {} } },
-      { name: "double_tap_action", selector: { ui_action: {} } },
     ];
     const videoData: Record<string, unknown> = {
       show_live_grid: Boolean(config.show_live_grid),
       aspect_ratio: config.aspect_ratio ?? "16:9",
       enable_zoom: config.enable_zoom !== false,
-      tap_action: config.tap_action,
-      hold_action: config.hold_action,
-      double_tap_action: config.double_tap_action,
     };
 
     const timelineSchema: HaFormSchema[] = [
@@ -235,6 +229,17 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
       detections_view:
         config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
       group_overlapping_events: config.group_overlapping_events !== false,
+    };
+
+    const interactionsSchema: HaFormSchema[] = [
+      { name: "tap_action", selector: { ui_action: {} } },
+      { name: "hold_action", selector: { ui_action: {} } },
+      { name: "double_tap_action", selector: { ui_action: {} } },
+    ];
+    const interactionsData: Record<string, unknown> = {
+      tap_action: config.tap_action,
+      hold_action: config.hold_action,
+      double_tap_action: config.double_tap_action,
     };
 
     const syncSchema: HaFormSchema[] = [
@@ -370,6 +375,23 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
                 this.emitConfigValues({ fullscreen_controls: e.detail.zones });
               }}
             ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.gestureTap}></path>
+              </svg>
+              <span>Interactions</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            ${this.renderSubForm(interactionsSchema, interactionsData)}
           </div>
         </details>
 
