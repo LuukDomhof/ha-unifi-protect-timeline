@@ -1,12 +1,14 @@
-import { DEFAULT_CARD_SECTIONS } from "../constants";
+import { ALL_VIEWER_CONTROLS, DEFAULT_CARD_SECTIONS } from "../constants";
 import type {
   ActionConfig,
+  CameraCardConfig,
   CardConfig,
   CardSection,
   ControlSet,
   ControlsVisibility,
   HomeAssistant,
   IdleControlSet,
+  ViewerControl,
 } from "../types";
 
 export interface CardActionSet {
@@ -127,7 +129,168 @@ export function resolveCardSections(
   });
 }
 
+export const LEGACY_VIEWER_CONTROL_KEYS = [
+  "controls_visibility",
+  "controls_style",
+  "idle_controls",
+  "show_camera_name",
+  "show_live_badge",
+  "show_zoom_controls",
+  "show_last_event",
+] as const;
+
+const VALID_VIEWER_CONTROLS = new Set<ViewerControl>(ALL_VIEWER_CONTROLS);
+
+export function sanitizeViewerControls(values: unknown): ViewerControl[] {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set<ViewerControl>();
+  const out: ViewerControl[] = [];
+  for (const raw of values) {
+    if (
+      typeof raw === "string" &&
+      VALID_VIEWER_CONTROLS.has(raw as ViewerControl) &&
+      !seen.has(raw as ViewerControl)
+    ) {
+      seen.add(raw as ViewerControl);
+      out.push(raw as ViewerControl);
+    }
+  }
+  return out;
+}
+
+type LegacyControlConfig = Pick<
+  CardConfig & CameraCardConfig,
+  | "inactive_controls"
+  | "active_controls"
+  | "controls_visibility"
+  | "controls_style"
+  | "idle_controls"
+  | "show_camera_name"
+  | "show_live_badge"
+  | "show_zoom_controls"
+  | "show_last_event"
+>;
+
 /**
+ * Resolve idle (`inactive_controls`) and interaction (`active_controls`) sets,
+ * preserving explicit empty arrays and translating legacy beta.8 YAML keys.
+ */
+export function resolveViewerControlSets(
+  config: LegacyControlConfig,
+  defaults: {
+    inactive: ViewerControl[];
+    active: ViewerControl[];
+    legacyIsTimeline?: boolean;
+  }
+): { inactive: ViewerControl[]; active: ViewerControl[] } {
+  if (
+    config.inactive_controls !== undefined ||
+    config.active_controls !== undefined
+  ) {
+    return {
+      inactive:
+        config.inactive_controls !== undefined
+          ? sanitizeViewerControls(config.inactive_controls)
+          : [...defaults.inactive],
+      active:
+        config.active_controls !== undefined
+          ? sanitizeViewerControls(config.active_controls)
+          : [...defaults.active],
+    };
+  }
+
+  const hasLegacy = LEGACY_VIEWER_CONTROL_KEYS.some(
+    (key) => config[key] !== undefined
+  );
+  if (hasLegacy) {
+    const isTimeline = Boolean(defaults.legacyIsTimeline);
+    const vis = config.controls_visibility ?? (isTimeline ? "auto" : "never");
+    const style = config.controls_style ?? (isTimeline ? "full" : "none");
+    const idle = config.idle_controls ?? "none";
+    const showCam = Boolean(config.show_camera_name);
+    const showBadge = config.show_live_badge ?? isTimeline;
+    const showZoom = config.show_zoom_controls ?? isTimeline;
+    const showLastEv = Boolean(config.show_last_event);
+
+    const tierToControls = (
+      tier: "full" | "minimal" | "none",
+      allowStaticBadges: boolean
+    ): ViewerControl[] => {
+      const badges: ViewerControl[] = [
+        ...(showCam ? (["camera_name"] as const) : []),
+        ...(showBadge ? (["live_badge"] as const) : []),
+        ...(showLastEv ? (["last_event"] as const) : []),
+      ];
+      if (tier === "full") {
+        return [
+          ...badges,
+          "audio",
+          "fullscreen",
+          ...(showZoom ? (["zoom"] as const) : []),
+          "speed",
+          "download",
+        ];
+      }
+      if (tier === "minimal") {
+        return [...badges, "audio", "fullscreen"];
+      }
+      return allowStaticBadges ? badges : [];
+    };
+
+    if (vis === "never") {
+      return { inactive: tierToControls(idle, true), active: [] };
+    }
+    if (vis === "always") {
+      const c = tierToControls(style, false);
+      return { inactive: c, active: [...c] };
+    }
+    return {
+      inactive: tierToControls(idle, false),
+      active: tierToControls(style, false),
+    };
+  }
+
+  return {
+    inactive: [...defaults.inactive],
+    active: [...defaults.active],
+  };
+}
+
+/**
+ * Returns true only when interaction should switch from `inactive` to `active`.
+ * Empty `active` intentionally disables swapping so static badges never flicker.
+ */
+export function hasInteractiveControlSwap(
+  inactive: ViewerControl[],
+  active: ViewerControl[]
+): boolean {
+  if (active.length === 0) return false;
+  const inactiveSet = new Set(inactive);
+  const activeSet = new Set(active);
+  if (inactiveSet.size !== activeSet.size) return true;
+  for (const item of activeSet) {
+    if (!inactiveSet.has(item)) return true;
+  }
+  return false;
+}
+
+export function getDisplayedViewerControls(
+  inactive: ViewerControl[],
+  active: ViewerControl[],
+  isInteracting: boolean,
+  isFullscreen: boolean
+): Set<ViewerControl> {
+  if (isFullscreen) {
+    return new Set(ALL_VIEWER_CONTROLS);
+  }
+  if (isInteracting && active.length > 0) {
+    return new Set(active);
+  }
+  return new Set(inactive);
+}
+
+/**
+ * @deprecated Replaced by `resolveViewerControlSets` and `getDisplayedViewerControls`.
  * Determine which control tier should render based on visibility mode,
  * active/idle presets, and current interaction state.
  */
@@ -157,7 +320,7 @@ export type GestureActionType = "tap" | "hold" | "double_tap";
 
 /**
  * Lightweight pointer gesture recognizer supporting tap, double-tap, and 500ms hold
- * without interfering with nested buttons/links/inputs.
+ * without interfering with nested buttons/links/inputs, fullscreen, or pinch-to-zoom.
  */
 export class GestureHandler {
   private holdTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
@@ -167,10 +330,13 @@ export class GestureHandler {
   private pointerDown = false;
   private holdFired = false;
   private movedTooFar = false;
+  private activePointers = new Set<number>();
+  private multiTouch = false;
 
   constructor(
     private readonly onAction: (action: GestureActionType) => void,
-    private readonly getActions: () => CardActionSet
+    private readonly getActions: () => CardActionSet,
+    private readonly isDisabled?: () => boolean
   ) {}
 
   private shouldIgnore(e: Event): boolean {
@@ -195,8 +361,20 @@ export class GestureHandler {
   }
 
   handlePointerDown = (e: PointerEvent): void => {
+    if (this.isDisabled?.()) {
+      this.handlePointerCancel();
+      return;
+    }
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (this.shouldIgnore(e)) return;
+
+    this.activePointers.add(e.pointerId);
+    if (this.activePointers.size > 1) {
+      this.multiTouch = true;
+      this.pointerDown = false;
+      this.clearHoldTimer();
+      return;
+    }
 
     this.pointerDown = true;
     this.holdFired = false;
@@ -209,7 +387,7 @@ export class GestureHandler {
     if (hasAction(actions.hold_action)) {
       this.holdTimer = globalThis.setTimeout(() => {
         this.holdTimer = null;
-        if (this.pointerDown && !this.movedTooFar) {
+        if (this.pointerDown && !this.movedTooFar && !this.multiTouch) {
           this.holdFired = true;
           this.onAction("hold");
         }
@@ -227,7 +405,26 @@ export class GestureHandler {
   };
 
   handlePointerUp = (e: PointerEvent): void => {
+    this.activePointers.delete(e.pointerId);
     this.clearHoldTimer();
+
+    if (this.multiTouch) {
+      this.pointerDown = false;
+      if (this.activePointers.size === 0) {
+        this.multiTouch = false;
+      }
+      return;
+    }
+
+    if (this.isDisabled?.()) {
+      this.pointerDown = false;
+      if (this.tapTimer !== null) {
+        globalThis.clearTimeout(this.tapTimer);
+        this.tapTimer = null;
+      }
+      return;
+    }
+
     if (!this.pointerDown) return;
     this.pointerDown = false;
 
@@ -255,13 +452,21 @@ export class GestureHandler {
 
     this.tapTimer = globalThis.setTimeout(() => {
       this.tapTimer = null;
-      if (canTap) {
+      if (canTap && !this.isDisabled?.()) {
         this.onAction("tap");
       }
     }, 260);
   };
 
-  handlePointerCancel = (): void => {
+  handlePointerCancel = (e?: PointerEvent): void => {
+    if (e) {
+      this.activePointers.delete(e.pointerId);
+    } else {
+      this.activePointers.clear();
+    }
+    if (this.activePointers.size === 0) {
+      this.multiTouch = false;
+    }
     this.pointerDown = false;
     this.movedTooFar = false;
     this.holdFired = false;
@@ -269,6 +474,8 @@ export class GestureHandler {
   };
 
   destroy(): void {
+    this.activePointers.clear();
+    this.multiTouch = false;
     this.clearHoldTimer();
     if (this.tapTimer !== null) {
       globalThis.clearTimeout(this.tapTimer);

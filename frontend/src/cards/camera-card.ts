@@ -11,12 +11,17 @@ import type {
   TimelineEvent,
   ZoomPreset,
 } from "../types";
-import { ZOOM_PRESETS } from "../constants";
+import {
+  DEFAULT_CAMERA_ACTIVE_CONTROLS,
+  DEFAULT_CAMERA_INACTIVE_CONTROLS,
+  ZOOM_PRESETS,
+} from "../constants";
 import {
   GestureHandler,
   executeHaAction,
   findDefaultProtectCamera,
   hasAction,
+  resolveViewerControlSets,
 } from "../utils/ha-actions";
 
 @customElement("unifi-protect-camera-card")
@@ -25,6 +30,7 @@ export class UnifiProtectCameraCard extends LitElement {
   @state() private config: CameraCardConfig = {
     type: "custom:unifi-protect-camera-card",
   };
+  @state() private isFullscreen = false;
 
   private readonly subscriberId = `upt_cam_${Math.random().toString(36).slice(2)}`;
   private session: TimelineSession | null = null;
@@ -66,7 +72,8 @@ export class UnifiProtectCameraCard extends LitElement {
         tap_action: this.config.tap_action,
         hold_action: this.config.hold_action,
         double_tap_action: this.config.double_tap_action,
-      })
+      }),
+      () => this.isFullscreen
     );
   }
 
@@ -79,14 +86,9 @@ export class UnifiProtectCameraCard extends LitElement {
       type: "custom:unifi-protect-camera-card",
       camera: findDefaultProtectCamera(hass),
       aspect_ratio: "16:9",
-      controls_visibility: "never",
-      controls_style: "none",
-      idle_controls: "none",
-      show_camera_name: false,
-      show_live_badge: false,
-      show_zoom_controls: false,
-      enable_zoom: false,
-      show_last_event: false,
+      inactive_controls: [],
+      active_controls: [],
+      enable_zoom: true,
     };
   }
 
@@ -95,14 +97,7 @@ export class UnifiProtectCameraCard extends LitElement {
     const nextSync = config.sync_group?.trim() ?? "";
     this.config = {
       aspect_ratio: "16:9",
-      controls_visibility: "never",
-      controls_style: "none",
-      idle_controls: "none",
-      show_camera_name: false,
-      show_live_badge: false,
-      show_zoom_controls: false,
-      enable_zoom: false,
-      show_last_event: false,
+      enable_zoom: true,
       ...config,
     };
 
@@ -142,25 +137,41 @@ export class UnifiProtectCameraCard extends LitElement {
     }
   }
 
+  private getResolvedControls() {
+    return resolveViewerControlSets(this.config, {
+      inactive: DEFAULT_CAMERA_INACTIVE_CONTROLS,
+      active: DEFAULT_CAMERA_ACTIVE_CONTROLS,
+      legacyIsTimeline: false,
+    });
+  }
+
+  private wantsLastEvent(): boolean {
+    const { inactive, active } = this.getResolvedControls();
+    return inactive.includes("last_event") || active.includes("last_event");
+  }
+
   private getConfiguredEntityIds(): string[] {
     const list: string[] = [];
-    if (this.config.camera) list.push(this.config.camera);
-    for (const cam of this.config.cameras ?? []) {
-      if (cam && !list.includes(cam)) list.push(cam);
+    if (this.config.show_live_grid) {
+      for (const cam of this.config.cameras ?? []) {
+        if (cam && !list.includes(cam)) list.push(cam);
+      }
+      if (list.length === 0 && this.config.camera) {
+        list.push(this.config.camera);
+      }
+      return list;
     }
+    const primary = this.config.camera ?? this.config.cameras?.[0];
+    if (primary) list.push(primary);
     return list;
   }
 
   private needsSession(): boolean {
     const hasSync = Boolean(this.config.sync_group?.trim());
-    const wantsLastEvent = Boolean(this.config.show_last_event);
-    const wantsActiveControls =
-      (this.config.controls_style ?? "none") !== "none" &&
-      (this.config.controls_visibility ?? "never") !== "never";
     const wantsMultiGrid = Boolean(
       this.config.show_live_grid && (this.config.cameras?.length ?? 0) > 1
     );
-    return hasSync || wantsLastEvent || wantsActiveControls || wantsMultiGrid;
+    return hasSync || this.wantsLastEvent() || wantsMultiGrid || this.isFullscreen;
   }
 
   private getSessionOptions() {
@@ -172,10 +183,22 @@ export class UnifiProtectCameraCard extends LitElement {
           ? ("multi" as const)
           : ("single" as const),
       playbackQuality: this.config.playback_quality ?? "auto",
-      needsEvents: Boolean(this.config.show_last_event),
+      needsEvents: this.wantsLastEvent() || this.isFullscreen,
       needsDataSource: this.needsSession(),
-      needsScrubTrack: false,
+      needsScrubTrack: this.isFullscreen,
     };
+  }
+
+  private handleFullscreenChange(fullscreen: boolean): void {
+    this.isFullscreen = fullscreen;
+    const stayAttached =
+      Boolean(this.config.sync_group?.trim()) ||
+      this.wantsLastEvent() ||
+      Boolean(this.config.show_live_grid && (this.config.cameras?.length ?? 0) > 1);
+    if (!fullscreen && !stayAttached) {
+      this.session?.returnToLive();
+    }
+    this.syncSessionAttachment();
   }
 
   private syncSessionAttachment(): void {
@@ -251,12 +274,14 @@ export class UnifiProtectCameraCard extends LitElement {
       : activeCam
         ? [activeCam]
         : [];
+    const controls = this.getResolvedControls();
+    const wantsLast = this.wantsLastEvent();
+    const hasTap = hasAction(this.config.tap_action);
+    const hasDoubleTap = hasAction(this.config.double_tap_action);
     const interactive =
-      hasAction(this.config.tap_action) ||
-      hasAction(this.config.hold_action) ||
-      hasAction(this.config.double_tap_action);
+      hasTap || hasAction(this.config.hold_action) || hasDoubleTap;
     const lastEvent =
-      this.config.show_last_event && this.session
+      wantsLast && this.session
         ? this.session.getLatestEvent(activeCam?.camera_id)
         : null;
     const activeEventThumb = this.session
@@ -266,7 +291,9 @@ export class UnifiProtectCameraCard extends LitElement {
     return html`
       <ha-card class="card-shell camera-shell">
         <div
-          class="camera-tap-surface ${interactive ? "clickable" : ""}"
+          class="camera-tap-surface ${interactive && !this.isFullscreen
+            ? "clickable"
+            : ""}"
           @pointerdown=${this.gestureHandler.handlePointerDown}
           @pointermove=${this.gestureHandler.handlePointerMove}
           @pointerup=${this.gestureHandler.handlePointerUp}
@@ -305,17 +332,15 @@ export class UnifiProtectCameraCard extends LitElement {
             .viewEnd=${s?.viewEnd ?? Date.now() + 1800_000}
             .nowMs=${s?.nowMs ?? Date.now()}
             .activeZoom=${s?.activeZoom ?? "1h"}
-            .controlsVisibility=${this.config.controls_visibility ?? "never"}
-            .controlsStyle=${this.config.controls_style ?? "none"}
-            .idleControls=${this.config.idle_controls ?? "none"}
-            .showCameraName=${Boolean(this.config.show_camera_name)}
-            .showLiveBadge=${Boolean(this.config.show_live_badge)}
-            .showZoomControls=${Boolean(this.config.show_zoom_controls)}
-            .enableZoom=${Boolean(this.config.enable_zoom)}
-            .showLastEvent=${Boolean(this.config.show_last_event)}
+            .inactiveControls=${controls.inactive}
+            .activeControls=${controls.active}
+            .enableZoom=${this.config.enable_zoom !== false}
             .lastEvent=${lastEvent}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
-            .interactiveTap=${interactive}
+            .hasTapAction=${hasTap}
+            .hasDoubleTapAction=${hasDoubleTap}
+            @fullscreen-change=${(e: CustomEvent<{ fullscreen: boolean }>) =>
+              this.handleFullscreenChange(e.detail.fullscreen)}
             @return-to-live=${() => this.session?.returnToLive()}
             @toggle-play-pause=${() => this.session?.togglePlayPause()}
             @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>

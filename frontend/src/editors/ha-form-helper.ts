@@ -1,11 +1,16 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
+import { UI_ICONS } from "../constants";
 import type {
   ActionConfig,
   HomeAssistant,
   IntegrationStatus,
   ProtectCamera,
 } from "../types";
+import {
+  discoverDashboardSyncGroups,
+  rememberSyncGroup,
+} from "../utils/sync-groups";
 
 export interface HaFormSelectorOption {
   value: string;
@@ -218,6 +223,20 @@ export const VIEW_MODE_OPTIONS: HaFormSelectorOption[] = [
   { value: "multi", label: "Multi-Camera Stacked Lanes" },
 ];
 
+export const VIEWER_CONTROL_OPTIONS: HaFormSelectorOption[] = [
+  { value: "camera_name", label: "Camera name" },
+  { value: "live_badge", label: "Status badge (LIVE / PLAYBACK)" },
+  { value: "last_event", label: "Last event pill" },
+  { value: "audio", label: "Audio (Mute / Unmute)" },
+  { value: "fullscreen", label: "Fullscreen" },
+  { value: "zoom", label: "Zoom button" },
+  { value: "speed", label: "Playback speed" },
+  { value: "download", label: "Download clip" },
+];
+
+export const DOUBLE_TAP_ZOOM_WARNING =
+  "Double-tap action is configured and will override inline double-tap zoom. Pinch-to-zoom still works on the card, and double-tap zoom remains available in fullscreen.";
+
 export const CONTROLS_VISIBILITY_OPTIONS: HaFormSelectorOption[] = [
   { value: "auto", label: "Auto (Hover / Tap)" },
   { value: "always", label: "Always visible" },
@@ -252,8 +271,10 @@ export abstract class UptBaseEditor<
   @state() protected _config: TConfig;
   @state() private _haFormReady = false;
   @state() private _protectCameras: ProtectCamera[] = [];
+  @state() protected _syncGroups: string[] = [];
 
   private _probedStatus = false;
+  private _loadedSyncGroups = false;
 
   static styles = css`
     :host {
@@ -371,6 +392,28 @@ export abstract class UptBaseEditor<
       color: var(--secondary-text-color, #6b7280);
       padding-bottom: 4px;
     }
+
+    .editor-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--primary-text-color, #78350f);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .editor-warning svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: #d97706;
+      margin-top: 1px;
+    }
   `;
 
   constructor(defaultType: string) {
@@ -378,8 +421,20 @@ export abstract class UptBaseEditor<
     this._config = { type: defaultType } as TConfig;
   }
 
+  private mergeSyncGroup(group?: string): void {
+    const trimmed = group?.trim();
+    if (!trimmed || this._syncGroups.includes(trimmed)) return;
+    this._syncGroups = [...this._syncGroups, trimmed].sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }
+
   setConfig(config: TConfig): void {
     this._config = { ...config };
+    const sg = (config as { sync_group?: string }).sync_group;
+    if (typeof sg === "string" && sg.trim()) {
+      this.mergeSyncGroup(sg);
+    }
   }
 
   connectedCallback(): void {
@@ -388,15 +443,33 @@ export abstract class UptBaseEditor<
   }
 
   protected updated(changed: Map<string, unknown>): void {
-    if (changed.has("hass") && this.hass && !this._probedStatus) {
-      void this.probeProtectStatus();
+    if (changed.has("hass") && this.hass) {
+      if (!this._probedStatus) {
+        void this.probeProtectStatus();
+      }
+      if (!this._loadedSyncGroups) {
+        void this.refreshSyncGroups();
+      }
     }
   }
 
   private async initEditor(): Promise<void> {
     this._haFormReady = await ensureHaFormLoaded();
+    void this.refreshSyncGroups();
     if (this.hass && !this._probedStatus) {
       await this.probeProtectStatus();
+    }
+  }
+
+  private async refreshSyncGroups(): Promise<void> {
+    if (this.hass) {
+      this._loadedSyncGroups = true;
+    }
+    const currentGroup = (this._config as { sync_group?: string }).sync_group;
+    const discovered = await discoverDashboardSyncGroups(this.hass, currentGroup);
+    if (discovered.length > 0) {
+      const merged = new Set([...this._syncGroups, ...discovered]);
+      this._syncGroups = Array.from(merged).sort((a, b) => a.localeCompare(b));
     }
   }
 
@@ -417,12 +490,16 @@ export abstract class UptBaseEditor<
 
   protected abstract getSchema(
     config: TConfig,
-    cameraStrategy: CameraPickerStrategy
+    cameraStrategy: CameraPickerStrategy,
+    syncGroups: string[]
   ): HaFormSchema[];
   protected abstract getFormData(config: TConfig): Record<string, unknown>;
   protected abstract getLabel(name: string): string;
   protected getHelper(_name: string): string | undefined {
     return undefined;
+  }
+  protected getWarnings(_config: TConfig): string[] {
+    return [];
   }
 
   protected computeLabel = (schema: { name?: string }): string => {
@@ -439,6 +516,17 @@ export abstract class UptBaseEditor<
       ...nextValues,
       type: this._config.type,
     };
+
+    if (typeof merged.sync_group === "string") {
+      const trimmed = merged.sync_group.trim();
+      if (trimmed) {
+        merged.sync_group = trimmed;
+        rememberSyncGroup(trimmed);
+        this.mergeSyncGroup(trimmed);
+      } else {
+        delete merged.sync_group;
+      }
+    }
 
     for (const [key, val] of Object.entries(merged)) {
       if (key === "type") continue;
@@ -616,6 +704,7 @@ export abstract class UptBaseEditor<
     if ("select" in selector) {
       const selectSel = selector.select as {
         multiple?: boolean;
+        custom_value?: boolean;
         options?: HaFormSelectorOption[];
       };
       const options = selectSel.options ?? [];
@@ -646,6 +735,29 @@ export abstract class UptBaseEditor<
                 `
               )}
             </div>
+            ${helper ? html`<span class="helper">${helper}</span>` : nothing}
+          </div>
+        `;
+      }
+
+      if (selectSel.custom_value) {
+        return html`
+          <div class="field">
+            <label for="f-${name}">${label}</label>
+            <input
+              id="f-${name}"
+              type="text"
+              list="dl-${name}"
+              placeholder="Select existing or type a new group"
+              .value=${String(value ?? "")}
+              @change=${(e: Event) =>
+                updateField((e.target as HTMLInputElement).value)}
+            />
+            <datalist id="dl-${name}">
+              ${options.map(
+                (opt) => html`<option value=${opt.value}>${opt.label}</option>`
+              )}
+            </datalist>
             ${helper ? html`<span class="helper">${helper}</span>` : nothing}
           </div>
         `;
@@ -795,11 +907,24 @@ export abstract class UptBaseEditor<
       this.hass,
       this._protectCameras
     );
-    const schema = this.getSchema(this._config, cameraStrategy);
+    const schema = this.getSchema(this._config, cameraStrategy, this._syncGroups);
     const data = this.getFormData(this._config);
+    const warnings = this.getWarnings(this._config);
+
+    const warningBanner = warnings.map(
+      (msg) => html`
+        <div class="editor-warning" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${UI_ICONS.alertCircle}></path>
+          </svg>
+          <span>${msg}</span>
+        </div>
+      `
+    );
 
     if (this._haFormReady) {
       return html`
+        ${warningBanner}
         <ha-form
           .hass=${this.hass}
           .data=${data}
@@ -816,6 +941,7 @@ export abstract class UptBaseEditor<
         <div class="preview-note">
           Native Home Assistant &lt;ha-form&gt; preview fallback (uses HA form automatically inside Home Assistant).
         </div>
+        ${warningBanner}
         ${schema.map((node) =>
           this.renderFallbackField(node, data, cameraStrategy)
         )}

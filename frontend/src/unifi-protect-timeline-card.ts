@@ -8,7 +8,13 @@ import "./components/controls-bar";
 import "./components/event-drawer";
 import "./components/timeline-canvas";
 import "./components/video-player";
-import { DEFAULT_VISIBLE_FILTERS, UI_ICONS, ZOOM_PRESETS } from "./constants";
+import {
+  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+  DEFAULT_VISIBLE_FILTERS,
+  UI_ICONS,
+  ZOOM_PRESETS,
+} from "./constants";
 import "./editor";
 import "./editors/card-editors";
 import { acquireSession, type TimelineSession } from "./state/timeline-store";
@@ -28,6 +34,7 @@ import {
   findDefaultProtectCamera,
   hasAction,
   resolveCardSections,
+  resolveViewerControlSets,
 } from "./utils/ha-actions";
 
 declare global {
@@ -43,6 +50,7 @@ export class UnifiProtectTimelineCard extends LitElement {
   @state() private config: CardConfig = {
     type: "custom:unifi-protect-timeline-card",
   };
+  @state() private isFullscreen = false;
 
   private readonly subscriberId = `upt_main_${Math.random().toString(36).slice(2)}`;
   private session: TimelineSession | null = null;
@@ -78,7 +86,8 @@ export class UnifiProtectTimelineCard extends LitElement {
         tap_action: this.config.tap_action,
         hold_action: this.config.hold_action,
         double_tap_action: this.config.double_tap_action,
-      })
+      }),
+      () => this.isFullscreen
     );
   }
 
@@ -99,14 +108,9 @@ export class UnifiProtectTimelineCard extends LitElement {
       group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
-      controls_visibility: "auto",
-      controls_style: "full",
-      idle_controls: "none",
-      show_camera_name: false,
-      show_live_badge: true,
-      show_zoom_controls: true,
+      inactive_controls: [...DEFAULT_TIMELINE_INACTIVE_CONTROLS],
+      active_controls: [...DEFAULT_TIMELINE_ACTIVE_CONTROLS],
       enable_zoom: true,
-      show_last_event: false,
       aspect_ratio: "16:9",
     };
   }
@@ -123,11 +127,6 @@ export class UnifiProtectTimelineCard extends LitElement {
       group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
-      controls_visibility: "auto",
-      controls_style: "full",
-      idle_controls: "none",
-      show_live_badge: true,
-      show_zoom_controls: true,
       enable_zoom: true,
       aspect_ratio: "16:9",
       ...config,
@@ -186,13 +185,25 @@ export class UnifiProtectTimelineCard extends LitElement {
     return list;
   }
 
+  private getResolvedControls() {
+    return resolveViewerControlSets(this.config, {
+      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+      legacyIsTimeline: true,
+    });
+  }
+
   private getSessionOptions() {
     const sections = resolveCardSections(this.config);
+    const controls = this.getResolvedControls();
+    const wantsLastEvent =
+      controls.inactive.includes("last_event") ||
+      controls.active.includes("last_event");
     const needsEvents =
       sections.includes("timeline") ||
       sections.includes("events") ||
       sections.includes("controls") ||
-      Boolean(this.config.show_last_event);
+      wantsLastEvent;
     const needsScrubTrack =
       sections.includes("timeline") || sections.includes("video");
     const initialList = this.config.detections_view
@@ -245,11 +256,15 @@ export class UnifiProtectTimelineCard extends LitElement {
       : [];
 
     if (section === "video") {
+      const controls = this.getResolvedControls();
+      const wantsLastEvent =
+        controls.inactive.includes("last_event") ||
+        controls.active.includes("last_event");
+      const hasTap = hasAction(this.config.tap_action);
+      const hasDoubleTap = hasAction(this.config.double_tap_action);
       const interactive =
-        hasAction(this.config.tap_action) ||
-        hasAction(this.config.hold_action) ||
-        hasAction(this.config.double_tap_action);
-      const lastEvent = this.config.show_last_event
+        hasTap || hasAction(this.config.hold_action) || hasDoubleTap;
+      const lastEvent = wantsLastEvent
         ? this.session?.getLatestEvent(activeCam?.camera_id) ?? null
         : null;
       const activeEventThumb = this.session
@@ -258,7 +273,9 @@ export class UnifiProtectTimelineCard extends LitElement {
 
       return html`
         <div
-          class="video-tap-surface ${interactive ? "clickable" : ""}"
+          class="video-tap-surface ${interactive && !this.isFullscreen
+            ? "clickable"
+            : ""}"
           @pointerdown=${this.gestureHandler.handlePointerDown}
           @pointermove=${this.gestureHandler.handlePointerMove}
           @pointerup=${this.gestureHandler.handlePointerUp}
@@ -298,17 +315,16 @@ export class UnifiProtectTimelineCard extends LitElement {
             .viewEnd=${s?.viewEnd ?? Date.now() + 1800_000}
             .nowMs=${s?.nowMs ?? Date.now()}
             .activeZoom=${s?.activeZoom ?? "1h"}
-            .controlsVisibility=${this.config.controls_visibility ?? "auto"}
-            .controlsStyle=${this.config.controls_style ?? "full"}
-            .idleControls=${this.config.idle_controls ?? "none"}
-            .showCameraName=${Boolean(this.config.show_camera_name)}
-            .showLiveBadge=${this.config.show_live_badge ?? true}
-            .showZoomControls=${this.config.show_zoom_controls ?? true}
-            .enableZoom=${this.config.enable_zoom ?? true}
-            .showLastEvent=${Boolean(this.config.show_last_event)}
+            .inactiveControls=${controls.inactive}
+            .activeControls=${controls.active}
+            .enableZoom=${this.config.enable_zoom !== false}
             .lastEvent=${lastEvent}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
-            .interactiveTap=${interactive}
+            .hasTapAction=${hasTap}
+            .hasDoubleTapAction=${hasDoubleTap}
+            @fullscreen-change=${(e: CustomEvent<{ fullscreen: boolean }>) => {
+              this.isFullscreen = e.detail.fullscreen;
+            }}
             @return-to-live=${() => this.session?.returnToLive()}
             @toggle-play-pause=${() => this.session?.togglePlayPause()}
             @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>

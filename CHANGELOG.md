@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.9] - 2026-12-27
+
+### Added
+- **Identical Idle & Active Control Sets (`inactive_controls` / `active_controls`)**: Replaced the overlapping `controls_visibility`, `controls_style`, `idle_controls`, and individual `show_*` toggles with two identical chips multi-select pickers (`camera_name`, `live_badge`, `last_event`, `audio`, `fullscreen`, `zoom`, `speed`, `download`) in both the Timeline and Camera card editors. Empty `active_controls` keeps `inactive_controls` static without flickering on hover. Existing `beta.8` YAML configs remain auto-migrated.
+- **Dynamic Sync Group Combobox**: Replaced the plain `sync_group` text box across all five card editors with a native HA `select` combobox (`custom_value: true`) that automatically discovers existing sync groups from active `TimelineStore` sessions, the current dashboard config (`lovelace/config` WS, including stacks/grids/Bubble Card popups), and recent `localStorage` entries while still letting you type new group names.
+- **Double-Tap Zoom Conflict Warning**: Enabled pinch/double-tap zoom (`enable_zoom: true`) by default on standalone Camera cards and added a warning banner in both Timeline and Camera card editors whenever `enable_zoom` is enabled alongside a `double_tap_action` (which overrides inline double-tap zoom while leaving pinch zoom and fullscreen double-tap zoom intact).
+
+### Fixed
+- **Standalone Camera Card Fullscreen Controls & Zoom**: Decoupled tap-to-toggle HUD from `enableZoom`, always enabled pinch/double-tap zoom and tap-to-toggle HUD in fullscreen, paused card `GestureHandler` while fullscreen is active (and during multi-touch pinch), and emitted `fullscreen-change` so standalone Camera cards lazily attach/upgrade a session with events and scrub tracks while in fullscreen.
+- **Duplicate Camera Selectors in Editors**: Removed simultaneous single/multi camera pickers from the Camera, Controls, and Events card editors so only one camera selector renders at a time (driven by `show_live_grid` on Camera card and `mode` on Controls/Events cards).
+
 ## [0.1.0-beta.8] - 2026-12-27
 
 ### Added

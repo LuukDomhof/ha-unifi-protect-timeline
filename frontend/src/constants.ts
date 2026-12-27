@@ -2,6 +2,7 @@ import type {
   AspectRatio,
   CardSection,
   DetectionType,
+  ViewerControl,
   ZoomPreset,
 } from "./types";
 
@@ -21,6 +22,29 @@ export const DEFAULT_CARD_SECTIONS: CardSection[] = [
   "controls",
   "events",
 ];
+
+export const ALL_VIEWER_CONTROLS: ViewerControl[] = [
+  "camera_name",
+  "live_badge",
+  "last_event",
+  "audio",
+  "fullscreen",
+  "zoom",
+  "speed",
+  "download",
+];
+
+export const DEFAULT_TIMELINE_INACTIVE_CONTROLS: ViewerControl[] = [];
+export const DEFAULT_TIMELINE_ACTIVE_CONTROLS: ViewerControl[] = [
+  "live_badge",
+  "audio",
+  "fullscreen",
+  "zoom",
+  "speed",
+  "download",
+];
+export const DEFAULT_CAMERA_INACTIVE_CONTROLS: ViewerControl[] = [];
+export const DEFAULT_CAMERA_ACTIVE_CONTROLS: ViewerControl[] = [];
 
 export const ASPECT_RATIOS: AspectRatio[] = [
   "16:9",

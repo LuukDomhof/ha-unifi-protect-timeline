@@ -48,7 +48,7 @@ The integration/cards automatically probe `unifi_protect_timeline/status` over W
 
 ## Card Configuration Examples
 
-### Single-Camera Timeline (Two-Tier Auto-Hiding Controls)
+### Single-Camera Timeline (Idle vs. Active Control Sets)
 
 ```yaml
 type: custom:unifi-protect-timeline-card
@@ -60,14 +60,15 @@ detections_view: strip
 group_overlapping_events: true
 timeline_collapsed: false
 timeline_height: 150
-controls_visibility: auto
-controls_style: full
-idle_controls: none # or "minimal" to keep compact Mute/Fullscreen/LIVE when idle
-show_live_badge: true
-show_camera_name: false
-show_zoom_controls: true
+inactive_controls: []
+active_controls:
+  - live_badge
+  - audio
+  - fullscreen
+  - zoom
+  - speed
+  - download
 enable_zoom: true
-show_last_event: false
 ```
 
 ### Minimal Camera Viewer (Blank by Default + Bubble Card Popup)
@@ -83,20 +84,25 @@ tap_action:
 
 ### Modular Synced Layout (`sync_group`)
 
-Any combination of cards sharing the same `sync_group` stays synchronized (active camera, playhead, filters, events, playback state, and zoom):
+Any combination of cards sharing the same `sync_group` stays synchronized (active camera, playhead, filters, events, playback state, and zoom). In the visual editor, `sync_group` offers a dynamic combobox listing existing groups from the dashboard plus custom entry:
 
 ```yaml
 # Video column
 type: custom:unifi-protect-camera-card
 camera: camera.front_door_high_resolution_channel
 sync_group: front_door
-controls_visibility: auto
-controls_style: full
-idle_controls: minimal
-show_live_badge: true
-show_last_event: true
+inactive_controls:
+  - last_event
+active_controls:
+  - camera_name
+  - live_badge
+  - last_event
+  - audio
+  - fullscreen
+  - zoom
+  - speed
+  - download
 enable_zoom: true
-show_zoom_controls: true
 
 # Scrubber card
 type: custom:unifi-protect-scrubber-card
@@ -130,19 +136,14 @@ tap_action:
 | `camera` | `string` | — | Primary UniFi Protect camera entity ID (`camera.*`). |
 | `cameras` | `string[]` | `[]` | List of camera entity IDs for multi-camera mode or camera switcher. |
 | `mode` | `'single' \| 'multi'` | `'single'` | Single-camera lane or stacked multi-camera synchronized lanes. |
-| `sync_group` | `string` | — | Shared group name linking separate cards together. |
+| `sync_group` | `string` | — | Shared group name linking separate cards together (dynamic picker in visual editor). |
 | `sections` | `('video' \| 'timeline' \| 'controls' \| 'events')[]` | All 4 | Optional custom section ordering inside the main card. |
 | `show_video` / `show_timeline` / `show_controls` / `show_events` | `boolean` | `true` | Toggle individual sections in the main card. |
 | `show_live_grid` | `boolean` | `false` | Optional compact multi-camera live grid above the timeline in multi mode. |
 | `aspect_ratio` | `'16:9' \| '4:3' \| '1:1' \| '21:9' \| 'auto'` | `'16:9'` | Viewer aspect ratio (`auto` fills HA Sections grid height). |
-| `controls_visibility` | `'auto' \| 'always' \| 'never'` | `'auto'` (`'never'` on Camera card) | When to show active viewer controls. |
-| `controls_style` | `'full' \| 'minimal' \| 'none'` | `'full'` (`'none'` on Camera card) | Active overlay control tier. |
-| `idle_controls` | `'none' \| 'minimal'` | `'none'` | Control tier displayed when auto-hidden or set to `never`. |
-| `show_camera_name` | `boolean` | `false` | Show camera name badge over live video. |
-| `show_live_badge` | `boolean` | `true` (`false` on Camera card) | Show the `LIVE` indicator pill. |
-| `show_zoom_controls` | `boolean` | `true` (`false` on Camera card) | Show the digital zoom button in the viewer. |
-| `enable_zoom` | `boolean` | `true` (`false` on Camera card) | Enable pinch-to-zoom, double-tap zoom, and zoomed pan. |
-| `show_last_event` | `boolean` | `false` | Show a subtle latest-event badge (e.g. `Person • 3m ago`). |
+| `inactive_controls` | `ViewerControl[]` | `[]` | Overlay items shown at rest (`camera_name`, `live_badge`, `last_event`, `audio`, `fullscreen`, `zoom`, `speed`, `download`). |
+| `active_controls` | `ViewerControl[]` | `[live_badge, audio, fullscreen, zoom, speed, download]` (`[]` on Camera card) | Overlay items shown on hover/tap (reverts after ~2.5s; when empty, `inactive_controls` stay static without flickering). Legacy `beta.8` control keys remain auto-migrated. |
+| `enable_zoom` | `boolean` | `true` | Enable inline pinch-to-zoom, double-tap zoom, and zoomed pan. Fullscreen always enables zoom; a configured `double_tap_action` overrides inline double-tap zoom (with a warning in the editor). |
 | `default_zoom` | `'24h' \| '6h' \| '1h' \| '15m' \| '5m'` | `'1h'` | Initial timeline time span. |
 | `playback_quality` | `'auto' \| 'high' \| 'medium' \| 'low'` | `'auto'` | `'auto'` uses low/medium stream while scrubbing and high stream during playback. |
 | `visible_filters` | `string[]` | All core filters | Which detection filter chips appear in the controls bar. |

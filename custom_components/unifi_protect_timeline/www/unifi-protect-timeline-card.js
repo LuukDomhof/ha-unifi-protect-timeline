@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const $e = globalThis, Ze = $e.ShadowRoot && ($e.ShadyCSS === void 0 || $e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Ye = Symbol(), lt = /* @__PURE__ */ new WeakMap();
-let It = class {
+const ke = globalThis, et = ke.ShadowRoot && (ke.ShadyCSS === void 0 || ke.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, tt = Symbol(), vt = /* @__PURE__ */ new WeakMap();
+let Rt = class {
   constructor(t, i, s) {
-    if (this._$cssResult$ = !0, s !== Ye) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, s !== tt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = i;
   }
   get styleSheet() {
     let t = this.o;
     const i = this.t;
-    if (Ze && t === void 0) {
+    if (et && t === void 0) {
       const s = i !== void 0 && i.length === 1;
-      s && (t = lt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && lt.set(i, t));
+      s && (t = vt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && vt.set(i, t));
     }
     return t;
   }
@@ -22,33 +22,33 @@ let It = class {
     return this.cssText;
   }
 };
-const Xt = (e) => new It(typeof e == "string" ? e : e + "", void 0, Ye), L = (e, ...t) => {
+const oi = (e) => new Rt(typeof e == "string" ? e : e + "", void 0, tt), L = (e, ...t) => {
   const i = e.length === 1 ? e[0] : t.reduce((s, a, r) => s + ((n) => {
     if (n._$cssResult$ === !0) return n.cssText;
     if (typeof n == "number") return n;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(a) + e[r + 1], e[0]);
-  return new It(i, e, Ye);
-}, Wt = (e, t) => {
-  if (Ze) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  return new Rt(i, e, tt);
+}, li = (e, t) => {
+  if (et) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
-    const s = document.createElement("style"), a = $e.litNonce;
+    const s = document.createElement("style"), a = ke.litNonce;
     a !== void 0 && s.setAttribute("nonce", a), s.textContent = i.cssText, e.appendChild(s);
   }
-}, ct = Ze ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, bt = et ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const s of t.cssRules) i += s.cssText;
-  return Xt(i);
+  return oi(i);
 })(e) : e;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Gt, defineProperty: Kt, getOwnPropertyDescriptor: Qt, getOwnPropertyNames: Jt, getOwnPropertySymbols: ei, getPrototypeOf: ti } = Object, Z = globalThis, dt = Z.trustedTypes, ii = dt ? dt.emptyScript : "", Fe = Z.reactiveElementPolyfillSupport, ce = (e, t) => e, Me = { toAttribute(e, t) {
+const { is: ci, defineProperty: di, getOwnPropertyDescriptor: hi, getOwnPropertyNames: pi, getOwnPropertySymbols: ui, getPrototypeOf: mi } = Object, Y = globalThis, gt = Y.trustedTypes, fi = gt ? gt.emptyScript : "", Be = Y.reactiveElementPolyfillSupport, he = (e, t) => e, Ce = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
-      e = e ? ii : null;
+      e = e ? fi : null;
       break;
     case Object:
     case Array:
@@ -73,44 +73,44 @@ const { is: Gt, defineProperty: Kt, getOwnPropertyDescriptor: Qt, getOwnProperty
       }
   }
   return i;
-} }, qe = (e, t) => !Gt(e, t), ht = { attribute: !0, type: String, converter: Me, reflect: !1, useDefault: !1, hasChanged: qe };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), Z.litPropertyMetadata ?? (Z.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let J = class extends HTMLElement {
+} }, it = (e, t) => !ci(e, t), yt = { attribute: !0, type: String, converter: Ce, reflect: !1, useDefault: !1, hasChanged: it };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), Y.litPropertyMetadata ?? (Y.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let ee = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(t, i = ht) {
+  static createProperty(t, i = yt) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const s = Symbol(), a = this.getPropertyDescriptor(t, s, i);
-      a !== void 0 && Kt(this.prototype, t, a);
+      a !== void 0 && di(this.prototype, t, a);
     }
   }
   static getPropertyDescriptor(t, i, s) {
-    const { get: a, set: r } = Qt(this.prototype, t) ?? { get() {
+    const { get: a, set: r } = hi(this.prototype, t) ?? { get() {
       return this[i];
     }, set(n) {
       this[i] = n;
     } };
     return { get: a, set(n) {
-      const c = a == null ? void 0 : a.call(this);
-      r == null || r.call(this, n), this.requestUpdate(t, c, s);
+      const l = a == null ? void 0 : a.call(this);
+      r == null || r.call(this, n), this.requestUpdate(t, l, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
-    return this.elementProperties.get(t) ?? ht;
+    return this.elementProperties.get(t) ?? yt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(ce("elementProperties"))) return;
-    const t = ti(this);
+    if (this.hasOwnProperty(he("elementProperties"))) return;
+    const t = mi(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(ce("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(ce("properties"))) {
-      const i = this.properties, s = [...Jt(i), ...ei(i)];
+    if (this.hasOwnProperty(he("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(he("properties"))) {
+      const i = this.properties, s = [...pi(i), ...ui(i)];
       for (const a of s) this.createProperty(a, i[a]);
     }
     const t = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let J = class extends HTMLElement {
     const i = [];
     if (Array.isArray(t)) {
       const s = new Set(t.flat(1 / 0).reverse());
-      for (const a of s) i.unshift(ct(a));
-    } else t !== void 0 && i.push(ct(t));
+      for (const a of s) i.unshift(bt(a));
+    } else t !== void 0 && i.push(bt(t));
     return i;
   }
   static _$Eu(t, i) {
@@ -159,7 +159,7 @@ let J = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Wt(t, this.constructor.elementStyles), t;
+    return li(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     var t;
@@ -184,7 +184,7 @@ let J = class extends HTMLElement {
     var r;
     const s = this.constructor.elementProperties.get(t), a = this.constructor._$Eu(t, s);
     if (a !== void 0 && s.reflect === !0) {
-      const n = (((r = s.converter) == null ? void 0 : r.toAttribute) !== void 0 ? s.converter : Me).toAttribute(i, s.type);
+      const n = (((r = s.converter) == null ? void 0 : r.toAttribute) !== void 0 ? s.converter : Ce).toAttribute(i, s.type);
       this._$Em = t, n == null ? this.removeAttribute(a) : this.setAttribute(a, n), this._$Em = null;
     }
   }
@@ -192,17 +192,17 @@ let J = class extends HTMLElement {
     var r, n;
     const s = this.constructor, a = s._$Eh.get(t);
     if (a !== void 0 && this._$Em !== a) {
-      const c = s.getPropertyOptions(a), o = typeof c.converter == "function" ? { fromAttribute: c.converter } : ((r = c.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? c.converter : Me;
+      const l = s.getPropertyOptions(a), o = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((r = l.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? l.converter : Ce;
       this._$Em = a;
-      const l = o.fromAttribute(i, c.type);
-      this[a] = l ?? ((n = this._$Ej) == null ? void 0 : n.get(a)) ?? l, this._$Em = null;
+      const c = o.fromAttribute(i, l.type);
+      this[a] = c ?? ((n = this._$Ej) == null ? void 0 : n.get(a)) ?? c, this._$Em = null;
     }
   }
   requestUpdate(t, i, s, a = !1, r) {
     var n;
     if (t !== void 0) {
-      const c = this.constructor;
-      if (a === !1 && (r = this[t]), s ?? (s = c.getPropertyOptions(t)), !((s.hasChanged ?? qe)(r, i) || s.useDefault && s.reflect && r === ((n = this._$Ej) == null ? void 0 : n.get(t)) && !this.hasAttribute(c._$Eu(t, s)))) return;
+      const l = this.constructor;
+      if (a === !1 && (r = this[t]), s ?? (s = l.getPropertyOptions(t)), !((s.hasChanged ?? it)(r, i) || s.useDefault && s.reflect && r === ((n = this._$Ej) == null ? void 0 : n.get(t)) && !this.hasAttribute(l._$Eu(t, s)))) return;
       this.C(t, i, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -233,8 +233,8 @@ let J = class extends HTMLElement {
       }
       const a = this.constructor.elementProperties;
       if (a.size > 0) for (const [r, n] of a) {
-        const { wrapped: c } = n, o = this[r];
-        c !== !0 || this._$AL.has(r) || o === void 0 || this.C(r, void 0, n, o);
+        const { wrapped: l } = n, o = this[r];
+        l !== !0 || this._$AL.has(r) || o === void 0 || this.C(r, void 0, n, o);
       }
     }
     let t = !1;
@@ -278,76 +278,76 @@ let J = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-J.elementStyles = [], J.shadowRootOptions = { mode: "open" }, J[ce("elementProperties")] = /* @__PURE__ */ new Map(), J[ce("finalized")] = /* @__PURE__ */ new Map(), Fe == null || Fe({ ReactiveElement: J }), (Z.reactiveElementVersions ?? (Z.reactiveElementVersions = [])).push("2.1.2");
+ee.elementStyles = [], ee.shadowRootOptions = { mode: "open" }, ee[he("elementProperties")] = /* @__PURE__ */ new Map(), ee[he("finalized")] = /* @__PURE__ */ new Map(), Be == null || Be({ ReactiveElement: ee }), (Y.reactiveElementVersions ?? (Y.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const de = globalThis, pt = (e) => e, Te = de.trustedTypes, ut = Te ? Te.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ot = "$lit$", R = `lit$${Math.random().toFixed(9).slice(2)}$`, Dt = "?" + R, si = `<${Dt}>`, W = document, pe = () => W.createComment(""), ue = (e) => e === null || typeof e != "object" && typeof e != "function", Xe = Array.isArray, ai = (e) => Xe(e) || typeof (e == null ? void 0 : e[Symbol.iterator]) == "function", Le = `[ 	
-\f\r]`, oe = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, mt = /-->/g, ft = />/g, Y = RegExp(`>|${Le}(?:([^\\s"'>=/]+)(${Le}*=${Le}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), vt = /'/g, bt = /"/g, Ft = /^(?:script|style|textarea|title)$/i, ri = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), p = ri(1), ie = Symbol.for("lit-noChange"), m = Symbol.for("lit-nothing"), gt = /* @__PURE__ */ new WeakMap(), q = W.createTreeWalker(W, 129);
-function Lt(e, t) {
-  if (!Xe(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return ut !== void 0 ? ut.createHTML(t) : t;
+const pe = globalThis, wt = (e) => e, Ee = pe.trustedTypes, xt = Ee ? Ee.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ut = "$lit$", j = `lit$${Math.random().toFixed(9).slice(2)}$`, Bt = "?" + j, vi = `<${Bt}>`, X = document, me = () => X.createComment(""), fe = (e) => e === null || typeof e != "object" && typeof e != "function", st = Array.isArray, bi = (e) => st(e) || typeof (e == null ? void 0 : e[Symbol.iterator]) == "function", je = `[ 	
+\f\r]`, ce = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _t = /-->/g, St = />/g, G = RegExp(`>|${je}(?:([^\\s"'>=/]+)(${je}*=${je}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), $t = /'/g, kt = /"/g, jt = /^(?:script|style|textarea|title)$/i, gi = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), p = gi(1), se = Symbol.for("lit-noChange"), v = Symbol.for("lit-nothing"), Mt = /* @__PURE__ */ new WeakMap(), W = X.createTreeWalker(X, 129);
+function Zt(e, t) {
+  if (!st(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return xt !== void 0 ? xt.createHTML(t) : t;
 }
-const ni = (e, t) => {
+const yi = (e, t) => {
   const i = e.length - 1, s = [];
-  let a, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", n = oe;
-  for (let c = 0; c < i; c++) {
-    const o = e[c];
-    let l, h, d = -1, u = 0;
-    for (; u < o.length && (n.lastIndex = u, h = n.exec(o), h !== null); ) u = n.lastIndex, n === oe ? h[1] === "!--" ? n = mt : h[1] !== void 0 ? n = ft : h[2] !== void 0 ? (Ft.test(h[2]) && (a = RegExp("</" + h[2], "g")), n = Y) : h[3] !== void 0 && (n = Y) : n === Y ? h[0] === ">" ? (n = a ?? oe, d = -1) : h[1] === void 0 ? d = -2 : (d = n.lastIndex - h[2].length, l = h[1], n = h[3] === void 0 ? Y : h[3] === '"' ? bt : vt) : n === bt || n === vt ? n = Y : n === mt || n === ft ? n = oe : (n = Y, a = void 0);
-    const f = n === Y && e[c + 1].startsWith("/>") ? " " : "";
-    r += n === oe ? o + si : d >= 0 ? (s.push(l), o.slice(0, d) + Ot + o.slice(d) + R + f) : o + R + (d === -2 ? c : f);
+  let a, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", n = ce;
+  for (let l = 0; l < i; l++) {
+    const o = e[l];
+    let c, d, h = -1, m = 0;
+    for (; m < o.length && (n.lastIndex = m, d = n.exec(o), d !== null); ) m = n.lastIndex, n === ce ? d[1] === "!--" ? n = _t : d[1] !== void 0 ? n = St : d[2] !== void 0 ? (jt.test(d[2]) && (a = RegExp("</" + d[2], "g")), n = G) : d[3] !== void 0 && (n = G) : n === G ? d[0] === ">" ? (n = a ?? ce, h = -1) : d[1] === void 0 ? h = -2 : (h = n.lastIndex - d[2].length, c = d[1], n = d[3] === void 0 ? G : d[3] === '"' ? kt : $t) : n === kt || n === $t ? n = G : n === _t || n === St ? n = ce : (n = G, a = void 0);
+    const u = n === G && e[l + 1].startsWith("/>") ? " " : "";
+    r += n === ce ? o + vi : h >= 0 ? (s.push(c), o.slice(0, h) + Ut + o.slice(h) + j + u) : o + j + (h === -2 ? l : u);
   }
-  return [Lt(e, r + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [Zt(e, r + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class me {
+class ve {
   constructor({ strings: t, _$litType$: i }, s) {
     let a;
     this.parts = [];
     let r = 0, n = 0;
-    const c = t.length - 1, o = this.parts, [l, h] = ni(t, i);
-    if (this.el = me.createElement(l, s), q.currentNode = this.el.content, i === 2 || i === 3) {
-      const d = this.el.content.firstChild;
-      d.replaceWith(...d.childNodes);
+    const l = t.length - 1, o = this.parts, [c, d] = yi(t, i);
+    if (this.el = ve.createElement(c, s), W.currentNode = this.el.content, i === 2 || i === 3) {
+      const h = this.el.content.firstChild;
+      h.replaceWith(...h.childNodes);
     }
-    for (; (a = q.nextNode()) !== null && o.length < c; ) {
+    for (; (a = W.nextNode()) !== null && o.length < l; ) {
       if (a.nodeType === 1) {
-        if (a.hasAttributes()) for (const d of a.getAttributeNames()) if (d.endsWith(Ot)) {
-          const u = h[n++], f = a.getAttribute(d).split(R), w = /([.?@])?(.*)/.exec(u);
-          o.push({ type: 1, index: r, name: w[2], strings: f, ctor: w[1] === "." ? li : w[1] === "?" ? ci : w[1] === "@" ? di : Ee }), a.removeAttribute(d);
-        } else d.startsWith(R) && (o.push({ type: 6, index: r }), a.removeAttribute(d));
-        if (Ft.test(a.tagName)) {
-          const d = a.textContent.split(R), u = d.length - 1;
-          if (u > 0) {
-            a.textContent = Te ? Te.emptyScript : "";
-            for (let f = 0; f < u; f++) a.append(d[f], pe()), q.nextNode(), o.push({ type: 2, index: ++r });
-            a.append(d[u], pe());
+        if (a.hasAttributes()) for (const h of a.getAttributeNames()) if (h.endsWith(Ut)) {
+          const m = d[n++], u = a.getAttribute(h).split(j), x = /([.?@])?(.*)/.exec(m);
+          o.push({ type: 1, index: r, name: x[2], strings: u, ctor: x[1] === "." ? xi : x[1] === "?" ? _i : x[1] === "@" ? Si : ze }), a.removeAttribute(h);
+        } else h.startsWith(j) && (o.push({ type: 6, index: r }), a.removeAttribute(h));
+        if (jt.test(a.tagName)) {
+          const h = a.textContent.split(j), m = h.length - 1;
+          if (m > 0) {
+            a.textContent = Ee ? Ee.emptyScript : "";
+            for (let u = 0; u < m; u++) a.append(h[u], me()), W.nextNode(), o.push({ type: 2, index: ++r });
+            a.append(h[m], me());
           }
         }
-      } else if (a.nodeType === 8) if (a.data === Dt) o.push({ type: 2, index: r });
+      } else if (a.nodeType === 8) if (a.data === Bt) o.push({ type: 2, index: r });
       else {
-        let d = -1;
-        for (; (d = a.data.indexOf(R, d + 1)) !== -1; ) o.push({ type: 7, index: r }), d += R.length - 1;
+        let h = -1;
+        for (; (h = a.data.indexOf(j, h + 1)) !== -1; ) o.push({ type: 7, index: r }), h += j.length - 1;
       }
       r++;
     }
   }
   static createElement(t, i) {
-    const s = W.createElement("template");
+    const s = X.createElement("template");
     return s.innerHTML = t, s;
   }
 }
-function se(e, t, i = e, s) {
-  var n, c;
-  if (t === ie) return t;
+function ae(e, t, i = e, s) {
+  var n, l;
+  if (t === se) return t;
   let a = s !== void 0 ? (n = i._$Co) == null ? void 0 : n[s] : i._$Cl;
-  const r = ue(t) ? void 0 : t._$litDirective$;
-  return (a == null ? void 0 : a.constructor) !== r && ((c = a == null ? void 0 : a._$AO) == null || c.call(a, !1), r === void 0 ? a = void 0 : (a = new r(e), a._$AT(e, i, s)), s !== void 0 ? (i._$Co ?? (i._$Co = []))[s] = a : i._$Cl = a), a !== void 0 && (t = se(e, a._$AS(e, t.values), a, s)), t;
+  const r = fe(t) ? void 0 : t._$litDirective$;
+  return (a == null ? void 0 : a.constructor) !== r && ((l = a == null ? void 0 : a._$AO) == null || l.call(a, !1), r === void 0 ? a = void 0 : (a = new r(e), a._$AT(e, i, s)), s !== void 0 ? (i._$Co ?? (i._$Co = []))[s] = a : i._$Cl = a), a !== void 0 && (t = ae(e, a._$AS(e, t.values), a, s)), t;
 }
-class oi {
+class wi {
   constructor(t, i) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
   }
@@ -358,17 +358,17 @@ class oi {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: i }, parts: s } = this._$AD, a = ((t == null ? void 0 : t.creationScope) ?? W).importNode(i, !0);
-    q.currentNode = a;
-    let r = q.nextNode(), n = 0, c = 0, o = s[0];
+    const { el: { content: i }, parts: s } = this._$AD, a = ((t == null ? void 0 : t.creationScope) ?? X).importNode(i, !0);
+    W.currentNode = a;
+    let r = W.nextNode(), n = 0, l = 0, o = s[0];
     for (; o !== void 0; ) {
       if (n === o.index) {
-        let l;
-        o.type === 2 ? l = new we(r, r.nextSibling, this, t) : o.type === 1 ? l = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (l = new hi(r, this, t)), this._$AV.push(l), o = s[++c];
+        let c;
+        o.type === 2 ? c = new we(r, r.nextSibling, this, t) : o.type === 1 ? c = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (c = new $i(r, this, t)), this._$AV.push(c), o = s[++l];
       }
-      n !== (o == null ? void 0 : o.index) && (r = q.nextNode(), n++);
+      n !== (o == null ? void 0 : o.index) && (r = W.nextNode(), n++);
     }
-    return q.currentNode = W, a;
+    return W.currentNode = X, a;
   }
   p(t) {
     let i = 0;
@@ -381,7 +381,7 @@ class we {
     return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
   }
   constructor(t, i, s, a) {
-    this.type = 2, this._$AH = m, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = a, this._$Cv = (a == null ? void 0 : a.isConnected) ?? !0;
+    this.type = 2, this._$AH = v, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = a, this._$Cv = (a == null ? void 0 : a.isConnected) ?? !0;
   }
   get parentNode() {
     let t = this._$AA.parentNode;
@@ -395,7 +395,7 @@ class we {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = se(this, t, i), ue(t) ? t === m || t == null || t === "" ? (this._$AH !== m && this._$AR(), this._$AH = m) : t !== this._$AH && t !== ie && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : ai(t) ? this.k(t) : this._(t);
+    t = ae(this, t, i), fe(t) ? t === v || t == null || t === "" ? (this._$AH !== v && this._$AR(), this._$AH = v) : t !== this._$AH && t !== se && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : bi(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -404,33 +404,33 @@ class we {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== m && ue(this._$AH) ? this._$AA.nextSibling.data = t : this.T(W.createTextNode(t)), this._$AH = t;
+    this._$AH !== v && fe(this._$AH) ? this._$AA.nextSibling.data = t : this.T(X.createTextNode(t)), this._$AH = t;
   }
   $(t) {
     var r;
-    const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = me.createElement(Lt(s.h, s.h[0]), this.options)), s);
+    const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = ve.createElement(Zt(s.h, s.h[0]), this.options)), s);
     if (((r = this._$AH) == null ? void 0 : r._$AD) === a) this._$AH.p(i);
     else {
-      const n = new oi(a, this), c = n.u(this.options);
-      n.p(i), this.T(c), this._$AH = n;
+      const n = new wi(a, this), l = n.u(this.options);
+      n.p(i), this.T(l), this._$AH = n;
     }
   }
   _$AC(t) {
-    let i = gt.get(t.strings);
-    return i === void 0 && gt.set(t.strings, i = new me(t)), i;
+    let i = Mt.get(t.strings);
+    return i === void 0 && Mt.set(t.strings, i = new ve(t)), i;
   }
   k(t) {
-    Xe(this._$AH) || (this._$AH = [], this._$AR());
+    st(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
     let s, a = 0;
-    for (const r of t) a === i.length ? i.push(s = new we(this.O(pe()), this.O(pe()), this, this.options)) : s = i[a], s._$AI(r), a++;
+    for (const r of t) a === i.length ? i.push(s = new we(this.O(me()), this.O(me()), this, this.options)) : s = i[a], s._$AI(r), a++;
     a < i.length && (this._$AR(s && s._$AB.nextSibling, a), i.length = a);
   }
   _$AR(t = this._$AA.nextSibling, i) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, i); t !== this._$AB; ) {
-      const a = pt(t).nextSibling;
-      pt(t).remove(), t = a;
+      const a = wt(t).nextSibling;
+      wt(t).remove(), t = a;
     }
   }
   setConnected(t) {
@@ -438,7 +438,7 @@ class we {
     this._$AM === void 0 && (this._$Cv = t, (i = this._$AP) == null || i.call(this, t));
   }
 }
-class Ee {
+class ze {
   get tagName() {
     return this.element.tagName;
   }
@@ -446,46 +446,46 @@ class Ee {
     return this._$AM._$AU;
   }
   constructor(t, i, s, a, r) {
-    this.type = 1, this._$AH = m, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = r, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = m;
+    this.type = 1, this._$AH = v, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = r, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = v;
   }
   _$AI(t, i = this, s, a) {
     const r = this.strings;
     let n = !1;
-    if (r === void 0) t = se(this, t, i, 0), n = !ue(t) || t !== this._$AH && t !== ie, n && (this._$AH = t);
+    if (r === void 0) t = ae(this, t, i, 0), n = !fe(t) || t !== this._$AH && t !== se, n && (this._$AH = t);
     else {
-      const c = t;
-      let o, l;
-      for (t = r[0], o = 0; o < r.length - 1; o++) l = se(this, c[s + o], i, o), l === ie && (l = this._$AH[o]), n || (n = !ue(l) || l !== this._$AH[o]), l === m ? t = m : t !== m && (t += (l ?? "") + r[o + 1]), this._$AH[o] = l;
+      const l = t;
+      let o, c;
+      for (t = r[0], o = 0; o < r.length - 1; o++) c = ae(this, l[s + o], i, o), c === se && (c = this._$AH[o]), n || (n = !fe(c) || c !== this._$AH[o]), c === v ? t = v : t !== v && (t += (c ?? "") + r[o + 1]), this._$AH[o] = c;
     }
     n && !a && this.j(t);
   }
   j(t) {
-    t === m ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
+    t === v ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class li extends Ee {
+class xi extends ze {
   constructor() {
     super(...arguments), this.type = 3;
   }
   j(t) {
-    this.element[this.name] = t === m ? void 0 : t;
+    this.element[this.name] = t === v ? void 0 : t;
   }
 }
-class ci extends Ee {
+class _i extends ze {
   constructor() {
     super(...arguments), this.type = 4;
   }
   j(t) {
-    this.element.toggleAttribute(this.name, !!t && t !== m);
+    this.element.toggleAttribute(this.name, !!t && t !== v);
   }
 }
-class di extends Ee {
+class Si extends ze {
   constructor(t, i, s, a, r) {
     super(t, i, s, a, r), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = se(this, t, i, 0) ?? m) === ie) return;
-    const s = this._$AH, a = t === m && s !== m || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, r = t !== m && (s === m || a);
+    if ((t = ae(this, t, i, 0) ?? v) === se) return;
+    const s = this._$AH, a = t === v && s !== v || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, r = t !== v && (s === v || a);
     a && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
   handleEvent(t) {
@@ -493,7 +493,7 @@ class di extends Ee {
     typeof this._$AH == "function" ? this._$AH.call(((i = this.options) == null ? void 0 : i.host) ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class hi {
+class $i {
   constructor(t, i, s) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = s;
   }
@@ -501,17 +501,17 @@ class hi {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    se(this, t);
+    ae(this, t);
   }
 }
-const He = de.litHtmlPolyfillSupport;
-He == null || He(me, we), (de.litHtmlVersions ?? (de.litHtmlVersions = [])).push("3.3.3");
-const pi = (e, t, i) => {
+const Ze = pe.litHtmlPolyfillSupport;
+Ze == null || Ze(ve, we), (pe.litHtmlVersions ?? (pe.litHtmlVersions = [])).push("3.3.3");
+const ki = (e, t, i) => {
   const s = (i == null ? void 0 : i.renderBefore) ?? t;
   let a = s._$litPart$;
   if (a === void 0) {
     const r = (i == null ? void 0 : i.renderBefore) ?? null;
-    s._$litPart$ = a = new we(t.insertBefore(pe(), r), r, void 0, i ?? {});
+    s._$litPart$ = a = new we(t.insertBefore(me(), r), r, void 0, i ?? {});
   }
   return a._$AI(e), a;
 };
@@ -520,8 +520,8 @@ const pi = (e, t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const X = globalThis;
-class I extends J {
+const q = globalThis;
+class z extends ee {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -532,7 +532,7 @@ class I extends J {
   }
   update(t) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = pi(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = ki(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var t;
@@ -543,20 +543,20 @@ class I extends J {
     super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
   }
   render() {
-    return ie;
+    return se;
   }
 }
-var zt;
-I._$litElement$ = !0, I.finalized = !0, (zt = X.litElementHydrateSupport) == null || zt.call(X, { LitElement: I });
-const Ve = X.litElementPolyfillSupport;
-Ve == null || Ve({ LitElement: I });
-(X.litElementVersions ?? (X.litElementVersions = [])).push("4.2.2");
+var Vt;
+z._$litElement$ = !0, z.finalized = !0, (Vt = q.litElementHydrateSupport) == null || Vt.call(q, { LitElement: z });
+const Ye = q.litElementPolyfillSupport;
+Ye == null || Ye({ LitElement: z });
+(q.litElementVersions ?? (q.litElementVersions = [])).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const O = (e) => (t, i) => {
+const D = (e) => (t, i) => {
   i !== void 0 ? i.addInitializer(() => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
@@ -566,29 +566,29 @@ const O = (e) => (t, i) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ui = { attribute: !0, type: String, converter: Me, reflect: !1, hasChanged: qe }, mi = (e = ui, t, i) => {
+const Mi = { attribute: !0, type: String, converter: Ce, reflect: !1, hasChanged: it }, Ti = (e = Mi, t, i) => {
   const { kind: s, metadata: a } = i;
   let r = globalThis.litPropertyMetadata.get(a);
   if (r === void 0 && globalThis.litPropertyMetadata.set(a, r = /* @__PURE__ */ new Map()), s === "setter" && ((e = Object.create(e)).wrapped = !0), r.set(i.name, e), s === "accessor") {
     const { name: n } = i;
-    return { set(c) {
+    return { set(l) {
       const o = t.get.call(this);
-      t.set.call(this, c), this.requestUpdate(n, o, e, !0, c);
-    }, init(c) {
-      return c !== void 0 && this.C(n, void 0, e, c), c;
+      t.set.call(this, l), this.requestUpdate(n, o, e, !0, l);
+    }, init(l) {
+      return l !== void 0 && this.C(n, void 0, e, l), l;
     } };
   }
   if (s === "setter") {
     const { name: n } = i;
-    return function(c) {
+    return function(l) {
       const o = this[n];
-      t.call(this, c), this.requestUpdate(n, o, e, !0, c);
+      t.call(this, l), this.requestUpdate(n, o, e, !0, l);
     };
   }
   throw Error("Unsupported decorator location: " + s);
 };
-function v(e) {
-  return (t, i) => typeof i == "object" ? mi(e, t, i) : ((s, a, r) => {
+function b(e) {
+  return (t, i) => typeof i == "object" ? Ti(e, t, i) : ((s, a, r) => {
     const n = a.hasOwnProperty(r);
     return a.constructor.createProperty(r, s), n ? Object.getOwnPropertyDescriptor(a, r) : void 0;
   })(e, t, i);
@@ -598,27 +598,27 @@ function v(e) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function S(e) {
-  return v({ ...e, state: !0, attribute: !1 });
+function $(e) {
+  return b({ ...e, state: !0, attribute: !1 });
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const fi = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
+const Ci = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function ae(e, t) {
+function oe(e, t) {
   return (i, s, a) => {
     const r = (n) => {
-      var c;
-      return ((c = n.renderRoot) == null ? void 0 : c.querySelector(e)) ?? null;
+      var l;
+      return ((l = n.renderRoot) == null ? void 0 : l.querySelector(e)) ?? null;
     };
-    return fi(i, s, { get() {
+    return Ci(i, s, { get() {
       return r(this);
     } });
   };
@@ -629,12 +629,28 @@ const V = {
   "1h": 3600 * 1e3,
   "15m": 900 * 1e3,
   "5m": 300 * 1e3
-}, Ht = ["24h", "6h", "1h", "15m", "5m"], Vt = [
+}, Yt = ["24h", "6h", "1h", "15m", "5m"], Gt = [
   "video",
   "timeline",
   "controls",
   "events"
-], ee = 120 * 1e3, he = 2880 * 60 * 1e3, U = [0.5, 1, 2, 4, 8], G = [
+], Wt = [
+  "camera_name",
+  "live_badge",
+  "last_event",
+  "audio",
+  "fullscreen",
+  "zoom",
+  "speed",
+  "download"
+], Ke = [], Pe = [
+  "live_badge",
+  "audio",
+  "fullscreen",
+  "zoom",
+  "speed",
+  "download"
+], qt = [], Xt = [], te = 120 * 1e3, ue = 2880 * 60 * 1e3, U = [0.5, 1, 2, 4, 8], K = [
   "person",
   "vehicle",
   "animal",
@@ -699,7 +715,7 @@ const V = {
     // mdi:motion-sensor
     iconPath: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2M9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7Z"
   }
-}, x = {
+}, _ = {
   play: "M8 5.14v14l11-7-11-7Z",
   pause: "M14 19h4V5h-4M6 19h4V5H6v14Z",
   rewind10: "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Zm-1.1 11H10v-3.3L9 13v-.7l1.8-.6h.1V16Zm4.3-1.8c0 .3 0 .6-.1.8l-.3.6s-.3.3-.5.3-.4.1-.6.1-.4 0-.6-.1-.3-.2-.5-.3-.2-.3-.3-.6-.1-.5-.1-.8v-.7c0-.3 0-.6.1-.8l.3-.6s.3-.3.5-.3.4-.1.6-.1.4 0 .6.1c.2.1.3.2.5.3s.2.3.3.6.1.5.1.8v.7Zm-.9-.8v-.5s-.1-.2-.1-.3-.1-.1-.2-.2h-.5s-.2.1-.2.2-.1.2-.1.3v1.8s.1.2.1.3.1.1.2.2h.5s.2-.1.2-.2.1-.2.1-.3v-1.3Z",
@@ -724,43 +740,43 @@ const V = {
   timeline: "M2 5h14v2H2V5m4 6h16v2H6v-2m-4 6h12v2H2v-2Z",
   close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z",
   alertCircle: "M13 13h-2V7h2m0 10h-2v-2h2M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2Z"
-}, vi = 60 * 1e3, Nt = 180 * 1e3, bi = 25 * 1e3, gi = 4 * 1e3, yi = 1500, wi = 5e3;
+}, Ei = 60 * 1e3, Kt = 180 * 1e3, Pi = 25 * 1e3, Ai = 4 * 1e3, Ii = 1500, zi = 5e3;
 function B(e, t) {
-  return t - e <= gi;
+  return t - e <= Ai;
 }
-function Se(e, t, i, s = yi) {
+function Me(e, t, i, s = Ii) {
   if (t <= 0 || i <= t) return !1;
   const a = Math.max(t, i - s);
   return e >= t && e <= a;
 }
-function yt(e, t, i = Nt) {
+function Tt(e, t, i = Kt) {
   const s = Math.max(0, Math.round(e));
   if (B(s, t))
     return null;
   const a = Math.min(t, s + Math.max(3e4, i));
   return a <= s ? null : { start: s, end: a };
 }
-function _i(e, t, i) {
-  const s = Math.max(0, Math.round(i - wi)), a = Math.max(6e4, t - e);
-  let r, n, c;
-  a <= 5400 * 1e3 ? (r = 3600 * 1e3, n = 900 * 1e3, c = 4) : a <= 14400 * 1e3 ? (r = 10800 * 1e3, n = 1800 * 1e3, c = 8) : (r = 360 * 60 * 1e3, n = 3600 * 1e3, c = 20);
+function Di(e, t, i) {
+  const s = Math.max(0, Math.round(i - zi)), a = Math.max(6e4, t - e);
+  let r, n, l;
+  a <= 5400 * 1e3 ? (r = 3600 * 1e3, n = 900 * 1e3, l = 4) : a <= 14400 * 1e3 ? (r = 10800 * 1e3, n = 1800 * 1e3, l = 8) : (r = 360 * 60 * 1e3, n = 3600 * 1e3, l = 20);
   const o = Math.min(s, (e + t) / 2);
-  let l = Math.max(
+  let c = Math.max(
     0,
     Math.floor((o - r / 2) / n) * n
-  ), h = Math.min(s, l + r);
-  return h - l < r && h === s && (l = Math.max(0, Math.floor((s - r) / n) * n), h = s), h === s && (h = Math.floor(s / 3e4) * 3e4), h - l < 6e4 ? null : {
-    start: Math.round(l),
-    end: Math.round(h),
-    fps: c
+  ), d = Math.min(s, c + r);
+  return d - c < r && d === s && (c = Math.max(0, Math.floor((s - r) / n) * n), d = s), d === s && (d = Math.floor(s / 3e4) * 3e4), d - c < 6e4 ? null : {
+    start: Math.round(c),
+    end: Math.round(d),
+    fps: l
   };
 }
-function xi(e, t, i) {
-  return B(t, i) ? !1 : t - e <= bi;
+function Oi(e, t, i) {
+  return B(t, i) ? !1 : t - e <= Pi;
 }
-function wt(e, t, i) {
-  var c;
-  const s = (i == null ? void 0 : i.high_channel) ?? 0, a = (i == null ? void 0 : i.scrub_channel) ?? s, r = (i == null ? void 0 : i.channels) ?? [], n = ((c = r.find((o) => o.enabled && o.name.toLowerCase().includes("medium"))) == null ? void 0 : c.id) ?? (r.length > 1 ? r[1].id : s);
+function Ct(e, t, i) {
+  var l;
+  const s = (i == null ? void 0 : i.high_channel) ?? 0, a = (i == null ? void 0 : i.scrub_channel) ?? s, r = (i == null ? void 0 : i.channels) ?? [], n = ((l = r.find((o) => o.enabled && o.name.toLowerCase().includes("medium"))) == null ? void 0 : l.id) ?? (r.length > 1 ? r[1].id : s);
   switch (t) {
     case "high":
       return s;
@@ -773,7 +789,7 @@ function wt(e, t, i) {
       return e === "scrub" ? a : s;
   }
 }
-const Ce = [
+const Ae = [
   "ring",
   "package",
   "face",
@@ -784,23 +800,23 @@ const Ce = [
   "audio",
   "motion"
 ];
-function te(e) {
-  const t = Ce.indexOf(e);
-  return t === -1 ? Ce.length : t;
+function ie(e) {
+  const t = Ae.indexOf(e);
+  return t === -1 ? Ae.length : t;
 }
-function re(e) {
+function le(e) {
   const t = [];
   for (const i of e.smart_detect_types)
     t.includes(i) || t.push(i);
-  return t.includes(e.type) || t.push(e.type), t.sort((i, s) => te(i) - te(s));
+  return t.includes(e.type) || t.push(e.type), t.sort((i, s) => ie(i) - ie(s));
 }
-function j(e) {
-  const t = re(e);
-  for (const i of Ce)
+function Z(e) {
+  const t = le(e);
+  for (const i of Ae)
     if (t.includes(i)) return i;
   return e.type;
 }
-function $i(e, t = ["all"]) {
+function Fi(e, t = ["all"]) {
   const i = [];
   if (e.smart_detect_types.length > 0) {
     for (const r of e.smart_detect_types)
@@ -809,52 +825,52 @@ function $i(e, t = ["all"]) {
   } else
     i.push(e.type);
   const s = t.length === 0 || t.includes("all"), a = s ? i : i.filter((r) => t.includes(r));
-  return a.length > 0 ? a : s ? [e.type] : re(e).filter((r) => t.includes(r));
+  return a.length > 0 ? a : s ? [e.type] : le(e).filter((r) => t.includes(r));
 }
-const Si = 22;
-function ki(e, t, i, s, a, r = Si) {
-  const n = Math.max(1, s - i), c = Math.max(1, a), o = /* @__PURE__ */ new Map();
-  for (const h of e) {
-    if (h.end < i || h.start > s) continue;
-    const d = Math.max(h.start, i), u = Math.max(d, Math.min(h.end, s)), f = Math.max(0, (d - i) / n * 100), w = (u - d) / n * 100, g = w / 100 * c, _ = g >= r, C = $i(h, t);
-    for (const E of C) {
-      const Q = o.get(E) ?? [];
-      Q.push({
-        event: h,
+const Li = 22;
+function Hi(e, t, i, s, a, r = Li) {
+  const n = Math.max(1, s - i), l = Math.max(1, a), o = /* @__PURE__ */ new Map();
+  for (const d of e) {
+    if (d.end < i || d.start > s) continue;
+    const h = Math.max(d.start, i), m = Math.max(h, Math.min(d.end, s)), u = Math.max(0, (h - i) / n * 100), x = (m - h) / n * 100, f = x / 100 * l, g = f >= r, P = Fi(d, t);
+    for (const E of P) {
+      const N = o.get(E) ?? [];
+      N.push({
+        event: d,
         type: E,
-        leftPct: f,
-        widthPct: w,
-        widthPx: g,
-        showIcon: _
-      }), o.set(E, Q);
+        leftPct: u,
+        widthPct: x,
+        widthPx: f,
+        showIcon: g
+      }), o.set(E, N);
     }
   }
-  const l = [];
-  for (const h of Ce) {
-    const d = o.get(h);
-    !d || d.length === 0 || l.push({
-      type: h,
-      hasIcons: d.some((u) => u.showIcon),
-      segments: d
+  const c = [];
+  for (const d of Ae) {
+    const h = o.get(d);
+    !h || h.length === 0 || c.push({
+      type: d,
+      hasIcons: h.some((m) => m.showIcon),
+      segments: h
     });
   }
-  return l;
+  return c;
 }
-function Mi(e, t) {
+function Ni(e, t) {
   const i = Math.min(e.end, t.end) - Math.max(e.start, t.start);
   if (i <= 0) return 0;
   const s = Math.max(1, e.end - e.start), a = Math.max(1, t.end - t.start);
   return i / Math.min(s, a);
 }
-function Ti(e, t = 0.5) {
-  const i = Ge(e), s = [];
+function Vi(e, t = 0.5) {
+  const i = rt(e), s = [];
   for (const a of i) {
-    const r = j(a);
+    const r = Z(a);
     let n = null;
-    for (let c = s.length - 1; c >= 0; c--) {
-      const o = s[c];
+    for (let l = s.length - 1; l >= 0; l--) {
+      const o = s[l];
       if (o.cameraId !== a.camera_id || a.start > o.end) continue;
-      if (o.members.some((h) => j(h) === r ? !1 : Mi(h, a) >= t)) {
+      if (o.members.some((d) => Z(d) === r ? !1 : Ni(d, a) >= t)) {
         n = o;
         break;
       }
@@ -868,49 +884,49 @@ function Ti(e, t = 0.5) {
     });
   }
   return s.map((a) => {
-    var f, w;
+    var u, x;
     const r = /* @__PURE__ */ new Set();
-    for (const g of a.members)
-      for (const _ of re(g))
-        r.add(_);
+    for (const f of a.members)
+      for (const g of le(f))
+        r.add(g);
     const n = Array.from(r).sort(
-      (g, _) => te(g) - te(_)
-    ), c = [...a.members].sort((g, _) => {
-      const C = te(j(g)) - te(j(_));
-      if (C !== 0) return C;
-      const E = +!!_.thumbnail_url - +!!g.thumbnail_url;
-      return E !== 0 ? E : _.end - _.start - (g.end - g.start);
-    })[0], o = c.thumbnail_url ?? ((f = a.members.find((g) => !!g.thumbnail_url)) == null ? void 0 : f.thumbnail_url) ?? null, l = c.media_content_id ?? ((w = a.members.find((g) => !!g.media_content_id)) == null ? void 0 : w.media_content_id) ?? null, h = a.members.filter((g) => j(g) !== "motion" && g.score !== null).map((g) => g.score), d = a.members.filter((g) => g.score !== null).map((g) => g.score), u = h.length > 0 ? Math.max(...h) : d.length > 0 ? Math.max(...d) : null;
+      (f, g) => ie(f) - ie(g)
+    ), l = [...a.members].sort((f, g) => {
+      const P = ie(Z(f)) - ie(Z(g));
+      if (P !== 0) return P;
+      const E = +!!g.thumbnail_url - +!!f.thumbnail_url;
+      return E !== 0 ? E : g.end - g.start - (f.end - f.start);
+    })[0], o = l.thumbnail_url ?? ((u = a.members.find((f) => !!f.thumbnail_url)) == null ? void 0 : u.thumbnail_url) ?? null, c = l.media_content_id ?? ((x = a.members.find((f) => !!f.media_content_id)) == null ? void 0 : x.media_content_id) ?? null, d = a.members.filter((f) => Z(f) !== "motion" && f.score !== null).map((f) => f.score), h = a.members.filter((f) => f.score !== null).map((f) => f.score), m = d.length > 0 ? Math.max(...d) : h.length > 0 ? Math.max(...h) : null;
     return {
-      id: c.id,
-      camera_id: c.camera_id,
-      entity_id: c.entity_id,
-      type: n[0] ?? c.type,
-      smart_detect_types: n.filter((g) => g !== "motion"),
+      id: l.id,
+      camera_id: l.camera_id,
+      entity_id: l.entity_id,
+      type: n[0] ?? l.type,
+      smart_detect_types: n.filter((f) => f !== "motion"),
       start: a.start,
       end: a.end,
-      score: u,
+      score: m,
       thumbnail_url: o,
-      media_content_id: l,
+      media_content_id: c,
       merged_types: n,
-      member_event_ids: a.members.map((g) => g.id)
+      member_event_ids: a.members.map((f) => f.id)
     };
   }).sort((a, r) => a.start - r.start);
 }
-function Ci(e, t) {
-  return t.length === 0 || t.includes("all") ? !0 : re(e).some((s) => t.includes(s));
+function Ri(e, t) {
+  return t.length === 0 || t.includes("all") ? !0 : le(e).some((s) => t.includes(s));
 }
-function We(e, t) {
-  return e.filter((i) => Ci(i, t));
+function at(e, t) {
+  return e.filter((i) => Ri(i, t));
 }
-function Ge(e) {
+function rt(e) {
   const t = /* @__PURE__ */ new Map();
   for (const i of e)
     t.set(i.id, i);
   return Array.from(t.values()).sort((i, s) => i.start - s.start);
 }
-function Ei(e, t, i, s) {
-  const a = Ge(We(e, s));
+function Ui(e, t, i, s) {
+  const a = rt(at(e, s));
   if (a.length === 0) return null;
   if (i === "prev") {
     for (let r = a.length - 1; r >= 0; r--)
@@ -923,13 +939,13 @@ function Ei(e, t, i, s) {
       return a[r];
   return null;
 }
-const Pi = new Set(Vt), Ai = "button, a, input, select, textarea, .no-card-action";
-function D(e) {
+const Bi = new Set(Gt), ji = "button, a, input, select, textarea, .no-card-action";
+function O(e) {
   return !!(e && e.action && e.action !== "none");
 }
-function Ke(e, t, i, s) {
+function nt(e, t, i, s) {
   const a = i === "tap" ? s.tap_action : i === "hold" ? s.hold_action : s.double_tap_action;
-  return D(a) ? (e.dispatchEvent(
+  return O(a) ? (e.dispatchEvent(
     new CustomEvent("hass-action", {
       detail: {
         config: {
@@ -943,17 +959,17 @@ function Ke(e, t, i, s) {
     })
   ), !0) : !1;
 }
-function Pe(e) {
+function De(e) {
   const t = (e == null ? void 0 : e.states) ?? {}, i = (e == null ? void 0 : e.entities) ?? {}, s = Object.keys(i).filter((n) => {
-    var c;
-    return n.startsWith("camera.") && ((c = i[n]) == null ? void 0 : c.platform) === "unifiprotect";
+    var l;
+    return n.startsWith("camera.") && ((l = i[n]) == null ? void 0 : l.platform) === "unifiprotect";
   }).sort(), a = s.find((n) => n in t);
   return a || (s.length > 0 ? s[0] : Object.keys(t).filter((n) => n.startsWith("camera.")).sort()[0] ?? "");
 }
-function Ne(e) {
-  const t = Array.isArray(e.sections) && e.sections.length > 0 ? e.sections : Vt, i = /* @__PURE__ */ new Set(), s = [];
+function Ge(e) {
+  const t = Array.isArray(e.sections) && e.sections.length > 0 ? e.sections : Gt, i = /* @__PURE__ */ new Set(), s = [];
   for (const a of t)
-    Pi.has(a) && !i.has(a) && (i.add(a), s.push(a));
+    Bi.has(a) && !i.has(a) && (i.add(a), s.push(a));
   return s.filter((a) => {
     if (a === "video" && e.show_video === !1 || a === "timeline" && e.show_timeline === !1 || a === "controls" && e.show_controls === !1) return !1;
     if (a === "events") {
@@ -965,10 +981,74 @@ function Ne(e) {
     return !0;
   });
 }
-function zi(e, t, i, s) {
-  return e === "never" ? i : e === "always" || s ? t : i;
+const ot = [
+  "controls_visibility",
+  "controls_style",
+  "idle_controls",
+  "show_camera_name",
+  "show_live_badge",
+  "show_zoom_controls",
+  "show_last_event"
+], Zi = new Set(Wt);
+function Et(e) {
+  if (!Array.isArray(e)) return [];
+  const t = /* @__PURE__ */ new Set(), i = [];
+  for (const s of e)
+    typeof s == "string" && Zi.has(s) && !t.has(s) && (t.add(s), i.push(s));
+  return i;
 }
-function Ii(e, t = Date.now()) {
+function Oe(e, t) {
+  if (e.inactive_controls !== void 0 || e.active_controls !== void 0)
+    return {
+      inactive: e.inactive_controls !== void 0 ? Et(e.inactive_controls) : [...t.inactive],
+      active: e.active_controls !== void 0 ? Et(e.active_controls) : [...t.active]
+    };
+  if (ot.some(
+    (s) => e[s] !== void 0
+  )) {
+    const s = !!t.legacyIsTimeline, a = e.controls_visibility ?? (s ? "auto" : "never"), r = e.controls_style ?? (s ? "full" : "none"), n = e.idle_controls ?? "none", l = !!e.show_camera_name, o = e.show_live_badge ?? s, c = e.show_zoom_controls ?? s, d = !!e.show_last_event, h = (m, u) => {
+      const x = [
+        ...l ? ["camera_name"] : [],
+        ...o ? ["live_badge"] : [],
+        ...d ? ["last_event"] : []
+      ];
+      return m === "full" ? [
+        ...x,
+        "audio",
+        "fullscreen",
+        ...c ? ["zoom"] : [],
+        "speed",
+        "download"
+      ] : m === "minimal" ? [...x, "audio", "fullscreen"] : u ? x : [];
+    };
+    if (a === "never")
+      return { inactive: h(n, !0), active: [] };
+    if (a === "always") {
+      const m = h(r, !1);
+      return { inactive: m, active: [...m] };
+    }
+    return {
+      inactive: h(n, !1),
+      active: h(r, !1)
+    };
+  }
+  return {
+    inactive: [...t.inactive],
+    active: [...t.active]
+  };
+}
+function Yi(e, t) {
+  if (t.length === 0) return !1;
+  const i = new Set(e), s = new Set(t);
+  if (i.size !== s.size) return !0;
+  for (const a of s)
+    if (!i.has(a)) return !0;
+  return !1;
+}
+function Gi(e, t, i, s) {
+  return s ? new Set(Wt) : i && t.length > 0 ? new Set(t) : new Set(e);
+}
+function Wi(e, t = Date.now()) {
   const i = Math.max(0, Math.floor((t - e) / 1e3));
   if (i < 45) return "Just now";
   const s = Math.floor(i / 60);
@@ -976,24 +1056,42 @@ function Ii(e, t = Date.now()) {
   const a = Math.floor(s / 60);
   return a < 24 ? `${a}h ago` : `${Math.floor(a / 24)}d ago`;
 }
-class Ut {
-  constructor(t, i) {
-    this.onAction = t, this.getActions = i, this.holdTimer = null, this.tapTimer = null, this.startX = 0, this.startY = 0, this.pointerDown = !1, this.holdFired = !1, this.movedTooFar = !1, this.handlePointerDown = (s) => {
-      if (s.pointerType === "mouse" && s.button !== 0 || this.shouldIgnore(s)) return;
-      this.pointerDown = !0, this.holdFired = !1, this.movedTooFar = !1, this.startX = s.clientX, this.startY = s.clientY, this.clearHoldTimer();
-      const a = this.getActions();
-      D(a.hold_action) && (this.holdTimer = globalThis.setTimeout(() => {
-        this.holdTimer = null, this.pointerDown && !this.movedTooFar && (this.holdFired = !0, this.onAction("hold"));
-      }, 500));
-    }, this.handlePointerMove = (s) => {
-      if (!this.pointerDown || this.movedTooFar) return;
-      Math.hypot(s.clientX - this.startX, s.clientY - this.startY) > 8 && (this.movedTooFar = !0, this.clearHoldTimer());
-    }, this.handlePointerUp = (s) => {
-      if (this.clearHoldTimer(), !this.pointerDown || (this.pointerDown = !1, this.holdFired || this.movedTooFar || this.shouldIgnore(s)))
+class Qt {
+  constructor(t, i, s) {
+    this.onAction = t, this.getActions = i, this.isDisabled = s, this.holdTimer = null, this.tapTimer = null, this.startX = 0, this.startY = 0, this.pointerDown = !1, this.holdFired = !1, this.movedTooFar = !1, this.activePointers = /* @__PURE__ */ new Set(), this.multiTouch = !1, this.handlePointerDown = (a) => {
+      var n;
+      if ((n = this.isDisabled) != null && n.call(this)) {
+        this.handlePointerCancel();
         return;
-      const a = this.getActions(), r = D(a.double_tap_action), n = D(a.tap_action);
-      if (!(!n && !r)) {
-        if (!r) {
+      }
+      if (a.pointerType === "mouse" && a.button !== 0 || this.shouldIgnore(a)) return;
+      if (this.activePointers.add(a.pointerId), this.activePointers.size > 1) {
+        this.multiTouch = !0, this.pointerDown = !1, this.clearHoldTimer();
+        return;
+      }
+      this.pointerDown = !0, this.holdFired = !1, this.movedTooFar = !1, this.startX = a.clientX, this.startY = a.clientY, this.clearHoldTimer();
+      const r = this.getActions();
+      O(r.hold_action) && (this.holdTimer = globalThis.setTimeout(() => {
+        this.holdTimer = null, this.pointerDown && !this.movedTooFar && !this.multiTouch && (this.holdFired = !0, this.onAction("hold"));
+      }, 500));
+    }, this.handlePointerMove = (a) => {
+      if (!this.pointerDown || this.movedTooFar) return;
+      Math.hypot(a.clientX - this.startX, a.clientY - this.startY) > 8 && (this.movedTooFar = !0, this.clearHoldTimer());
+    }, this.handlePointerUp = (a) => {
+      var o;
+      if (this.activePointers.delete(a.pointerId), this.clearHoldTimer(), this.multiTouch) {
+        this.pointerDown = !1, this.activePointers.size === 0 && (this.multiTouch = !1);
+        return;
+      }
+      if ((o = this.isDisabled) != null && o.call(this)) {
+        this.pointerDown = !1, this.tapTimer !== null && (globalThis.clearTimeout(this.tapTimer), this.tapTimer = null);
+        return;
+      }
+      if (!this.pointerDown || (this.pointerDown = !1, this.holdFired || this.movedTooFar || this.shouldIgnore(a)))
+        return;
+      const r = this.getActions(), n = O(r.double_tap_action), l = O(r.tap_action);
+      if (!(!l && !n)) {
+        if (!n) {
           this.onAction("tap");
           return;
         }
@@ -1002,17 +1100,18 @@ class Ut {
           return;
         }
         this.tapTimer = globalThis.setTimeout(() => {
-          this.tapTimer = null, n && this.onAction("tap");
+          var c;
+          this.tapTimer = null, l && !((c = this.isDisabled) != null && c.call(this)) && this.onAction("tap");
         }, 260);
       }
-    }, this.handlePointerCancel = () => {
-      this.pointerDown = !1, this.movedTooFar = !1, this.holdFired = !1, this.clearHoldTimer();
+    }, this.handlePointerCancel = (a) => {
+      a ? this.activePointers.delete(a.pointerId) : this.activePointers.clear(), this.activePointers.size === 0 && (this.multiTouch = !1), this.pointerDown = !1, this.movedTooFar = !1, this.holdFired = !1, this.clearHoldTimer();
     };
   }
   shouldIgnore(t) {
     const i = typeof t.composedPath == "function" ? t.composedPath() : [];
     for (const s of i)
-      if (typeof Element < "u" && s instanceof Element && s.matches(Ai))
+      if (typeof Element < "u" && s instanceof Element && s.matches(ji))
         return !0;
     return !1;
   }
@@ -1020,17 +1119,17 @@ class Ut {
     this.holdTimer !== null && (globalThis.clearTimeout(this.holdTimer), this.holdTimer = null);
   }
   destroy() {
-    this.clearHoldTimer(), this.tapTimer !== null && (globalThis.clearTimeout(this.tapTimer), this.tapTimer = null);
+    this.activePointers.clear(), this.multiTouch = !1, this.clearHoldTimer(), this.tapTimer !== null && (globalThis.clearTimeout(this.tapTimer), this.tapTimer = null);
   }
 }
-function Bt(e, t, i) {
+function Jt(e, t, i) {
   const s = i - t;
   return s <= 0 ? 0 : (e - t) / s;
 }
-function Oi(e, t, i) {
+function qi(e, t, i) {
   return Math.round(t + e * (i - t));
 }
-const Ue = [
+const We = [
   30 * 1e3,
   60 * 1e3,
   120 * 1e3,
@@ -1044,26 +1143,26 @@ const Ue = [
   360 * 60 * 1e3,
   720 * 60 * 1e3
 ];
-function Di(e, t, i) {
+function Xi(e, t, i) {
   const s = t - e;
   if (s <= 0 || i <= 0) return [];
-  const a = Math.max(3, Math.floor(i / 110)), r = s / a, n = Ue.find((d) => d >= r) ?? Ue[Ue.length - 1], c = n / 4, o = new Date(e).getTimezoneOffset() * 60 * 1e3, l = Math.ceil((e - o) / c) * c + o, h = [];
-  for (let d = l; d <= t; d += c) {
-    const u = Math.abs((d - o) % n), f = u < 1e3 || Math.abs(n - u) < 1e3;
-    h.push({
-      time: d,
-      ratio: Bt(d, e, t),
-      major: f,
-      label: f ? Fi(d, s) : ""
+  const a = Math.max(3, Math.floor(i / 110)), r = s / a, n = We.find((h) => h >= r) ?? We[We.length - 1], l = n / 4, o = new Date(e).getTimezoneOffset() * 60 * 1e3, c = Math.ceil((e - o) / l) * l + o, d = [];
+  for (let h = c; h <= t; h += l) {
+    const m = Math.abs((h - o) % n), u = m < 1e3 || Math.abs(n - m) < 1e3;
+    d.push({
+      time: h,
+      ratio: Jt(h, e, t),
+      major: u,
+      label: u ? Ki(h, s) : ""
     });
   }
-  return h;
+  return d;
 }
-function Fi(e, t) {
+function Ki(e, t) {
   const i = new Date(e), s = String(i.getHours()).padStart(2, "0"), a = String(i.getMinutes()).padStart(2, "0"), r = String(i.getSeconds()).padStart(2, "0");
   return t <= 600 * 1e3 && i.getSeconds() !== 0 ? `${s}:${a}:${r}` : s === "00" && a === "00" ? i.toLocaleDateString(void 0, { month: "short", day: "numeric" }) : `${s}:${a}`;
 }
-function Rt(e) {
+function ei(e) {
   return new Date(e).toLocaleTimeString(void 0, {
     hour: "2-digit",
     minute: "2-digit",
@@ -1071,7 +1170,7 @@ function Rt(e) {
     hour12: !1
   });
 }
-function ke(e) {
+function Te(e) {
   return new Date(e).toLocaleString(void 0, {
     month: "short",
     day: "numeric",
@@ -1081,31 +1180,31 @@ function ke(e) {
     hour12: !1
   });
 }
-function je(e) {
+function Qe(e) {
   const t = Math.max(0, Math.round(e / 1e3));
   if (t < 60) return `${t}s`;
   const i = Math.floor(t / 60), s = t % 60;
   return s > 0 ? `${i}m ${s}s` : `${i}m`;
 }
-function Li(e) {
+function Qi(e) {
   const t = new Date(e), i = t.getFullYear(), s = String(t.getMonth() + 1).padStart(2, "0"), a = String(t.getDate()).padStart(2, "0");
   return `${i}-${s}-${a}`;
 }
-function Hi(e) {
+function Ji(e) {
   const t = new Date(e), i = String(t.getHours()).padStart(2, "0"), s = String(t.getMinutes()).padStart(2, "0");
   return `${i}:${s}`;
 }
-function Vi(e, t) {
+function es(e, t) {
   if (!e) return null;
   const i = t && /^\d{2}:\d{2}$/.test(t) ? t : "12:00", s = /* @__PURE__ */ new Date(`${e}T${i}:00`);
   return Number.isNaN(s.getTime()) ? null : s.getTime();
 }
-function z(e, t) {
-  const i = Math.max(ee, Math.min(he, t)), s = i / 2, a = Math.max(0, Math.round(e - s));
+function I(e, t) {
+  const i = Math.max(te, Math.min(ue, t)), s = i / 2, a = Math.max(0, Math.round(e - s));
   return { start: a, end: Math.round(a + i) };
 }
-function _t(e, t = Date.now()) {
-  const i = new Date(e), s = new Date(t), a = Rt(e);
+function Pt(e, t = Date.now()) {
+  const i = new Date(e), s = new Date(t), a = ei(e);
   if (i.getFullYear() === s.getFullYear() && i.getMonth() === s.getMonth() && i.getDate() === s.getDate())
     return `Today • ${a}`;
   const n = new Date(s);
@@ -1114,20 +1213,22 @@ function _t(e, t = Date.now()) {
     day: "numeric"
   })} • ${a}`;
 }
-var Ni = Object.defineProperty, Ui = Object.getOwnPropertyDescriptor, y = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? Ui(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var ts = Object.defineProperty, is = Object.getOwnPropertyDescriptor, w = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? is(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && Ni(t, i, a), a;
+  return s && a && ts(t, i, a), a;
 };
-const Be = 1, Re = 5, Bi = 2.5, Ri = 3500, xt = 2500, ji = 300, $t = {
+const qe = 1, Xe = 5, ss = 2.5, as = 3500, At = 2500, rs = 300, It = {
   "16:9": "16 / 9",
   "4:3": "4 / 3",
   "1:1": "1 / 1",
   "21:9": "21 / 9"
-}, St = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
-let b = class extends I {
+}, zt = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
+let y = class extends z {
   constructor() {
-    super(...arguments), this.cameras = [], this.cardTitle = "", this.isLive = !0, this.playing = !0, this.showLiveGrid = !1, this.playheadMs = Date.now(), this.playbackUrl = null, this.downloadUrl = null, this.previewThumbnailUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.loadingChunk = !1, this.footageGap = !1, this.isScrubbing = !1, this.seekSeq = 0, this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0, this.dataMode = "enhanced", this.activeChannel = 0, this.controlsVisibility = "auto", this.controlsStyle = "full", this.idleControls = "none", this.showCameraName = !1, this.showLiveBadge = !0, this.showZoomControls = !0, this.showLastEvent = !1, this.lastEvent = null, this.enableZoom = !0, this.aspectRatio = "16:9", this.interactiveTap = !1, this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.nowMs = Date.now(), this.activeZoom = "1h", this.muted = !0, this.speedIndex = 1, this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.isFullscreen = !1, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.cardControlsVisible = !1, this.zoomScale = 1, this.panX = 0, this.panY = 0, this.isPanningVideo = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.pendingScrubSeekSec = null, this.videoPointers = /* @__PURE__ */ new Map(), this.videoPinchStartDist = 0, this.videoPinchStartScale = 1, this.videoPinchStartPanX = 0, this.videoPinchStartPanY = 0, this.videoPinchStartMidX = 0, this.videoPinchStartMidY = 0, this.videoGestureMode = "none", this.videoPanPointerId = null, this.videoPanStartX = 0, this.videoPanStartY = 0, this.videoPanOriginX = 0, this.videoPanOriginY = 0, this.videoDidMove = !1, this.lastVideoTapTime = 0, this.lastVideoTapX = 0, this.lastVideoTapY = 0, this.fsHudHovered = !1, this.cardHudHovered = !1, this.boundFullscreenChange = () => {
+    super(...arguments), this.cameras = [], this.cardTitle = "", this.isLive = !0, this.playing = !0, this.showLiveGrid = !1, this.playheadMs = Date.now(), this.playbackUrl = null, this.downloadUrl = null, this.previewThumbnailUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.loadingChunk = !1, this.footageGap = !1, this.isScrubbing = !1, this.seekSeq = 0, this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0, this.dataMode = "enhanced", this.activeChannel = 0, this.inactiveControls = [], this.activeControls = [
+      ...Pe
+    ], this.lastEvent = null, this.enableZoom = !0, this.aspectRatio = "16:9", this.hasTapAction = !1, this.hasDoubleTapAction = !1, this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.nowMs = Date.now(), this.activeZoom = "1h", this.muted = !0, this.speedIndex = 1, this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.isFullscreen = !1, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.cardControlsVisible = !1, this.zoomScale = 1, this.panX = 0, this.panY = 0, this.isPanningVideo = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.pendingScrubSeekSec = null, this.videoPointers = /* @__PURE__ */ new Map(), this.videoPinchStartDist = 0, this.videoPinchStartScale = 1, this.videoPinchStartPanX = 0, this.videoPinchStartPanY = 0, this.videoPinchStartMidX = 0, this.videoPinchStartMidY = 0, this.videoGestureMode = "none", this.videoPanPointerId = null, this.videoPanStartX = 0, this.videoPanStartY = 0, this.videoPanOriginX = 0, this.videoPanOriginY = 0, this.videoDidMove = !1, this.lastVideoTapTime = 0, this.lastVideoTapX = 0, this.lastVideoTapY = 0, this.fsHudHovered = !1, this.cardHudHovered = !1, this.lastNotifiedFullscreen = !1, this.boundFullscreenChange = () => {
       const e = this.isNativeFullscreenOnRoot;
       if (this.isFullscreen = e, e)
         this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls();
@@ -1138,6 +1239,7 @@ let b = class extends I {
         }
         this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.clearFsHideTimer();
       }
+      this.notifyFullscreenChange();
     }, this.boundKeyDown = (e) => {
       const t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
@@ -1189,21 +1291,35 @@ let b = class extends I {
             break;
         }
     }, this.handleRootPointerEnter = (e) => {
-      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || this.revealCardControls();
+      this.fullscreenActive || !this.hasActiveControlsSwap || e.pointerType === "touch" || this.revealCardControls();
     }, this.handleRootPointerMove = (e) => {
-      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || this.revealCardControls();
+      this.fullscreenActive || !this.hasActiveControlsSwap || e.pointerType === "touch" || this.revealCardControls();
     }, this.handleRootPointerLeave = (e) => {
-      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || (this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(this.cameraMenuOpen || this.speedMenuOpen) && (this.cardLeaveTimer !== void 0 && window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = window.setTimeout(() => {
+      this.fullscreenActive || !this.hasActiveControlsSwap || e.pointerType === "touch" || (this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(this.cameraMenuOpen || this.speedMenuOpen) && (this.cardLeaveTimer !== void 0 && window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = window.setTimeout(() => {
         this.cardLeaveTimer = void 0, !this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered && (this.cardControlsVisible = !1);
-      }, ji)));
+      }, rs)));
     }, this.stopOverlayPointer = (e) => {
-      e.stopPropagation(), !this.fullscreenActive && this.controlsVisibility === "auto" && this.revealCardControls();
-    }, this.nativeFsRequestedAt = 0, this.handleRootClick = () => {
-      this.enableZoom || this.fullscreenActive || this.interactiveTap || this.controlsVisibility !== "auto" || (this.cardControlsVisible && !this.isLive ? (this.emitTogglePlayPause(), this.revealCardControls()) : this.cardControlsVisible ? (this.clearCardTimers(), this.cardControlsVisible = !1) : this.revealCardControls(3e3));
-    };
+      e.stopPropagation(), !this.fullscreenActive && this.hasActiveControlsSwap && this.revealCardControls();
+    }, this.nativeFsRequestedAt = 0;
   }
   get fullscreenActive() {
     return this.isFullscreen || this.pseudoFullscreen;
+  }
+  get isMultiLiveGrid() {
+    return this.showLiveGrid && this.isLive && this.cameras.length > 1;
+  }
+  get canZoomNow() {
+    return !this.isMultiLiveGrid && (this.fullscreenActive || this.enableZoom);
+  }
+  get canDoubleTapZoomNow() {
+    return this.canZoomNow && (this.fullscreenActive || !this.hasDoubleTapAction);
+  }
+  get hasActiveControlsSwap() {
+    return Yi(this.inactiveControls, this.activeControls);
+  }
+  notifyFullscreenChange() {
+    const e = this.fullscreenActive;
+    e !== this.lastNotifiedFullscreen && (this.lastNotifiedFullscreen = e, this.emit("fullscreen-change", { fullscreen: e }));
   }
   get isNativeFullscreenOnRoot() {
     return this.rootEl ? (this.renderRoot instanceof ShadowRoot ? this.renderRoot.fullscreenElement : document.fullscreenElement) === this.rootEl || document.fullscreenElement === this.rootEl : !1;
@@ -1221,22 +1337,22 @@ let b = class extends I {
     super.disconnectedCallback(), document.removeEventListener("fullscreenchange", this.boundFullscreenChange), this.renderRoot.removeEventListener(
       "fullscreenchange",
       this.boundFullscreenChange
-    ), document.removeEventListener("keydown", this.boundKeyDown), this.clearFsHideTimer(), this.clearCardTimers(), this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
+    ), document.removeEventListener("keydown", this.boundKeyDown), this.clearFsHideTimer(), this.clearCardTimers(), this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.lastNotifiedFullscreen && (this.isFullscreen = !1, this.pseudoFullscreen = !1, this.notifyFullscreenChange());
   }
   clearCardTimers() {
     this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), this.cardLeaveTimer !== void 0 && (window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = void 0);
   }
-  scheduleCardHide(e = xt) {
-    this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(this.controlsVisibility !== "auto" || this.fullscreenActive || this.cameraMenuOpen || this.speedMenuOpen || this.cardHudHovered) && (this.cardHideTimer = window.setTimeout(() => {
+  scheduleCardHide(e = At) {
+    this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(!this.hasActiveControlsSwap || this.fullscreenActive || this.cameraMenuOpen || this.speedMenuOpen || this.cardHudHovered) && (this.cardHideTimer = window.setTimeout(() => {
       this.cardHideTimer = void 0, !this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered && (this.cardControlsVisible = !1);
     }, e));
   }
-  revealCardControls(e = xt) {
-    this.controlsVisibility !== "auto" || this.fullscreenActive || (this.cardLeaveTimer !== void 0 && (window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = void 0), this.cardControlsVisible = !0, this.scheduleCardHide(e));
+  revealCardControls(e = At) {
+    !this.hasActiveControlsSwap || this.fullscreenActive || (this.cardLeaveTimer !== void 0 && (window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = void 0), this.cardControlsVisible = !0, this.scheduleCardHide(e));
   }
   updated(e) {
     var t;
-    if (e.has("scrubTrackUrl") && (this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingScrubSeekSec = null, this.scrubTrackUrl && this.scrubVideoEl && this.scrubVideoEl.load()), e.has("playbackUrl") && (this.pendingMainSeekSec = null, !this.isLive && this.playbackUrl ? (this.videoBuffering = !0, this.hasVideoFrame = !1, this.videoEl && this.syncVideoOffsetAndPlay()) : (this.videoBuffering = !1, this.hasVideoFrame = !1)), e.has("isLive") && this.isLive && (this.speedMenuOpen = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.videoEl && this.videoEl.pause()), e.has("footageGap") && this.footageGap && (this.holdScrubFrame = !1), e.has("camera")) {
+    if ((e.has("inactiveControls") || e.has("activeControls")) && !this.hasActiveControlsSwap && (this.clearCardTimers(), this.cardControlsVisible = !1), e.has("scrubTrackUrl") && (this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingScrubSeekSec = null, this.scrubTrackUrl && this.scrubVideoEl && this.scrubVideoEl.load()), e.has("playbackUrl") && (this.pendingMainSeekSec = null, !this.isLive && this.playbackUrl ? (this.videoBuffering = !0, this.hasVideoFrame = !1, this.videoEl && this.syncVideoOffsetAndPlay()) : (this.videoBuffering = !1, this.hasVideoFrame = !1)), e.has("isLive") && this.isLive && (this.speedMenuOpen = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.videoEl && this.videoEl.pause()), e.has("footageGap") && this.footageGap && (this.holdScrubFrame = !1), e.has("camera")) {
       const i = e.get("camera");
       i != null && i.camera_id && i.camera_id !== ((t = this.camera) == null ? void 0 : t.camera_id) && this.resetZoom();
     }
@@ -1253,7 +1369,7 @@ let b = class extends I {
     }) : this.videoEl.pause());
   }
   isPlayheadInMainChunk() {
-    return !!this.playbackUrl && this.hasVideoFrame && Se(this.playheadMs, this.chunkStartMs, this.chunkEndMs);
+    return !!this.playbackUrl && this.hasVideoFrame && Me(this.playheadMs, this.chunkStartMs, this.chunkEndMs);
   }
   isPlayheadInScrubTrack() {
     return !!this.scrubTrackUrl && this.scrubTrackReady && this.scrubTrackEndMs > this.scrubTrackStartMs && this.playheadMs >= this.scrubTrackStartMs && this.playheadMs <= this.scrubTrackEndMs;
@@ -1317,13 +1433,13 @@ let b = class extends I {
   scheduleFsHide() {
     this.clearFsHideTimer(), !(!this.fullscreenActive || this.fsHudHovered || this.fsTimelineOpen || this.cameraMenuOpen || this.speedMenuOpen) && (this.fsHideTimer = window.setTimeout(() => {
       this.fullscreenActive && !this.fsHudHovered && !this.fsTimelineOpen && !this.cameraMenuOpen && !this.speedMenuOpen && (this.fsControlsVisible = !1);
-    }, Ri));
+    }, as));
   }
   toggleFsTimeline() {
     this.fsTimelineOpen = !this.fsTimelineOpen, this.fsControlsVisible = !0, this.fsTimelineOpen ? this.clearFsHideTimer() : this.scheduleFsHide();
   }
   exitPseudoFullscreen() {
-    this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.clearFsHideTimer();
+    this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.clearFsHideTimer(), this.notifyFullscreenChange();
   }
   syncVideoOffsetAndPlay() {
     const e = this.videoEl;
@@ -1358,7 +1474,7 @@ let b = class extends I {
     this.muted = !this.muted, this.videoEl && (this.videoEl.muted = this.muted);
   }
   enterPseudoFullscreen() {
-    this.pseudoFullscreen = !0, this.fsTimelineOpen = !1, this.revealFsControls();
+    this.pseudoFullscreen = !0, this.fsTimelineOpen = !1, this.revealFsControls(), this.notifyFullscreenChange();
   }
   toggleFullscreen() {
     const e = this.rootEl;
@@ -1379,7 +1495,7 @@ let b = class extends I {
           !t && !this.isNativeFullscreenOnRoot && (t = !0, this.enterPseudoFullscreen());
         }, 300);
         e.requestFullscreen().then(() => {
-          window.clearTimeout(i), !t && (t = !0, this.isNativeFullscreenOnRoot ? (this.isFullscreen = !0, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls()) : this.enterPseudoFullscreen());
+          window.clearTimeout(i), !t && (t = !0, this.isNativeFullscreenOnRoot ? (this.isFullscreen = !0, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls(), this.notifyFullscreenChange()) : this.enterPseudoFullscreen());
         }).catch(() => {
           window.clearTimeout(i), !t && (t = !0, this.enterPseudoFullscreen());
         });
@@ -1399,21 +1515,21 @@ let b = class extends I {
   }
   setZoomAtPoint(e, t, i) {
     const s = Math.max(
-      Be,
-      Math.min(Re, Math.round(e * 100) / 100)
+      qe,
+      Math.min(Xe, Math.round(e * 100) / 100)
     );
     if (s <= 1.02) {
       this.zoomScale = 1, this.panX = 0, this.panY = 0;
       return;
     }
     const a = this.viewportEl, r = this.zoomScale || 1, n = s / r;
-    let c = this.panX * n, o = this.panY * n;
+    let l = this.panX * n, o = this.panY * n;
     if (a && t !== void 0 && i !== void 0) {
-      const h = a.getBoundingClientRect(), d = t - (h.left + h.width / 2), u = i - (h.top + h.height / 2);
-      c = d - (d - this.panX) * n, o = u - (u - this.panY) * n;
+      const d = a.getBoundingClientRect(), h = t - (d.left + d.width / 2), m = i - (d.top + d.height / 2);
+      l = h - (h - this.panX) * n, o = m - (m - this.panY) * n;
     }
-    const l = this.clampPan(c, o, s);
-    this.zoomScale = s, this.panX = l.x, this.panY = l.y;
+    const c = this.clampPan(l, o, s);
+    this.zoomScale = s, this.panX = c.x, this.panY = c.y;
   }
   stepZoom(e) {
     const t = Math.round((this.zoomScale + e) * 2) / 2;
@@ -1434,20 +1550,22 @@ let b = class extends I {
   }
   handleViewportPointerDown(e) {
     var t, i;
-    if (this.enableZoom && !(this.showLiveGrid && this.isLive && this.cameras.length > 1) && !(e.pointerType === "mouse" && e.button !== 0)) {
+    if (!this.isMultiLiveGrid && !(e.pointerType === "mouse" && e.button !== 0)) {
       if (e.pointerType === "mouse" && this.videoPointers.clear(), this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.videoPointers.size >= 2) {
+        if (this.lastVideoTapTime = 0, this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.videoDidMove = !0, !this.canZoomNow)
+          return;
         const s = Array.from(this.videoPointers.values());
         this.videoPinchStartDist = Math.max(
           12,
           Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y)
-        ), this.videoPinchStartScale = this.zoomScale, this.videoPinchStartPanX = this.panX, this.videoPinchStartPanY = this.panY, this.videoPinchStartMidX = (s[0].x + s[1].x) / 2, this.videoPinchStartMidY = (s[0].y + s[1].y) / 2, this.videoGestureMode = "pinch", this.videoPanPointerId = null, this.videoDidMove = !0, this.isPanningVideo = !0, this.lastVideoTapTime = 0, this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
+        ), this.videoPinchStartScale = this.zoomScale, this.videoPinchStartPanX = this.panX, this.videoPinchStartPanY = this.panY, this.videoPinchStartMidX = (s[0].x + s[1].x) / 2, this.videoPinchStartMidY = (s[0].y + s[1].y) / 2, this.videoGestureMode = "pinch", this.videoPanPointerId = null, this.isPanningVideo = !0;
         try {
           (t = this.viewportEl) == null || t.setPointerCapture(e.pointerId);
         } catch {
         }
         return;
       }
-      if (this.videoGestureMode = "pan", this.videoPanPointerId = e.pointerId, this.videoPanStartX = e.clientX, this.videoPanStartY = e.clientY, this.videoPanOriginX = this.panX, this.videoPanOriginY = this.panY, this.videoDidMove = !1, this.zoomScale > 1.02)
+      if (this.videoGestureMode = "pan", this.videoPanPointerId = e.pointerId, this.videoPanStartX = e.clientX, this.videoPanStartY = e.clientY, this.videoPanOriginX = this.panX, this.videoPanOriginY = this.panY, this.videoDidMove = !1, this.canZoomNow && this.zoomScale > 1.02)
         try {
           (i = this.viewportEl) == null || i.setPointerCapture(e.pointerId);
         } catch {
@@ -1464,10 +1582,10 @@ let b = class extends I {
       const a = Array.from(this.videoPointers.values()), r = Math.max(
         12,
         Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y)
-      ), n = (a[0].x + a[1].x) / 2, c = (a[0].y + a[1].y) / 2, o = Math.max(
-        Be,
+      ), n = (a[0].x + a[1].x) / 2, l = (a[0].y + a[1].y) / 2, o = Math.max(
+        qe,
         Math.min(
-          Re,
+          Xe,
           this.videoPinchStartScale * (r / this.videoPinchStartDist)
         )
       );
@@ -1475,16 +1593,20 @@ let b = class extends I {
         this.zoomScale = 1, this.panX = 0, this.panY = 0;
         return;
       }
-      const l = this.viewportEl;
-      if (l) {
-        const h = l.getBoundingClientRect(), d = this.videoPinchStartMidX - (h.left + h.width / 2), u = this.videoPinchStartMidY - (h.top + h.height / 2), f = o / this.videoPinchStartScale, w = d - (d - this.videoPinchStartPanX) * f + (n - this.videoPinchStartMidX), g = u - (u - this.videoPinchStartPanY) * f + (c - this.videoPinchStartMidY), _ = this.clampPan(w, g, o);
-        this.zoomScale = Math.round(o * 100) / 100, this.panX = _.x, this.panY = _.y;
+      const c = this.viewportEl;
+      if (c) {
+        const d = c.getBoundingClientRect(), h = this.videoPinchStartMidX - (d.left + d.width / 2), m = this.videoPinchStartMidY - (d.top + d.height / 2), u = o / this.videoPinchStartScale, x = h - (h - this.videoPinchStartPanX) * u + (n - this.videoPinchStartMidX), f = m - (m - this.videoPinchStartPanY) * u + (l - this.videoPinchStartMidY), g = this.clampPan(x, f, o);
+        this.zoomScale = Math.round(o * 100) / 100, this.panX = g.x, this.panY = g.y;
       }
       return;
     }
-    if (this.videoGestureMode !== "pan" || e.pointerId !== this.videoPanPointerId || this.zoomScale <= 1)
+    if (this.videoGestureMode !== "pan" || e.pointerId !== this.videoPanPointerId)
       return;
     const t = e.clientX - this.videoPanStartX, i = e.clientY - this.videoPanStartY;
+    if (!this.canZoomNow || this.zoomScale <= 1.02) {
+      !this.videoDidMove && Math.hypot(t, i) > 8 && (this.videoDidMove = !0);
+      return;
+    }
     if (!this.videoDidMove && Math.hypot(t, i) > 5) {
       this.videoDidMove = !0, this.isPanningVideo = !0;
       try {
@@ -1511,16 +1633,18 @@ let b = class extends I {
       return;
     }
     const t = this.videoDidMove;
-    if (this.resetVideoGestureState(), t || !this.fullscreenActive && this.interactiveTap)
+    if (this.resetVideoGestureState(), t || !this.fullscreenActive && this.hasTapAction)
       return;
     const i = Date.now();
-    if (this.enableZoom && i - this.lastVideoTapTime < 280 && Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40) {
-      this.singleTapTimer && (window.clearTimeout(this.singleTapTimer), this.singleTapTimer = void 0), this.lastVideoTapTime = 0, this.zoomScale > 1.05 ? this.resetZoom() : this.setZoomAtPoint(Bi, e.clientX, e.clientY), this.fullscreenActive && this.revealFsControls();
+    if (i - this.lastVideoTapTime < 280 && Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40) {
+      this.singleTapTimer && (window.clearTimeout(this.singleTapTimer), this.singleTapTimer = void 0), this.lastVideoTapTime = 0, this.canDoubleTapZoomNow && (this.zoomScale > 1.05 ? this.resetZoom() : this.setZoomAtPoint(ss, e.clientX, e.clientY), this.fullscreenActive && this.revealFsControls());
       return;
     }
-    this.lastVideoTapTime = i, this.lastVideoTapX = e.clientX, this.lastVideoTapY = e.clientY, this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.singleTapTimer = window.setTimeout(() => {
-      this.singleTapTimer = void 0, this.fullscreenActive ? (this.fsControlsVisible = !this.fsControlsVisible, this.fsControlsVisible ? this.scheduleFsHide() : this.clearFsHideTimer()) : this.controlsVisibility === "auto" ? this.cardControlsVisible && !this.isLive ? (this.emitTogglePlayPause(), this.revealCardControls()) : this.cardControlsVisible ? (this.clearCardTimers(), this.cardControlsVisible = !1) : this.revealCardControls(3e3) : this.isLive || this.emitTogglePlayPause();
-    }, this.enableZoom ? 240 : 0);
+    this.lastVideoTapTime = i, this.lastVideoTapX = e.clientX, this.lastVideoTapY = e.clientY;
+    const a = this.canDoubleTapZoomNow || !this.fullscreenActive && this.hasDoubleTapAction ? 240 : 0;
+    this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.singleTapTimer = window.setTimeout(() => {
+      this.singleTapTimer = void 0, this.fullscreenActive ? (this.fsControlsVisible = !this.fsControlsVisible, this.fsControlsVisible ? this.scheduleFsHide() : this.clearFsHideTimer()) : this.hasActiveControlsSwap ? this.cardControlsVisible && !this.isLive ? (this.emitTogglePlayPause(), this.revealCardControls()) : this.cardControlsVisible ? (this.clearCardTimers(), this.cardControlsVisible = !1) : this.revealCardControls(3e3) : this.isLive || this.emitTogglePlayPause();
+    }, a);
   }
   handleViewportPointerCancel(e) {
     this.releaseVideoCaptureSafe(e.pointerId), this.videoPointers.delete(e.pointerId), (this.videoPointers.size === 0 || e.pointerId === this.videoPanPointerId) && this.resetVideoGestureState();
@@ -1538,7 +1662,7 @@ let b = class extends I {
     this.cameraMenuOpen = !1, this.emit("select-camera", { cameraId: e });
   }
   renderHaStream(e) {
-    var r, n, c;
+    var r, n, l;
     const t = (e == null ? void 0 : e.entity_id) ?? "", i = t ? (n = (r = this.hass) == null ? void 0 : r.states) == null ? void 0 : n[t] : void 0;
     if (typeof customElements < "u" && !!customElements.get("ha-camera-stream") && this.hass && i)
       return p`
@@ -1549,11 +1673,11 @@ let b = class extends I {
           allow-exoplayer
         ></ha-camera-stream>
       `;
-    const a = ((c = i == null ? void 0 : i.attributes) == null ? void 0 : c.entity_picture) ?? "";
+    const a = ((l = i == null ? void 0 : i.attributes) == null ? void 0 : l.entity_picture) ?? "";
     return p`
       <div class="mock-live-stage">
-        ${a ? p`<img src=${a} alt=${(e == null ? void 0 : e.name) ?? "Camera"} draggable="false" />` : m}
-        ${a ? m : p`
+        ${a ? p`<img src=${a} alt=${(e == null ? void 0 : e.name) ?? "Camera"} draggable="false" />` : v}
+        ${a ? v : p`
               <div class="cam-label">${(e == null ? void 0 : e.name) ?? "No Camera Selected"}</div>
               <div class="cam-sub">
                 ${e ? `${e.model || "UniFi Protect"} • ${e.is_connected ? "Live Stream Ready" : "Camera Offline"}` : "Configure a camera entity in card settings"}
@@ -1564,7 +1688,7 @@ let b = class extends I {
   }
   renderZoomControls() {
     if (this.showLiveGrid && this.isLive && this.cameras.length > 1)
-      return m;
+      return v;
     if (this.zoomScale <= 1.02)
       return p`
         <div class="zoom-controls">
@@ -1576,7 +1700,7 @@ let b = class extends I {
             @click=${() => this.setZoomAtPoint(2)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${x.magnifyPlus}></path>
+              <path d=${_.magnifyPlus}></path>
             </svg>
           </button>
         </div>
@@ -1588,13 +1712,13 @@ let b = class extends I {
           <button
             type="button"
             class="zoom-pill-btn"
-            ?disabled=${this.zoomScale <= Be}
+            ?disabled=${this.zoomScale <= qe}
             aria-label="Zoom out video"
             title="Zoom out"
             @click=${() => this.stepZoom(-0.5)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${x.zoomOut}></path>
+              <path d=${_.zoomOut}></path>
             </svg>
           </button>
           <button
@@ -1609,13 +1733,13 @@ let b = class extends I {
           <button
             type="button"
             class="zoom-pill-btn"
-            ?disabled=${this.zoomScale >= Re}
+            ?disabled=${this.zoomScale >= Xe}
             aria-label="Zoom in video"
             title="Zoom in"
             @click=${() => this.stepZoom(0.5)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${x.zoomIn}></path>
+              <path d=${_.zoomIn}></path>
             </svg>
           </button>
           <button
@@ -1626,7 +1750,7 @@ let b = class extends I {
             @click=${this.resetZoom}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${x.close}></path>
+              <path d=${_.close}></path>
             </svg>
           </button>
         </div>
@@ -1634,13 +1758,13 @@ let b = class extends I {
     `;
   }
   renderLastEventPill(e) {
-    if (!this.showLastEvent || !this.lastEvent) return m;
-    const t = j(this.lastEvent), i = T[t] ?? T.motion, s = Ii(this.lastEvent.start);
+    if (!this.lastEvent) return v;
+    const t = Z(this.lastEvent), i = T[t] ?? T.motion, s = Wi(this.lastEvent.start);
     return p`
       <div
         class="last-event-pill ${e ? "lifted" : ""}"
         style="--ev-color: ${i.color}"
-        title=${`${i.label} at ${ke(this.lastEvent.start)}`}
+        title=${`${i.label} at ${Te(this.lastEvent.start)}`}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d=${i.iconPath}></path>
@@ -1650,30 +1774,29 @@ let b = class extends I {
     `;
   }
   render() {
-    const e = this.camera, t = this.isLive && this.showLiveGrid && this.cameras.length > 1, i = U[this.speedIndex], s = (e == null ? void 0 : e.name) || this.cardTitle || "UniFi Protect", a = this.cameras.length > 1, r = this.fullscreenActive, n = this.zoomScale > 1.02, c = !t && this.shouldShowScrubPreview(), o = this.isScrubbing && (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack()), l = this.isScrubbing ? "SCRUBBING" : this.playing ? "PLAYBACK" : "PAUSED", h = this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen, d = r ? "full" : zi(
-      this.controlsVisibility,
-      this.controlsStyle,
-      this.idleControls,
-      h
-    ), u = !r && this.controlsVisibility === "never", f = r ? !0 : d === "full" ? this.showCameraName || a : d === "minimal" ? this.showCameraName : u && this.showCameraName, w = r || d === "full" || d === "minimal", g = r || d === "full", _ = f || w, C = r ? !1 : d === "full" || d === "minimal" ? this.showLiveBadge || !this.isLive : u && (this.showLiveBadge || !this.isLive), E = this.enableZoom && (r ? !0 : d === "full" ? this.showZoomControls : this.zoomScale > 1.02), Q = !r && this.showLastEvent && !!this.lastEvent && (d !== "none" || u), ne = !r && this.aspectRatio !== "auto" && $t[this.aspectRatio] ? `aspect-ratio: ${$t[this.aspectRatio]};` : "";
+    const e = this.camera, t = this.isMultiLiveGrid, i = U[this.speedIndex], s = (e == null ? void 0 : e.name) || this.cardTitle || "UniFi Protect", a = this.cameras.length > 1, r = this.fullscreenActive, n = this.zoomScale > 1.02, l = !t && this.shouldShowScrubPreview(), o = this.isScrubbing && (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack()), c = this.isScrubbing ? "SCRUBBING" : this.playing ? "PLAYBACK" : "PAUSED", d = this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen, h = Gi(
+      this.inactiveControls,
+      this.activeControls,
+      d,
+      r
+    ), m = r || h.has("camera_name") || a && !t && d && this.activeControls.length > 0, u = (r || h.has("speed")) && !this.isLive, x = (r || h.has("download")) && !this.isLive && !!this.downloadUrl && this.dataMode === "enhanced", f = r || h.has("audio"), g = r || h.has("fullscreen"), P = u || x || f || g, E = m || P, N = !r && h.has("live_badge"), J = !r && !t && (this.zoomScale > 1.02 || this.canZoomNow && h.has("zoom")), ri = !r && h.has("last_event") && !!this.lastEvent, ni = !r && this.aspectRatio !== "auto" && It[this.aspectRatio] ? `aspect-ratio: ${It[this.aspectRatio]};` : "";
     return p`
       <div
         class="player-root ${!r && this.aspectRatio === "auto" ? "ratio-auto" : ""} ${r ? "is-fullscreen" : ""} ${this.pseudoFullscreen ? "pseudo-fullscreen" : ""} ${r && !this.fsControlsVisible ? "hud-hidden" : ""}"
-        style=${ne}
+        style=${ni}
         @pointerenter=${this.handleRootPointerEnter}
         @pointermove=${this.handleRootPointerMove}
         @pointerleave=${this.handleRootPointerLeave}
-        @click=${this.handleRootClick}
       >
         ${this.cameraMenuOpen || this.speedMenuOpen ? p`<div
               class="popover-backdrop"
-              @pointerdown=${($) => $.stopPropagation()}
-              @click=${($) => {
-      $.stopPropagation(), this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.scheduleFsHide(), this.scheduleCardHide();
+              @pointerdown=${(S) => S.stopPropagation()}
+              @click=${(S) => {
+      S.stopPropagation(), this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.scheduleFsHide(), this.scheduleCardHide();
     }}
-            ></div>` : m}
+            ></div>` : v}
 
-        ${_ ? p`
+        ${E ? p`
               <div
                 class="top-overlay"
                 @pointerenter=${() => {
@@ -1684,7 +1807,7 @@ let b = class extends I {
     }}
               >
                 <div class="cam-selector-wrap">
-                  ${f ? a ? p`
+                  ${m ? a ? p`
                           <button
                             class="glass-pill"
                             type="button"
@@ -1692,8 +1815,8 @@ let b = class extends I {
                             aria-expanded=${String(this.cameraMenuOpen)}
                             aria-label="Switch camera"
                             @pointerdown=${this.stopOverlayPointer}
-                            @click=${($) => {
-      $.stopPropagation(), this.cameraMenuOpen = !this.cameraMenuOpen, this.cameraMenuOpen ? (this.speedMenuOpen = !1, this.clearFsHideTimer(), this.clearCardTimers()) : (this.scheduleFsHide(), this.scheduleCardHide());
+                            @click=${(S) => {
+      S.stopPropagation(), this.cameraMenuOpen = !this.cameraMenuOpen, this.cameraMenuOpen ? (this.speedMenuOpen = !1, this.clearFsHideTimer(), this.clearCardTimers()) : (this.scheduleFsHide(), this.scheduleCardHide());
     }}
                           >
                             <span
@@ -1701,40 +1824,40 @@ let b = class extends I {
                             ></span>
                             <span class="cam-name-text">${s}</span>
                             <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path d=${x.chevronDown}></path>
+                              <path d=${_.chevronDown}></path>
                             </svg>
                           </button>
                           ${this.cameraMenuOpen ? p`
                                 <div
                                   class="camera-popover"
                                   role="listbox"
-                                  @pointerdown=${($) => $.stopPropagation()}
-                                  @click=${($) => $.stopPropagation()}
+                                  @pointerdown=${(S) => S.stopPropagation()}
+                                  @click=${(S) => S.stopPropagation()}
                                 >
                                   ${this.cameras.map(
-      ($) => p`
+      (S) => p`
                                       <button
                                         type="button"
                                         role="option"
                                         aria-selected=${String(
-        $.camera_id === (e == null ? void 0 : e.camera_id)
+        S.camera_id === (e == null ? void 0 : e.camera_id)
       )}
-                                        class="camera-option ${$.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
-                                        @click=${() => this.emitSelectCamera($.camera_id)}
+                                        class="camera-option ${S.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
+                                        @click=${() => this.emitSelectCamera(S.camera_id)}
                                       >
                                         <span class="camera-option-left">
                                           <span
-                                            class="cam-status-dot ${$.is_connected ? "" : "offline"}"
+                                            class="cam-status-dot ${S.is_connected ? "" : "offline"}"
                                           ></span>
                                           <span class="camera-option-name"
-                                            >${$.name}</span
+                                            >${S.name}</span
                                           >
                                         </span>
                                       </button>
                                     `
     )}
                                 </div>
-                              ` : m}
+                              ` : v}
                         ` : p`
                           <div class="glass-pill">
                             <span
@@ -1742,34 +1865,34 @@ let b = class extends I {
                             ></span>
                             <span class="cam-name-text">${s}</span>
                           </div>
-                        ` : m}
+                        ` : v}
                 </div>
 
-                ${w ? p`
+                ${P ? p`
                       <div class="action-cluster">
-                        ${g && !this.isLive ? p`
+                        ${u ? p`
                               <button
                                 type="button"
                                 class="speed-btn ${this.speedMenuOpen ? "active" : i !== 1 ? "modified" : ""}"
                                 aria-haspopup="dialog"
                                 aria-expanded=${String(this.speedMenuOpen)}
                                 @pointerdown=${this.stopOverlayPointer}
-                                @click=${($) => {
-      $.stopPropagation(), this.toggleSpeedMenu();
+                                @click=${(S) => {
+      S.stopPropagation(), this.toggleSpeedMenu();
     }}
                                 title="Adjust playback speed"
                                 aria-label="Playback speed ${i}x"
                               >
                                 ${i}x
                               </button>
-                            ` : m}
-                        ${g && !this.isLive && this.speedMenuOpen ? p`
+                            ` : v}
+                        ${u && this.speedMenuOpen ? p`
                               <div
                                 class="speed-popover"
                                 role="dialog"
                                 aria-label="Playback speed selector"
-                                @pointerdown=${($) => $.stopPropagation()}
-                                @click=${($) => $.stopPropagation()}
+                                @pointerdown=${(S) => S.stopPropagation()}
+                                @click=${(S) => S.stopPropagation()}
                               >
                                 <div class="speed-popover-header">
                                   <span>Playback speed</span>
@@ -1783,10 +1906,10 @@ let b = class extends I {
                                     style="width: ${(this.speedIndex / (U.length - 1) * 100).toFixed(2)}%"
                                   ></div>
                                   ${U.map(
-      ($, De) => p`
+      (S, Ue) => p`
                                       <span
-                                        class="speed-notch-dot ${De <= this.speedIndex ? "passed" : ""} ${De === this.speedIndex ? "selected" : ""}"
-                                        style="left: ${(De / (U.length - 1) * 100).toFixed(2)}%"
+                                        class="speed-notch-dot ${Ue <= this.speedIndex ? "passed" : ""} ${Ue === this.speedIndex ? "selected" : ""}"
+                                        style="left: ${(Ue / (U.length - 1) * 100).toFixed(2)}%"
                                       ></span>
                                     `
     )}
@@ -1799,64 +1922,68 @@ let b = class extends I {
                                     .value=${String(this.speedIndex)}
                                     aria-label="Playback speed"
                                     aria-valuetext="${i}x"
-                                    @input=${($) => this.setSpeedIndex(
-      Number($.target.value)
+                                    @input=${(S) => this.setSpeedIndex(
+      Number(S.target.value)
     )}
                                   />
                                 </div>
                               </div>
-                            ` : m}
-                        ${g && !this.isLive && this.downloadUrl && this.dataMode === "enhanced" ? p`
+                            ` : v}
+                        ${x ? p`
                               <a
                                 class="icon-btn"
-                                href=${this.downloadUrl}
+                                href=${this.downloadUrl ?? ""}
                                 download
                                 title="Download MP4 clip"
                                 aria-label="Download clip"
                                 @pointerdown=${this.stopOverlayPointer}
-                                @click=${($) => $.stopPropagation()}
+                                @click=${(S) => S.stopPropagation()}
                               >
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d=${x.download}></path>
+                                  <path d=${_.download}></path>
                                 </svg>
                               </a>
-                            ` : m}
-                        <button
-                          type="button"
-                          class="icon-btn"
-                          @pointerdown=${this.stopOverlayPointer}
-                          @click=${($) => {
-      $.stopPropagation(), this.toggleMute();
+                            ` : v}
+                        ${f ? p`
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(S) => {
+      S.stopPropagation(), this.toggleMute();
     }}
-                          title=${this.muted ? "Unmute" : "Mute"}
-                          aria-label=${this.muted ? "Unmute" : "Mute"}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              d=${this.muted ? x.volumeOff : x.volumeHigh}
-                            ></path>
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          class="icon-btn"
-                          @pointerdown=${this.stopOverlayPointer}
-                          @click=${($) => {
-      $.stopPropagation(), this.toggleFullscreen();
+                                title=${this.muted ? "Unmute" : "Mute"}
+                                aria-label=${this.muted ? "Unmute" : "Mute"}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    d=${this.muted ? _.volumeOff : _.volumeHigh}
+                                  ></path>
+                                </svg>
+                              </button>
+                            ` : v}
+                        ${g ? p`
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(S) => {
+      S.stopPropagation(), this.toggleFullscreen();
     }}
-                          title=${r ? "Exit fullscreen" : "Fullscreen"}
-                          aria-label=${r ? "Exit fullscreen" : "Fullscreen"}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              d=${r ? x.fullscreenExit : x.fullscreen}
-                            ></path>
-                          </svg>
-                        </button>
+                                title=${r ? "Exit fullscreen" : "Fullscreen"}
+                                aria-label=${r ? "Exit fullscreen" : "Fullscreen"}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    d=${r ? _.fullscreenExit : _.fullscreen}
+                                  ></path>
+                                </svg>
+                              </button>
+                            ` : v}
                       </div>
-                    ` : m}
+                    ` : v}
               </div>
-            ` : m}
+            ` : v}
 
         <div
           class="media-viewport ${n ? "zoomed" : ""} ${this.isPanningVideo ? "panning" : ""}"
@@ -1875,13 +2002,13 @@ let b = class extends I {
             ${t ? p`
                   <div class="live-grid">
                     ${this.cameras.map(
-      ($) => p`
+      (S) => p`
                         <div
-                          class="grid-tile ${$.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
-                          @click=${() => this.emitSelectCamera($.camera_id)}
+                          class="grid-tile ${S.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
+                          @click=${() => this.emitSelectCamera(S.camera_id)}
                         >
-                          ${this.renderHaStream($)}
-                          <span class="grid-tile-label">${$.name}</span>
+                          ${this.renderHaStream(S)}
+                          <span class="grid-tile-label">${S.name}</span>
                         </div>
                       `
     )}
@@ -1890,7 +2017,7 @@ let b = class extends I {
                     <video
                       class="main-video"
                       .src=${this.playbackUrl ?? ""}
-                      poster=${St}
+                      poster=${zt}
                       ?muted=${this.muted}
                       playsinline
                       preload="auto"
@@ -1919,9 +2046,9 @@ let b = class extends I {
                   `}
             ${!t && this.scrubTrackUrl ? p`
                   <video
-                    class="scrub-preview-video ${c ? "visible" : ""}"
+                    class="scrub-preview-video ${l ? "visible" : ""}"
                     .src=${this.scrubTrackUrl}
-                    poster=${St}
+                    poster=${zt}
                     muted
                     playsinline
                     preload="auto"
@@ -1934,32 +2061,32 @@ let b = class extends I {
       this.scrubTrackReady = !1, this.holdScrubFrame = !1;
     }}
                   ></video>
-                ` : m}
+                ` : v}
           </div>
         </div>
 
         ${!this.isLive && !this.footageGap && !o && (this.loadingChunk || this.videoBuffering) ? p`
               <div
-                class="loading-overlay ${!this.hasVideoFrame && !c ? "opaque" : ""}"
+                class="loading-overlay ${!this.hasVideoFrame && !l ? "opaque" : ""}"
                 role="status"
                 aria-live="polite"
               >
-                ${!this.hasVideoFrame && !c && this.previewThumbnailUrl ? p`<img
+                ${!this.hasVideoFrame && !l && this.previewThumbnailUrl ? p`<img
                       class="loading-backdrop-img"
                       src=${this.previewThumbnailUrl}
                       alt=""
                       aria-hidden="true"
-                    />` : m}
+                    />` : v}
                 <div class="loading-pill">
                   <div class="spinner" aria-hidden="true"></div>
                   <span>Loading clip…</span>
                 </div>
               </div>
-            ` : m}
+            ` : v}
         ${!this.isLive && !this.loadingChunk && this.footageGap ? p`
               <div class="status-banner">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${x.alertCircle}></path>
+                  <path d=${_.alertCircle}></path>
                 </svg>
                 <strong>No footage at this timestamp</strong>
                 <span class="status-banner-sub">
@@ -1973,14 +2100,14 @@ let b = class extends I {
                   Return to Live
                 </button>
               </div>
-            ` : m}
+            ` : v}
 
-        ${Q ? this.renderLastEventPill(C) : m}
+        ${ri ? this.renderLastEventPill(N) : v}
 
-        ${!r && (C || E) ? p`
+        ${!r && (N || J) ? p`
               <div
                 class="bottom-badge-row"
-                style=${C ? "" : "justify-content: flex-end;"}
+                style=${N ? "" : "justify-content: flex-end;"}
                 @pointerenter=${() => {
       this.cardHudHovered = !0, this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0);
     }}
@@ -1988,7 +2115,7 @@ let b = class extends I {
       this.cardHudHovered = !1, this.scheduleCardHide();
     }}
               >
-                ${C ? this.isLive ? p`
+                ${N ? this.isLive ? p`
                         <div class="status-pill is-live">
                           <span class="status-dot"></span>
                           <span>LIVE</span>
@@ -1998,23 +2125,23 @@ let b = class extends I {
                           type="button"
                           class="status-pill"
                           @pointerdown=${this.stopOverlayPointer}
-                          @click=${($) => {
-      $.stopPropagation(), this.emitReturnToLive();
+                          @click=${(S) => {
+      S.stopPropagation(), this.emitReturnToLive();
     }}
                           title="Jump back to Live"
                         >
                           <span class="status-dot"></span>
-                          <span>${l}</span>
+                          <span>${c}</span>
                         </button>
-                      ` : m}
-                ${E ? p`<div
+                      ` : v}
+                ${J ? p`<div
                       @pointerdown=${this.stopOverlayPointer}
-                      @click=${($) => $.stopPropagation()}
+                      @click=${(S) => S.stopPropagation()}
                     >
                       ${this.renderZoomControls()}
-                    </div>` : m}
+                    </div>` : v}
               </div>
-            ` : m}
+            ` : v}
         ${r ? p`
               <div
                 class="fs-hud"
@@ -2044,7 +2171,7 @@ let b = class extends I {
                           .dataMode=${this.dataMode}
                         ></upt-timeline-canvas>
                       </div>
-                    ` : m}
+                    ` : v}
 
                 <div class="fs-bar-row">
                   ${this.isLive ? p`
@@ -2060,7 +2187,7 @@ let b = class extends I {
                           title="Jump back to Live"
                         >
                           <span class="status-dot"></span>
-                          <span>${l}</span>
+                          <span>${c}</span>
                         </button>
                       `}
 
@@ -2077,7 +2204,7 @@ let b = class extends I {
                       aria-label="Previous detection"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.skipPrevious}></path>
+                        <path d=${_.skipPrevious}></path>
                       </svg>
                     </button>
 
@@ -2089,7 +2216,7 @@ let b = class extends I {
                       aria-label="Rewind 10 seconds"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.rewind10}></path>
+                        <path d=${_.rewind10}></path>
                       </svg>
                     </button>
 
@@ -2106,7 +2233,7 @@ let b = class extends I {
                           ` : p`
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                               <path
-                                d=${this.playing ? x.pause : x.play}
+                                d=${this.playing ? _.pause : _.play}
                               ></path>
                             </svg>
                             <span>${this.playing ? "Pause" : "Play"}</span>
@@ -2122,7 +2249,7 @@ let b = class extends I {
                       aria-label="Forward 10 seconds"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.forward10}></path>
+                        <path d=${_.forward10}></path>
                       </svg>
                     </button>
 
@@ -2135,7 +2262,7 @@ let b = class extends I {
                       aria-label="Next detection"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.skipNext}></path>
+                        <path d=${_.skipNext}></path>
                       </svg>
                     </button>
 
@@ -2148,7 +2275,7 @@ let b = class extends I {
                       @click=${this.toggleFsTimeline}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.timeline}></path>
+                        <path d=${_.timeline}></path>
                       </svg>
                     </button>
                   </div>
@@ -2156,12 +2283,12 @@ let b = class extends I {
                   ${this.renderZoomControls()}
                 </div>
               </div>
-            ` : m}
+            ` : v}
       </div>
     `;
   }
 };
-b.styles = L`
+y.styles = L`
     :host {
       display: block;
       width: 100%;
@@ -3152,203 +3279,191 @@ b.styles = L`
       }
     }
   `;
-y([
-  v({ attribute: !1 })
-], b.prototype, "hass", 2);
-y([
-  v({ attribute: !1 })
-], b.prototype, "camera", 2);
-y([
-  v({ attribute: !1 })
-], b.prototype, "cameras", 2);
-y([
-  v({ type: String })
-], b.prototype, "cardTitle", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "isLive", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "playing", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "showLiveGrid", 2);
-y([
-  v({ type: Number })
-], b.prototype, "playheadMs", 2);
-y([
-  v({ type: String })
-], b.prototype, "playbackUrl", 2);
-y([
-  v({ type: String })
-], b.prototype, "downloadUrl", 2);
-y([
-  v({ type: String })
-], b.prototype, "previewThumbnailUrl", 2);
-y([
-  v({ type: Number })
-], b.prototype, "chunkStartMs", 2);
-y([
-  v({ type: Number })
-], b.prototype, "chunkEndMs", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "loadingChunk", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "footageGap", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "isScrubbing", 2);
-y([
-  v({ type: Number })
-], b.prototype, "seekSeq", 2);
-y([
-  v({ type: String })
-], b.prototype, "scrubTrackUrl", 2);
-y([
-  v({ type: Number })
-], b.prototype, "scrubTrackStartMs", 2);
-y([
-  v({ type: Number })
-], b.prototype, "scrubTrackEndMs", 2);
-y([
-  v({ type: String })
-], b.prototype, "dataMode", 2);
-y([
-  v({ type: Number })
-], b.prototype, "activeChannel", 2);
-y([
-  v({ type: String })
-], b.prototype, "controlsVisibility", 2);
-y([
-  v({ type: String })
-], b.prototype, "controlsStyle", 2);
-y([
-  v({ type: String })
-], b.prototype, "idleControls", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "showCameraName", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "showLiveBadge", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "showZoomControls", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "showLastEvent", 2);
-y([
-  v({ attribute: !1 })
-], b.prototype, "lastEvent", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "enableZoom", 2);
-y([
-  v({ type: String })
-], b.prototype, "aspectRatio", 2);
-y([
-  v({ type: Boolean })
-], b.prototype, "interactiveTap", 2);
-y([
-  v({ type: String })
-], b.prototype, "activeCameraId", 2);
-y([
-  v({ type: String })
-], b.prototype, "mode", 2);
-y([
-  v({ attribute: !1 })
-], b.prototype, "events", 2);
-y([
-  v({ attribute: !1 })
-], b.prototype, "activeFilters", 2);
-y([
-  v({ type: String })
-], b.prototype, "activeEventId", 2);
-y([
-  v({ type: Number })
-], b.prototype, "viewStart", 2);
-y([
-  v({ type: Number })
-], b.prototype, "viewEnd", 2);
-y([
-  v({ type: Number })
-], b.prototype, "nowMs", 2);
-y([
-  v({ type: String })
-], b.prototype, "activeZoom", 2);
-y([
-  S()
-], b.prototype, "muted", 2);
-y([
-  S()
-], b.prototype, "speedIndex", 2);
-y([
-  S()
-], b.prototype, "cameraMenuOpen", 2);
-y([
-  S()
-], b.prototype, "speedMenuOpen", 2);
-y([
-  S()
-], b.prototype, "isFullscreen", 2);
-y([
-  S()
-], b.prototype, "pseudoFullscreen", 2);
-y([
-  S()
-], b.prototype, "fsTimelineOpen", 2);
-y([
-  S()
-], b.prototype, "fsControlsVisible", 2);
-y([
-  S()
-], b.prototype, "cardControlsVisible", 2);
-y([
-  S()
-], b.prototype, "zoomScale", 2);
-y([
-  S()
-], b.prototype, "panX", 2);
-y([
-  S()
-], b.prototype, "panY", 2);
-y([
-  S()
-], b.prototype, "isPanningVideo", 2);
-y([
-  S()
-], b.prototype, "videoBuffering", 2);
-y([
-  S()
-], b.prototype, "hasVideoFrame", 2);
-y([
-  S()
-], b.prototype, "scrubTrackReady", 2);
-y([
-  S()
-], b.prototype, "holdScrubFrame", 2);
-y([
-  ae(".main-video")
-], b.prototype, "videoEl", 2);
-y([
-  ae(".scrub-preview-video")
-], b.prototype, "scrubVideoEl", 2);
-y([
-  ae(".player-root")
-], b.prototype, "rootEl", 2);
-y([
-  ae(".media-viewport")
-], b.prototype, "viewportEl", 2);
-b = y([
-  O("upt-video-player")
-], b);
-function Zi(e, t = "") {
+w([
+  b({ attribute: !1 })
+], y.prototype, "hass", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "camera", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "cameras", 2);
+w([
+  b({ type: String })
+], y.prototype, "cardTitle", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "isLive", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "playing", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "showLiveGrid", 2);
+w([
+  b({ type: Number })
+], y.prototype, "playheadMs", 2);
+w([
+  b({ type: String })
+], y.prototype, "playbackUrl", 2);
+w([
+  b({ type: String })
+], y.prototype, "downloadUrl", 2);
+w([
+  b({ type: String })
+], y.prototype, "previewThumbnailUrl", 2);
+w([
+  b({ type: Number })
+], y.prototype, "chunkStartMs", 2);
+w([
+  b({ type: Number })
+], y.prototype, "chunkEndMs", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "loadingChunk", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "footageGap", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "isScrubbing", 2);
+w([
+  b({ type: Number })
+], y.prototype, "seekSeq", 2);
+w([
+  b({ type: String })
+], y.prototype, "scrubTrackUrl", 2);
+w([
+  b({ type: Number })
+], y.prototype, "scrubTrackStartMs", 2);
+w([
+  b({ type: Number })
+], y.prototype, "scrubTrackEndMs", 2);
+w([
+  b({ type: String })
+], y.prototype, "dataMode", 2);
+w([
+  b({ type: Number })
+], y.prototype, "activeChannel", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "inactiveControls", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "activeControls", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "lastEvent", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "enableZoom", 2);
+w([
+  b({ type: String })
+], y.prototype, "aspectRatio", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "hasTapAction", 2);
+w([
+  b({ type: Boolean })
+], y.prototype, "hasDoubleTapAction", 2);
+w([
+  b({ type: String })
+], y.prototype, "activeCameraId", 2);
+w([
+  b({ type: String })
+], y.prototype, "mode", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "events", 2);
+w([
+  b({ attribute: !1 })
+], y.prototype, "activeFilters", 2);
+w([
+  b({ type: String })
+], y.prototype, "activeEventId", 2);
+w([
+  b({ type: Number })
+], y.prototype, "viewStart", 2);
+w([
+  b({ type: Number })
+], y.prototype, "viewEnd", 2);
+w([
+  b({ type: Number })
+], y.prototype, "nowMs", 2);
+w([
+  b({ type: String })
+], y.prototype, "activeZoom", 2);
+w([
+  $()
+], y.prototype, "muted", 2);
+w([
+  $()
+], y.prototype, "speedIndex", 2);
+w([
+  $()
+], y.prototype, "cameraMenuOpen", 2);
+w([
+  $()
+], y.prototype, "speedMenuOpen", 2);
+w([
+  $()
+], y.prototype, "isFullscreen", 2);
+w([
+  $()
+], y.prototype, "pseudoFullscreen", 2);
+w([
+  $()
+], y.prototype, "fsTimelineOpen", 2);
+w([
+  $()
+], y.prototype, "fsControlsVisible", 2);
+w([
+  $()
+], y.prototype, "cardControlsVisible", 2);
+w([
+  $()
+], y.prototype, "zoomScale", 2);
+w([
+  $()
+], y.prototype, "panX", 2);
+w([
+  $()
+], y.prototype, "panY", 2);
+w([
+  $()
+], y.prototype, "isPanningVideo", 2);
+w([
+  $()
+], y.prototype, "videoBuffering", 2);
+w([
+  $()
+], y.prototype, "hasVideoFrame", 2);
+w([
+  $()
+], y.prototype, "scrubTrackReady", 2);
+w([
+  $()
+], y.prototype, "holdScrubFrame", 2);
+w([
+  oe(".main-video")
+], y.prototype, "videoEl", 2);
+w([
+  oe(".scrub-preview-video")
+], y.prototype, "scrubVideoEl", 2);
+w([
+  oe(".player-root")
+], y.prototype, "rootEl", 2);
+w([
+  oe(".media-viewport")
+], y.prototype, "viewportEl", 2);
+y = w([
+  D("upt-video-player")
+], y);
+function ns(e, t = "") {
   const i = `${e} ${t}`.toLowerCase();
   return i.includes("doorbell") || i.includes("ring") ? "ring" : i.includes("license_plate") || i.includes("vehicle_plate") ? "license_plate" : i.includes("face") ? "face" : i.includes("package") ? "package" : i.includes("person") || i.includes("human") ? "person" : i.includes("vehicle") || i.includes("car") ? "vehicle" : i.includes("animal") || i.includes("pet") ? "animal" : i.includes("audio") || i.includes("speak") || i.includes("bark") || i.includes("cry") || i.includes("alarm") ? "audio" : i.includes("motion") ? "motion" : null;
 }
-function Yi(e) {
+function os(e) {
   if (typeof e == "number" && Number.isFinite(e))
     return e < 1e11 ? Math.round(e * 1e3) : Math.round(e);
   if (typeof e == "string") {
@@ -3357,12 +3472,12 @@ function Yi(e) {
   }
   return null;
 }
-class qi {
+class ls {
   constructor(t) {
     this.hass = t, this.mode = "basic", this.sensorMap = /* @__PURE__ */ new Map(), this.mediaClipCache = null;
   }
   async initialize(t) {
-    var n, c;
+    var n, l;
     let i = [];
     try {
       i = await this.hass.callWS({
@@ -3374,32 +3489,32 @@ class qi {
     const s = new Map(i.map((o) => [o.entity_id, o])), a = t.length > 0 ? t : Object.keys(this.hass.states).filter((o) => o.startsWith("camera.")), r = [];
     this.sensorMap.clear();
     for (const o of a) {
-      const l = this.hass.states[o], h = s.get(o), d = (h == null ? void 0 : h.device_id) ?? null, u = String(
-        ((n = l == null ? void 0 : l.attributes) == null ? void 0 : n.friendly_name) ?? (h == null ? void 0 : h.name) ?? (h == null ? void 0 : h.original_name) ?? o
-      ), f = [], w = [];
-      for (const g of i) {
-        if (d && g.device_id !== d) continue;
-        if (!d) {
+      const c = this.hass.states[o], d = s.get(o), h = (d == null ? void 0 : d.device_id) ?? null, m = String(
+        ((n = c == null ? void 0 : c.attributes) == null ? void 0 : n.friendly_name) ?? (d == null ? void 0 : d.name) ?? (d == null ? void 0 : d.original_name) ?? o
+      ), u = [], x = [];
+      for (const f of i) {
+        if (h && f.device_id !== h) continue;
+        if (!h) {
           const E = o.replace(/^camera\./, "").split("_")[0];
-          if (!g.entity_id.includes(E)) continue;
+          if (!f.entity_id.includes(E)) continue;
         }
-        if (!g.entity_id.startsWith("binary_sensor.") && !g.entity_id.startsWith("event."))
+        if (!f.entity_id.startsWith("binary_sensor.") && !f.entity_id.startsWith("event."))
           continue;
-        const _ = ((c = this.hass.states[g.entity_id]) == null ? void 0 : c.attributes) ?? {}, C = Zi(
-          g.entity_id,
-          String(_.friendly_name ?? g.original_name ?? "")
+        const g = ((l = this.hass.states[f.entity_id]) == null ? void 0 : l.attributes) ?? {}, P = ns(
+          f.entity_id,
+          String(g.friendly_name ?? f.original_name ?? "")
         );
-        C && (f.push({ entityId: g.entity_id, type: C }), w.includes(C) || w.push(C));
+        P && (u.push({ entityId: f.entity_id, type: P }), x.includes(P) || x.push(P));
       }
-      this.sensorMap.set(o, f), r.push({
+      this.sensorMap.set(o, u), r.push({
         camera_id: o,
         entity_id: o,
         entity_ids: [o],
-        name: u,
+        name: m,
         model: "Home Assistant Camera (Basic Mode)",
-        is_connected: (l == null ? void 0 : l.state) !== "unavailable",
-        is_recording: (l == null ? void 0 : l.state) === "recording",
-        smart_detect_types: w.length > 0 ? w : ["motion", "person"],
+        is_connected: (c == null ? void 0 : c.state) !== "unavailable",
+        is_recording: (c == null ? void 0 : c.state) === "recording",
+        smart_detect_types: x.length > 0 ? x : ["motion", "person"],
         channels: [
           {
             id: 0,
@@ -3418,16 +3533,16 @@ class qi {
     return r;
   }
   async getEvents(t, i, s, a) {
-    var l;
+    var c;
     const r = /* @__PURE__ */ new Map();
-    for (const h of t)
-      for (const d of this.sensorMap.get(h) ?? [])
-        (!a || a.length === 0 || a.includes(d.type)) && r.set(d.entityId, { cameraId: h, type: d.type });
+    for (const d of t)
+      for (const h of this.sensorMap.get(d) ?? [])
+        (!a || a.length === 0 || a.includes(h.type)) && r.set(h.entityId, { cameraId: d, type: h.type });
     const n = Array.from(r.keys());
     if (n.length === 0) return [];
-    let c = {};
+    let l = {};
     try {
-      c = await this.hass.callWS({
+      l = await this.hass.callWS({
         type: "history/history_during_period",
         start_time: new Date(i).toISOString(),
         end_time: new Date(s).toISOString(),
@@ -3439,53 +3554,53 @@ class qi {
       return [];
     }
     const o = [];
-    for (const [h, d] of Object.entries(c)) {
-      const u = r.get(h);
-      if (!u || !Array.isArray(d)) continue;
-      let f = null;
-      for (let w = 0; w < d.length; w++) {
-        const g = d[w], _ = Yi(g.lc ?? g.lu ?? ((l = g.a) == null ? void 0 : l.last_triggered));
-        if (_ !== null) {
-          if (h.startsWith("event.")) {
-            g.s && g.s !== "unavailable" && g.s !== "unknown" && o.push({
-              id: `${h}_${_}`,
-              camera_id: u.cameraId,
-              entity_id: u.cameraId,
-              type: u.type,
-              smart_detect_types: u.type === "motion" ? [] : [u.type],
-              start: _,
-              end: _ + 15e3,
+    for (const [d, h] of Object.entries(l)) {
+      const m = r.get(d);
+      if (!m || !Array.isArray(h)) continue;
+      let u = null;
+      for (let x = 0; x < h.length; x++) {
+        const f = h[x], g = os(f.lc ?? f.lu ?? ((c = f.a) == null ? void 0 : c.last_triggered));
+        if (g !== null) {
+          if (d.startsWith("event.")) {
+            f.s && f.s !== "unavailable" && f.s !== "unknown" && o.push({
+              id: `${d}_${g}`,
+              camera_id: m.cameraId,
+              entity_id: m.cameraId,
+              type: m.type,
+              smart_detect_types: m.type === "motion" ? [] : [m.type],
+              start: g,
+              end: g + 15e3,
               score: null,
               thumbnail_url: null
             });
             continue;
           }
-          g.s === "on" ? f === null && (f = _) : f !== null && (o.push({
-            id: `${h}_${f}`,
-            camera_id: u.cameraId,
-            entity_id: u.cameraId,
-            type: u.type,
-            smart_detect_types: u.type === "motion" ? [] : [u.type],
-            start: f,
-            end: Math.max(f + 5e3, _),
+          f.s === "on" ? u === null && (u = g) : u !== null && (o.push({
+            id: `${d}_${u}`,
+            camera_id: m.cameraId,
+            entity_id: m.cameraId,
+            type: m.type,
+            smart_detect_types: m.type === "motion" ? [] : [m.type],
+            start: u,
+            end: Math.max(u + 5e3, g),
             score: null,
             thumbnail_url: null
-          }), f = null);
+          }), u = null);
         }
       }
-      f !== null && o.push({
-        id: `${h}_${f}`,
-        camera_id: u.cameraId,
-        entity_id: u.cameraId,
-        type: u.type,
-        smart_detect_types: u.type === "motion" ? [] : [u.type],
-        start: f,
-        end: Math.min(s, f + 2e4),
+      u !== null && o.push({
+        id: `${d}_${u}`,
+        camera_id: m.cameraId,
+        entity_id: m.cameraId,
+        type: m.type,
+        smart_detect_types: m.type === "motion" ? [] : [m.type],
+        start: u,
+        end: Math.min(s, u + 2e4),
         score: null,
         thumbnail_url: null
       });
     }
-    return o.sort((h, d) => h.start - d.start), o;
+    return o.sort((d, h) => d.start - h.start), o;
   }
   async _loadProtectMediaClips() {
     if (this.mediaClipCache && Date.now() < this.mediaClipCache.expiresAt)
@@ -3502,12 +3617,12 @@ class qi {
             type: "media_source/browse_media",
             media_content_id: r
           });
-          for (const c of n.children ?? [])
-            c.can_play ? t.push({
-              title: c.title,
-              mediaContentId: c.media_content_id,
-              startMs: Xi(c.title)
-            }) : c.can_expand && s.length < 20 && s.push(c.media_content_id);
+          for (const l of n.children ?? [])
+            l.can_play ? t.push({
+              title: l.title,
+              mediaContentId: l.media_content_id,
+              startMs: cs(l.title)
+            }) : l.can_expand && s.length < 20 && s.push(l.media_content_id);
         } catch {
         }
       }
@@ -3516,26 +3631,26 @@ class qi {
   }
   async getVideoUrl(t, i, s, a, r, n) {
     if (n !== void 0) return null;
-    const c = (r == null ? void 0 : r.start) ?? i;
-    let l = (r == null ? void 0 : r.media_content_id) ?? null;
-    if (!l) {
-      const h = await this._loadProtectMediaClips(), d = t.name.toLowerCase().split(/\s+/).filter(Boolean);
-      let u = 1 / 0;
-      for (const f of h) {
-        const w = f.title.toLowerCase();
-        if (!(d.length === 0 || d.some((C) => w.includes(C)))) continue;
-        const _ = f.startMs !== null ? Math.abs(f.startMs - c) : 6e4;
-        _ < 300 * 1e3 && _ < u && (u = _, l = f.mediaContentId);
+    const l = (r == null ? void 0 : r.start) ?? i;
+    let c = (r == null ? void 0 : r.media_content_id) ?? null;
+    if (!c) {
+      const d = await this._loadProtectMediaClips(), h = t.name.toLowerCase().split(/\s+/).filter(Boolean);
+      let m = 1 / 0;
+      for (const u of d) {
+        const x = u.title.toLowerCase();
+        if (!(h.length === 0 || h.some((P) => x.includes(P)))) continue;
+        const g = u.startMs !== null ? Math.abs(u.startMs - l) : 6e4;
+        g < 300 * 1e3 && g < m && (m = g, c = u.mediaContentId);
       }
     }
-    if (!l) return null;
+    if (!c) return null;
     try {
-      const h = await this.hass.callWS({
+      const d = await this.hass.callWS({
         type: "media_source/resolve_media",
-        media_content_id: l
+        media_content_id: c
       });
-      return h != null && h.url ? {
-        url: h.url,
+      return d != null && d.url ? {
+        url: d.url,
         download_url: null,
         start: i,
         end: s,
@@ -3546,7 +3661,7 @@ class qi {
     }
   }
 }
-function Xi(e) {
+function cs(e) {
   const t = e.match(
     /\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?/
   );
@@ -3554,7 +3669,7 @@ function Xi(e) {
   const i = Date.parse(t[0].replace(" ", "T"));
   return Number.isNaN(i) ? null : i;
 }
-class Wi {
+class ds {
   constructor(t) {
     this.hass = t, this.mode = "enhanced", this.status = null;
   }
@@ -3572,12 +3687,12 @@ class Wi {
       (r) => r.entity_id && s.has(r.entity_id) || r.entity_ids.some((n) => s.has(n)) || s.has(r.camera_id)
     );
     return a.length === 0 ? i.cameras : a.sort((r, n) => {
-      const c = t.findIndex(
-        (l) => l === r.entity_id || r.entity_ids.includes(l) || l === r.camera_id
+      const l = t.findIndex(
+        (c) => c === r.entity_id || r.entity_ids.includes(c) || c === r.camera_id
       ), o = t.findIndex(
-        (l) => l === n.entity_id || n.entity_ids.includes(l) || l === n.camera_id
+        (c) => c === n.entity_id || n.entity_ids.includes(c) || c === n.camera_id
       );
-      return c - o;
+      return l - o;
     });
   }
   async getEvents(t, i, s, a) {
@@ -3591,42 +3706,45 @@ class Wi {
   }
   async getVideoUrl(t, i, s, a, r, n) {
     if (s <= i) return null;
-    const c = {
+    const l = {
       type: "unifi_protect_timeline/video_url",
       camera_id: t.camera_id,
       start: Math.round(i),
       end: Math.round(s),
       channel: a
     };
-    return n !== void 0 && (c.fps = Math.round(n)), await this.hass.callWS(c);
+    return n !== void 0 && (l.fps = Math.round(n)), await this.hass.callWS(l);
   }
 }
-async function Gi(e, t) {
-  const i = new Wi(e);
+async function hs(e, t) {
+  const i = new ds(e);
   try {
     const r = await i.initialize(t);
     if (i.isConnected)
       return { source: i, cameras: r };
   } catch {
   }
-  const s = new qi(e), a = await s.initialize(t);
+  const s = new ls(e), a = await s.initialize(t);
   return { source: s, cameras: a };
 }
-const kt = /* @__PURE__ */ new Map();
-function _e(e) {
+const Je = /* @__PURE__ */ new Map();
+function xe(e) {
   const t = e == null ? void 0 : e.trim();
   if (!t)
-    return new Mt();
-  const i = kt.get(t);
+    return new Dt();
+  const i = Je.get(t);
   if (i)
     return i;
-  const s = new Mt(t);
-  return kt.set(t, s), s;
+  const s = new Dt(t);
+  return Je.set(t, s), s;
 }
-class Mt {
+function ps() {
+  return Array.from(Je.keys()).sort((e, t) => e.localeCompare(t));
+}
+class Dt {
   constructor(t) {
     this.subscribers = /* @__PURE__ */ new Map(), this.dataSource = null, this.mergedEntityIds = [], this.initializedEntityKey = null, this.needsReinit = !1, this.prefetchedChunk = null, this.prefetchingStartMs = null, this.tickTimer = null, this.eventFetchTimer = null, this.scrubTrackTimer = null, this.lastEventFetchKey = "", this.lastScrubTrackKey = "", this.loadPlaybackSeq = 0, this.scrubTrackSeq = 0, this.userAdjustedWindow = !1, this.hasExplicitZoom = !1, this.drawerInitialized = !1, this.collapsedInitialized = !1, this.syncGroup = t;
-    const i = Date.now(), s = V["1h"], a = z(i, s);
+    const i = Date.now(), s = V["1h"], a = I(i, s);
     this._state = {
       dataMode: "enhanced",
       cameras: [],
@@ -3708,36 +3826,36 @@ class Mt {
   reconcileConfig() {
     const t = [];
     let i = "single", s = "auto", a, r = !1, n = this._state;
-    for (const { opts: l } of this.subscribers.values()) {
-      l.hass && (a = l.hass);
-      for (const h of l.entityIds) {
-        const d = h == null ? void 0 : h.trim();
-        d && !t.includes(d) && t.push(d);
+    for (const { opts: c } of this.subscribers.values()) {
+      c.hass && (a = c.hass);
+      for (const d of c.entityIds) {
+        const h = d == null ? void 0 : d.trim();
+        h && !t.includes(h) && t.push(h);
       }
-      if (l.mode === "multi" && (i = "multi"), l.playbackQuality && l.playbackQuality !== "auto" && s === "auto" && (s = l.playbackQuality), !this.userAdjustedWindow && l.defaultZoom && !this.hasExplicitZoom) {
-        const h = V[l.defaultZoom] ?? V["1h"], d = Date.now(), u = n.isLive ? d : n.playheadMs, f = z(u, h);
+      if (c.mode === "multi" && (i = "multi"), c.playbackQuality && c.playbackQuality !== "auto" && s === "auto" && (s = c.playbackQuality), !this.userAdjustedWindow && c.defaultZoom && !this.hasExplicitZoom) {
+        const d = V[c.defaultZoom] ?? V["1h"], h = Date.now(), m = n.isLive ? h : n.playheadMs, u = I(m, d);
         this.hasExplicitZoom = !0, n = {
           ...n,
-          activeZoom: l.defaultZoom,
-          spanMs: h,
-          nowMs: d,
-          viewStart: f.start,
-          viewEnd: f.end,
-          playheadMs: u
+          activeZoom: c.defaultZoom,
+          spanMs: d,
+          nowMs: h,
+          viewStart: u.start,
+          viewEnd: u.end,
+          playheadMs: m
         }, r = !0;
       }
-      !this.drawerInitialized && typeof l.drawerOpen == "boolean" && (this.drawerInitialized = !0, n = { ...n, drawerOpen: l.drawerOpen }, r = !0), !this.collapsedInitialized && typeof l.timelineCollapsed == "boolean" && (this.collapsedInitialized = !0, n = {
+      !this.drawerInitialized && typeof c.drawerOpen == "boolean" && (this.drawerInitialized = !0, n = { ...n, drawerOpen: c.drawerOpen }, r = !0), !this.collapsedInitialized && typeof c.timelineCollapsed == "boolean" && (this.collapsedInitialized = !0, n = {
         ...n,
-        timelineCollapsed: l.timelineCollapsed
+        timelineCollapsed: c.timelineCollapsed
       }, r = !0);
     }
     a && (this.hass = a);
-    const c = i !== n.mode, o = s !== n.playbackQuality;
-    this.mergedEntityIds = t, (c || o) && (n = {
+    const l = i !== n.mode, o = s !== n.playbackQuality;
+    this.mergedEntityIds = t, (l || o) && (n = {
       ...n,
       mode: i,
       playbackQuality: s
-    }, c && (this.lastEventFetchKey = ""), r = !0), r && (this._state = n, this.notify());
+    }, l && (this.lastEventFetchKey = ""), r = !0), r && (this._state = n, this.notify());
   }
   getEntityKey() {
     return this.mergedEntityIds.join(",");
@@ -3764,9 +3882,9 @@ class Mt {
     const t = this.hass, i = [...this.mergedEntityIds], s = i.join(",");
     this.needsReinit = !1, this.initializedEntityKey = s, this.setState({ initializing: !0 });
     try {
-      const { source: a, cameras: r } = await Gi(t, i);
+      const { source: a, cameras: r } = await hs(t, i);
       this.dataSource = a;
-      const n = r.length > 0 && !r.some((c) => c.camera_id === this._state.activeCameraId) ? r[0].camera_id : this._state.activeCameraId;
+      const n = r.length > 0 && !r.some((l) => l.camera_id === this._state.activeCameraId) ? r[0].camera_id : this._state.activeCameraId;
       this.lastEventFetchKey = "", this.lastScrubTrackKey = "", this.setState({
         dataMode: a.mode,
         cameras: r,
@@ -3790,7 +3908,7 @@ class Mt {
     return this._state.cameras.find((t) => t.camera_id === this._state.activeCameraId) ?? this._state.cameras[0];
   }
   getFilteredEvents() {
-    return We(this._state.events, this._state.activeFilters);
+    return at(this._state.events, this._state.activeFilters);
   }
   getWindowEvents() {
     const t = Math.min(this._state.viewEnd, this._state.nowMs);
@@ -3802,7 +3920,7 @@ class Mt {
     const i = this.getFilteredEvents(), s = Math.min(this._state.viewEnd, this._state.nowMs), a = i.filter(
       (n) => n.end >= this._state.viewStart && n.start <= s
     ), r = a.length > 0 ? a : i;
-    return t ? Ti(r) : r;
+    return t ? Vi(r) : r;
   }
   getLatestEvent(t) {
     const i = t ? this._state.events.filter(
@@ -3811,14 +3929,14 @@ class Mt {
     return i.length === 0 ? null : i.reduce((s, a) => a.start > s.start ? a : s);
   }
   getActiveEventThumb(t, i = []) {
-    var c, o, l, h, d;
-    const s = this.getActiveCamera(), a = this._state.activeEventId, r = a ? ((c = this._state.events.find((u) => u.id === a)) == null ? void 0 : c.thumbnail_url) ?? ((o = i.find((u) => u.id === a)) == null ? void 0 : o.thumbnail_url) : null;
-    return r || ((s != null && s.entity_id ? (d = (h = (l = t == null ? void 0 : t.states) == null ? void 0 : l[s.entity_id]) == null ? void 0 : h.attributes) == null ? void 0 : d.entity_picture : void 0) ?? null);
+    var l, o, c, d, h;
+    const s = this.getActiveCamera(), a = this._state.activeEventId, r = a ? ((l = this._state.events.find((m) => m.id === a)) == null ? void 0 : l.thumbnail_url) ?? ((o = i.find((m) => m.id === a)) == null ? void 0 : o.thumbnail_url) : null;
+    return r || ((s != null && s.entity_id ? (h = (d = (c = t == null ? void 0 : t.states) == null ? void 0 : c[s.entity_id]) == null ? void 0 : d.attributes) == null ? void 0 : h.entity_picture : void 0) ?? null);
   }
   handleClockTick() {
     const t = Date.now();
     if (this._state.isLive) {
-      const i = z(t, this._state.spanMs);
+      const i = I(t, this._state.spanMs);
       this.setState({
         nowMs: t,
         playheadMs: t,
@@ -3845,14 +3963,14 @@ class Mt {
       return;
     const t = this.getActiveCamera();
     if (!t) return;
-    const i = Date.now(), s = _i(this._state.viewStart, this._state.viewEnd, i);
+    const i = Date.now(), s = Di(this._state.viewStart, this._state.viewEnd, i);
     if (!s) return;
     const a = t.scrub_channel ?? t.high_channel ?? 0, r = `${t.camera_id}:${s.start}:${s.end}:${a}:${s.fps}`;
     if (r === this.lastScrubTrackKey) return;
     this.lastScrubTrackKey = r;
     const n = ++this.scrubTrackSeq;
     try {
-      const c = await this.dataSource.getVideoUrl(
+      const l = await this.dataSource.getVideoUrl(
         t,
         s.start,
         s.end,
@@ -3862,10 +3980,10 @@ class Mt {
       );
       if (n !== this.scrubTrackSeq || t.camera_id !== this._state.activeCameraId)
         return;
-      c && c.url ? this.setState({
-        scrubTrackUrl: c.url,
-        scrubTrackStartMs: c.start,
-        scrubTrackEndMs: c.end
+      l && l.url ? this.setState({
+        scrubTrackUrl: l.url,
+        scrubTrackStartMs: l.start,
+        scrubTrackEndMs: l.end
       }) : this.lastScrubTrackKey = "";
     } catch {
       n === this.scrubTrackSeq && (this.lastScrubTrackKey = "");
@@ -3880,7 +3998,7 @@ class Mt {
     var o;
     if (!this.dataSource || this._state.cameras.length === 0 || !this.anySubscriberNeedsEvents())
       return;
-    const t = this._state.mode === "multi" ? this._state.cameras.map((l) => l.camera_id) : [((o = this.getActiveCamera()) == null ? void 0 : o.camera_id) ?? this._state.cameras[0].camera_id], i = this._state.viewEnd - this._state.viewStart, s = Math.min(
+    const t = this._state.mode === "multi" ? this._state.cameras.map((c) => c.camera_id) : [((o = this.getActiveCamera()) == null ? void 0 : o.camera_id) ?? this._state.cameras[0].camera_id], i = this._state.viewEnd - this._state.viewStart, s = Math.min(
       7200 * 1e3,
       Math.max(1800 * 1e3, Math.round(i * 0.5))
     ), a = Math.max(0, Math.round(this._state.viewStart - s)), r = Math.round(
@@ -3890,8 +4008,8 @@ class Mt {
     )}`;
     if (n === this.lastEventFetchKey) return;
     this.lastEventFetchKey = n;
-    const c = await this.dataSource.getEvents(t, a, r);
-    this.setState({ events: Ge(c) });
+    const l = await this.dataSource.getEvents(t, a, r);
+    this.setState({ events: rt(l) });
   }
   async loadPlaybackAt(t, i, s) {
     const a = this.getActiveCamera();
@@ -3901,85 +4019,85 @@ class Mt {
       this.returnToLive();
       return;
     }
-    const n = wt(
+    const n = Ct(
       i,
       this._state.playbackQuality,
       a
     );
-    if (this._state.dataMode === "enhanced" && !this._state.isLive && this._state.playbackUrl && this._state.activeChannel === n && Se(
+    if (this._state.dataMode === "enhanced" && !this._state.isLive && this._state.playbackUrl && this._state.activeChannel === n && Me(
       t,
       this._state.chunkStartMs,
       this._state.chunkEndMs
     )) {
-      const h = z(t, this._state.spanMs);
+      const d = I(t, this._state.spanMs);
       this.setState({
         nowMs: r,
         playing: !0,
         playheadMs: t,
         activeEventId: (s == null ? void 0 : s.id) ?? null,
-        viewStart: h.start,
-        viewEnd: h.end,
+        viewStart: d.start,
+        viewEnd: d.end,
         footageGap: !1,
         loadingChunk: !1,
         seekSeq: this._state.seekSeq + 1
       }), this.maybePrefetchNext(t);
       return;
     }
-    if (this._state.dataMode === "enhanced" && this.prefetchedChunk && this.prefetchedChunk.channel === n && Se(
+    if (this._state.dataMode === "enhanced" && this.prefetchedChunk && this.prefetchedChunk.channel === n && Me(
       t,
       this.prefetchedChunk.start,
       this.prefetchedChunk.end
     )) {
-      const h = this.prefetchedChunk;
+      const d = this.prefetchedChunk;
       this.prefetchedChunk = null;
-      const d = z(t, this._state.spanMs);
+      const h = I(t, this._state.spanMs);
       this.setState({
         nowMs: r,
         isLive: !1,
         playing: !0,
         playheadMs: t,
         activeEventId: (s == null ? void 0 : s.id) ?? null,
-        viewStart: d.start,
-        viewEnd: d.end,
-        playbackUrl: h.url,
-        downloadUrl: h.download_url,
-        chunkStartMs: h.start,
-        chunkEndMs: h.end,
-        activeChannel: h.channel,
+        viewStart: h.start,
+        viewEnd: h.end,
+        playbackUrl: d.url,
+        downloadUrl: d.download_url,
+        chunkStartMs: d.start,
+        chunkEndMs: d.end,
+        activeChannel: d.channel,
         footageGap: !1,
         loadingChunk: !1
       }), this.syncTimers(), this.maybePrefetchNext(t);
       return;
     }
-    const c = yt(t, r, vi);
-    if (!c) {
+    const l = Tt(t, r, Ei);
+    if (!l) {
       this.returnToLive();
       return;
     }
-    const o = ++this.loadPlaybackSeq, l = z(t, this._state.spanMs);
+    const o = ++this.loadPlaybackSeq, c = I(t, this._state.spanMs);
     this.prefetchedChunk = null, this.prefetchingStartMs = null, this.setState({
       nowMs: r,
       isLive: !1,
       playing: !0,
       playheadMs: t,
       activeEventId: (s == null ? void 0 : s.id) ?? null,
-      viewStart: l.start,
-      viewEnd: l.end,
+      viewStart: c.start,
+      viewEnd: c.end,
       activeChannel: n,
       loadingChunk: !0,
       footageGap: !1
     }), this.syncTimers();
     try {
-      const h = await this.dataSource.getVideoUrl(
+      const d = await this.dataSource.getVideoUrl(
         a,
-        c.start,
-        c.end,
+        l.start,
+        l.end,
         n,
         s
       );
       if (o !== this.loadPlaybackSeq || this._state.isLive)
         return;
-      if (!h || !h.url) {
+      if (!d || !d.url) {
         this.setState({
           playbackUrl: null,
           downloadUrl: null,
@@ -3990,11 +4108,11 @@ class Mt {
         return;
       }
       this.setState({
-        playbackUrl: h.url,
-        downloadUrl: h.download_url,
-        chunkStartMs: h.start,
-        chunkEndMs: h.end,
-        activeChannel: h.channel,
+        playbackUrl: d.url,
+        downloadUrl: d.download_url,
+        chunkStartMs: d.start,
+        chunkEndMs: d.end,
+        activeChannel: d.channel,
         footageGap: !1
       });
     } catch {
@@ -4013,15 +4131,15 @@ class Mt {
   }
   async maybePrefetchNext(t) {
     const i = this.getActiveCamera();
-    if (!this.dataSource || !i || !this._state.chunkEndMs || !xi(t, this._state.chunkEndMs, Date.now()) || this.prefetchedChunk && this.prefetchedChunk.start === this._state.chunkEndMs || this.prefetchingStartMs === this._state.chunkEndMs) return;
-    const s = yt(
+    if (!this.dataSource || !i || !this._state.chunkEndMs || !Oi(t, this._state.chunkEndMs, Date.now()) || this.prefetchedChunk && this.prefetchedChunk.start === this._state.chunkEndMs || this.prefetchingStartMs === this._state.chunkEndMs) return;
+    const s = Tt(
       this._state.chunkEndMs,
       Date.now(),
-      Nt
+      Kt
     );
     if (!s) return;
     this.prefetchingStartMs = s.start;
-    const a = wt(
+    const a = Ct(
       "play",
       this._state.playbackQuality,
       i
@@ -4042,7 +4160,7 @@ class Mt {
   returnToLive() {
     const t = Date.now();
     this.loadPlaybackSeq += 1, this.prefetchedChunk = null, this.prefetchingStartMs = null;
-    const i = z(t, this._state.spanMs);
+    const i = I(t, this._state.spanMs);
     this.setState({
       nowMs: t,
       isLive: !0,
@@ -4078,9 +4196,9 @@ class Mt {
   zoom(t) {
     this.userAdjustedWindow = !0;
     const i = Math.max(
-      ee,
-      Math.min(he, t)
-    ), s = this._state.isLive ? this._state.nowMs : this._state.playheadMs, a = z(s, i), r = Ht.find(
+      te,
+      Math.min(ue, t)
+    ), s = this._state.isLive ? this._state.nowMs : this._state.playheadMs, a = I(s, i), r = Yt.find(
       (n) => Math.abs(V[n] - i) < 2e3
     ) ?? null;
     this.setState({
@@ -4099,7 +4217,7 @@ class Mt {
   }
   scrubMove(t) {
     this.userAdjustedWindow = !0;
-    const i = Math.min(this._state.nowMs, Math.max(0, t)), s = z(i, this._state.spanMs), a = this._state.dataMode === "enhanced" && !!this._state.playbackUrl && Se(
+    const i = Math.min(this._state.nowMs, Math.max(0, t)), s = I(i, this._state.spanMs), a = this._state.dataMode === "enhanced" && !!this._state.playbackUrl && Me(
       i,
       this._state.chunkStartMs,
       this._state.chunkEndMs
@@ -4138,7 +4256,7 @@ class Mt {
       Object.keys(s).length > 1 && this.setState(s), this.returnToLive();
       return;
     }
-    const n = z(r, this._state.spanMs);
+    const n = I(r, this._state.spanMs);
     this.setState({
       ...s,
       nowMs: a,
@@ -4157,7 +4275,7 @@ class Mt {
       chunkEndMs: 0,
       ...this.resetScrubTrack()
     }));
-    const s = z(t.start, this._state.spanMs);
+    const s = I(t.start, this._state.spanMs);
     this.setState({
       ...i,
       activeEventId: t.id,
@@ -4167,7 +4285,7 @@ class Mt {
     }), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(450), this.loadPlaybackAt(t.start, "play", t);
   }
   stepEvent(t) {
-    const i = this.getActiveCamera(), s = this._state.mode === "multi" || !i ? this._state.events : this._state.events.filter((r) => r.camera_id === i.camera_id), a = Ei(
+    const i = this.getActiveCamera(), s = this._state.mode === "multi" || !i ? this._state.events : this._state.events.filter((r) => r.camera_id === i.camera_id), a = Ui(
       s,
       this._state.isLive ? this._state.nowMs : this._state.playheadMs,
       t,
@@ -4181,7 +4299,7 @@ class Mt {
       this.returnToLive();
       return;
     }
-    const r = z(a, this._state.spanMs);
+    const r = I(a, this._state.spanMs);
     this.setState({
       isScrubbing: !1,
       nowMs: i,
@@ -4218,7 +4336,7 @@ class Mt {
       this.returnToLive();
       return;
     }
-    const i = z(t, this._state.spanMs);
+    const i = I(t, this._state.spanMs);
     this.setState({
       playheadMs: t,
       viewStart: i.start,
@@ -4234,7 +4352,7 @@ class Mt {
     if (this.prefetchedChunk && this.prefetchedChunk.start === t) {
       const s = this.prefetchedChunk;
       this.prefetchedChunk = null;
-      const a = z(s.start, this._state.spanMs);
+      const a = I(s.start, this._state.spanMs);
       this.setState({
         playbackUrl: s.url,
         downloadUrl: s.download_url,
@@ -4253,7 +4371,7 @@ class Mt {
     this.setState({ footageGap: !0 });
   }
 }
-const xe = L`
+const _e = L`
   :host {
     display: block;
     --upt-bg: var(--ha-card-background, var(--card-background-color, #ffffff));
@@ -4353,19 +4471,19 @@ const xe = L`
     outline-offset: 2px;
   }
 `;
-var Ki = Object.defineProperty, Qi = Object.getOwnPropertyDescriptor, Qe = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? Qi(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var us = Object.defineProperty, ms = Object.getOwnPropertyDescriptor, Fe = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ms(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && Ki(t, i, a), a;
+  return s && a && us(t, i, a), a;
 };
-let fe = class extends I {
+let re = class extends z {
   constructor() {
     super(), this.config = {
       type: "custom:unifi-protect-camera-card"
-    }, this.subscriberId = `upt_cam_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Ut(
+    }, this.isFullscreen = !1, this.subscriberId = `upt_cam_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Qt(
       (e) => {
         const t = this.getActiveEntityId();
-        Ke(this, t, e, {
+        nt(this, t, e, {
           tap_action: this.config.tap_action,
           hold_action: this.config.hold_action,
           double_tap_action: this.config.double_tap_action
@@ -4375,7 +4493,8 @@ let fe = class extends I {
         tap_action: this.config.tap_action,
         hold_action: this.config.hold_action,
         double_tap_action: this.config.double_tap_action
-      })
+      }),
+      () => this.isFullscreen
     );
   }
   static getConfigElement() {
@@ -4384,16 +4503,11 @@ let fe = class extends I {
   static getStubConfig(e) {
     return {
       type: "custom:unifi-protect-camera-card",
-      camera: Pe(e),
+      camera: De(e),
       aspect_ratio: "16:9",
-      controls_visibility: "never",
-      controls_style: "none",
-      idle_controls: "none",
-      show_camera_name: !1,
-      show_live_badge: !1,
-      show_zoom_controls: !1,
-      enable_zoom: !1,
-      show_last_event: !1
+      inactive_controls: [],
+      active_controls: [],
+      enable_zoom: !0
     };
   }
   setConfig(e) {
@@ -4401,14 +4515,7 @@ let fe = class extends I {
     const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
     this.config = {
       aspect_ratio: "16:9",
-      controls_visibility: "never",
-      controls_style: "none",
-      idle_controls: "none",
-      show_camera_name: !1,
-      show_live_badge: !1,
-      show_zoom_controls: !1,
-      enable_zoom: !1,
-      show_last_event: !1,
+      enable_zoom: !0,
       ...e
     }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
   }
@@ -4432,17 +4539,32 @@ let fe = class extends I {
   updated(e) {
     e.has("hass") && this.hass && this.syncSessionAttachment();
   }
+  getResolvedControls() {
+    return Oe(this.config, {
+      inactive: qt,
+      active: Xt,
+      legacyIsTimeline: !1
+    });
+  }
+  wantsLastEvent() {
+    const { inactive: e, active: t } = this.getResolvedControls();
+    return e.includes("last_event") || t.includes("last_event");
+  }
   getConfiguredEntityIds() {
+    var i;
     const e = [];
-    this.config.camera && e.push(this.config.camera);
-    for (const t of this.config.cameras ?? [])
-      t && !e.includes(t) && e.push(t);
-    return e;
+    if (this.config.show_live_grid) {
+      for (const s of this.config.cameras ?? [])
+        s && !e.includes(s) && e.push(s);
+      return e.length === 0 && this.config.camera && e.push(this.config.camera), e;
+    }
+    const t = this.config.camera ?? ((i = this.config.cameras) == null ? void 0 : i[0]);
+    return t && e.push(t), e;
   }
   needsSession() {
-    var a, r;
-    const e = !!((a = this.config.sync_group) != null && a.trim()), t = !!this.config.show_last_event, i = (this.config.controls_style ?? "none") !== "none" && (this.config.controls_visibility ?? "never") !== "never", s = !!(this.config.show_live_grid && (((r = this.config.cameras) == null ? void 0 : r.length) ?? 0) > 1);
-    return e || t || i || s;
+    var i, s;
+    const e = !!((i = this.config.sync_group) != null && i.trim()), t = !!(this.config.show_live_grid && (((s = this.config.cameras) == null ? void 0 : s.length) ?? 0) > 1);
+    return e || this.wantsLastEvent() || t || this.isFullscreen;
   }
   getSessionOptions() {
     var e;
@@ -4451,10 +4573,16 @@ let fe = class extends I {
       entityIds: this.getConfiguredEntityIds(),
       mode: this.config.show_live_grid && (((e = this.config.cameras) == null ? void 0 : e.length) ?? 0) > 1 ? "multi" : "single",
       playbackQuality: this.config.playback_quality ?? "auto",
-      needsEvents: !!this.config.show_last_event,
+      needsEvents: this.wantsLastEvent() || this.isFullscreen,
       needsDataSource: this.needsSession(),
-      needsScrubTrack: !1
+      needsScrubTrack: this.isFullscreen
     };
+  }
+  handleFullscreenChange(e) {
+    var i, s, a;
+    this.isFullscreen = e;
+    const t = !!((i = this.config.sync_group) != null && i.trim()) || this.wantsLastEvent() || !!(this.config.show_live_grid && (((s = this.config.cameras) == null ? void 0 : s.length) ?? 0) > 1);
+    !e && !t && ((a = this.session) == null || a.returnToLive()), this.syncSessionAttachment();
   }
   syncSessionAttachment() {
     if (this.isConnected) {
@@ -4462,7 +4590,7 @@ let fe = class extends I {
         this.detachSession();
         return;
       }
-      this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+      this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = xe(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
         this.subscriberId,
         this.getSessionOptions(),
         () => this.requestUpdate()
@@ -4510,12 +4638,12 @@ let fe = class extends I {
     return ((e = this.getActiveCamera()) == null ? void 0 : e.entity_id) ?? this.config.camera;
   }
   render() {
-    var n, c;
-    const e = (n = this.session) == null ? void 0 : n.state, t = this.getActiveCamera(), i = (c = e == null ? void 0 : e.cameras) != null && c.length ? e.cameras : t ? [t] : [], s = D(this.config.tap_action) || D(this.config.hold_action) || D(this.config.double_tap_action), a = this.config.show_last_event && this.session ? this.session.getLatestEvent(t == null ? void 0 : t.camera_id) : null, r = this.session ? this.session.getActiveEventThumb(this.hass) : null;
+    var d, h;
+    const e = (d = this.session) == null ? void 0 : d.state, t = this.getActiveCamera(), i = (h = e == null ? void 0 : e.cameras) != null && h.length ? e.cameras : t ? [t] : [], s = this.getResolvedControls(), a = this.wantsLastEvent(), r = O(this.config.tap_action), n = O(this.config.double_tap_action), l = r || O(this.config.hold_action) || n, o = a && this.session ? this.session.getLatestEvent(t == null ? void 0 : t.camera_id) : null, c = this.session ? this.session.getActiveEventThumb(this.hass) : null;
     return p`
       <ha-card class="card-shell camera-shell">
         <div
-          class="camera-tap-surface ${s ? "clickable" : ""}"
+          class="camera-tap-surface ${l && !this.isFullscreen ? "clickable" : ""}"
           @pointerdown=${this.gestureHandler.handlePointerDown}
           @pointermove=${this.gestureHandler.handlePointerMove}
           @pointerup=${this.gestureHandler.handlePointerUp}
@@ -4531,7 +4659,7 @@ let fe = class extends I {
             .playheadMs=${(e == null ? void 0 : e.playheadMs) ?? Date.now()}
             .playbackUrl=${(e == null ? void 0 : e.playbackUrl) ?? null}
             .downloadUrl=${(e == null ? void 0 : e.downloadUrl) ?? null}
-            .previewThumbnailUrl=${r}
+            .previewThumbnailUrl=${c}
             .chunkStartMs=${(e == null ? void 0 : e.chunkStartMs) ?? 0}
             .chunkEndMs=${(e == null ? void 0 : e.chunkEndMs) ?? 0}
             .loadingChunk=${(e == null ? void 0 : e.loadingChunk) ?? !1}
@@ -4552,76 +4680,73 @@ let fe = class extends I {
             .viewEnd=${(e == null ? void 0 : e.viewEnd) ?? Date.now() + 18e5}
             .nowMs=${(e == null ? void 0 : e.nowMs) ?? Date.now()}
             .activeZoom=${(e == null ? void 0 : e.activeZoom) ?? "1h"}
-            .controlsVisibility=${this.config.controls_visibility ?? "never"}
-            .controlsStyle=${this.config.controls_style ?? "none"}
-            .idleControls=${this.config.idle_controls ?? "none"}
-            .showCameraName=${!!this.config.show_camera_name}
-            .showLiveBadge=${!!this.config.show_live_badge}
-            .showZoomControls=${!!this.config.show_zoom_controls}
-            .enableZoom=${!!this.config.enable_zoom}
-            .showLastEvent=${!!this.config.show_last_event}
-            .lastEvent=${a}
+            .inactiveControls=${s.inactive}
+            .activeControls=${s.active}
+            .enableZoom=${this.config.enable_zoom !== !1}
+            .lastEvent=${o}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
-            .interactiveTap=${s}
+            .hasTapAction=${r}
+            .hasDoubleTapAction=${n}
+            @fullscreen-change=${(m) => this.handleFullscreenChange(m.detail.fullscreen)}
             @return-to-live=${() => {
-      var o;
-      return (o = this.session) == null ? void 0 : o.returnToLive();
+      var m;
+      return (m = this.session) == null ? void 0 : m.returnToLive();
     }}
             @toggle-play-pause=${() => {
-      var o;
-      return (o = this.session) == null ? void 0 : o.togglePlayPause();
+      var m;
+      return (m = this.session) == null ? void 0 : m.togglePlayPause();
     }}
-            @skip-seconds=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.skipSeconds(o.detail.deltaSeconds);
+            @skip-seconds=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.skipSeconds(m.detail.deltaSeconds);
     }}
-            @step-event=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.stepEvent(o.detail.direction);
+            @step-event=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.stepEvent(m.detail.direction);
     }}
-            @zoom-change=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.zoom(o.detail.targetSpanMs);
+            @zoom-change=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.zoom(m.detail.targetSpanMs);
     }}
-            @select-zoom=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.zoom(V[o.detail.preset]);
+            @select-zoom=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.zoom(V[m.detail.preset]);
     }}
-            @step-zoom=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.stepZoom(o.detail.direction);
+            @step-zoom=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.stepZoom(m.detail.direction);
     }}
-            @scrub-move=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.scrubMove(o.detail.playheadMs);
+            @scrub-move=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.scrubMove(m.detail.playheadMs);
     }}
-            @scrub-end=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.scrubEnd(o.detail.playheadMs);
+            @scrub-end=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.scrubEnd(m.detail.playheadMs);
     }}
-            @seek-time=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.playheadMs, o.detail.cameraId);
+            @seek-time=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.seekTime(m.detail.playheadMs, m.detail.cameraId);
     }}
-            @select-event=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+            @select-event=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.selectEvent(m.detail.event);
     }}
-            @select-camera=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.selectCamera(o.detail.cameraId);
+            @select-camera=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.selectCamera(m.detail.cameraId);
     }}
-            @playback-progress=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.reportPlaybackProgress(o.detail.playheadMs);
+            @playback-progress=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.reportPlaybackProgress(m.detail.playheadMs);
     }}
-            @chunk-ended=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.reportChunkEnded(o.detail.chunkEndMs);
+            @chunk-ended=${(m) => {
+      var u;
+      return (u = this.session) == null ? void 0 : u.reportChunkEnded(m.detail.chunkEndMs);
     }}
             @video-error=${() => {
-      var o;
-      return (o = this.session) == null ? void 0 : o.reportVideoError();
+      var m;
+      return (m = this.session) == null ? void 0 : m.reportVideoError();
     }}
           ></upt-video-player>
         </div>
@@ -4629,8 +4754,8 @@ let fe = class extends I {
     `;
   }
 };
-fe.styles = [
-  xe,
+re.styles = [
+  _e,
   L`
       ha-card.camera-shell {
         height: 100%;
@@ -4648,15 +4773,18 @@ fe.styles = [
       }
     `
 ];
-Qe([
-  v({ attribute: !1 })
-], fe.prototype, "hass", 2);
-Qe([
-  S()
-], fe.prototype, "config", 2);
-fe = Qe([
-  O("unifi-protect-camera-card")
-], fe);
+Fe([
+  b({ attribute: !1 })
+], re.prototype, "hass", 2);
+Fe([
+  $()
+], re.prototype, "config", 2);
+Fe([
+  $()
+], re.prototype, "isFullscreen", 2);
+re = Fe([
+  D("unifi-protect-camera-card")
+], re);
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === "unifi-protect-camera-card") || window.customCards.push({
   type: "unifi-protect-camera-card",
@@ -4664,14 +4792,14 @@ window.customCards.some((e) => e.type === "unifi-protect-camera-card") || window
   description: "Minimal blank-by-default UniFi Protect live viewer with optional badges, controls, Bubble Card-ready actions, and sync_group support.",
   preview: !0
 });
-var Ji = Object.defineProperty, es = Object.getOwnPropertyDescriptor, K = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? es(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var fs = Object.defineProperty, vs = Object.getOwnPropertyDescriptor, Q = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? vs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && Ji(t, i, a), a;
+  return s && a && fs(t, i, a), a;
 };
-let N = class extends I {
+let R = class extends z {
   constructor() {
-    super(...arguments), this.isLive = !0, this.playing = !0, this.visibleFilters = G, this.activeFilters = ["all"], this.showTransportDock = !0, this.showFilterChips = !0;
+    super(...arguments), this.isLive = !0, this.playing = !0, this.visibleFilters = K, this.activeFilters = ["all"], this.showTransportDock = !0, this.showFilterChips = !0;
   }
   emit(e, t) {
     this.dispatchEvent(
@@ -4697,7 +4825,7 @@ let N = class extends I {
   }
   render() {
     if (!this.showTransportDock && !this.showFilterChips)
-      return m;
+      return v;
     const e = this.activeFilters.length === 0 || this.activeFilters.includes("all");
     return p`
       <div class="controls-root">
@@ -4711,7 +4839,7 @@ let N = class extends I {
                   aria-label="Previous detection"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${x.skipPrevious}></path>
+                    <path d=${_.skipPrevious}></path>
                   </svg>
                 </button>
 
@@ -4723,7 +4851,7 @@ let N = class extends I {
                   aria-label="Rewind 10 seconds"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${x.rewind10}></path>
+                    <path d=${_.rewind10}></path>
                   </svg>
                 </button>
 
@@ -4740,7 +4868,7 @@ let N = class extends I {
                       ` : p`
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path
-                            d=${this.playing ? x.pause : x.play}
+                            d=${this.playing ? _.pause : _.play}
                           ></path>
                         </svg>
                         <span>${this.playing ? "Pause" : "Play"}</span>
@@ -4756,7 +4884,7 @@ let N = class extends I {
                   aria-label="Forward 10 seconds"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${x.forward10}></path>
+                    <path d=${_.forward10}></path>
                   </svg>
                 </button>
 
@@ -4769,11 +4897,11 @@ let N = class extends I {
                   aria-label="Next detection"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${x.skipNext}></path>
+                    <path d=${_.skipNext}></path>
                   </svg>
                 </button>
               </div>
-            ` : m}
+            ` : v}
 
         ${this.showFilterChips ? p`
               <div
@@ -4808,12 +4936,12 @@ let N = class extends I {
                   `;
     })}
               </div>
-            ` : m}
+            ` : v}
       </div>
     `;
   }
 };
-N.styles = L`
+R.styles = L`
     :host {
       display: block;
     }
@@ -4973,33 +5101,33 @@ N.styles = L`
       flex-shrink: 0;
     }
   `;
-K([
-  v({ type: Boolean })
-], N.prototype, "isLive", 2);
-K([
-  v({ type: Boolean })
-], N.prototype, "playing", 2);
-K([
-  v({ attribute: !1 })
-], N.prototype, "visibleFilters", 2);
-K([
-  v({ attribute: !1 })
-], N.prototype, "activeFilters", 2);
-K([
-  v({ type: Boolean })
-], N.prototype, "showTransportDock", 2);
-K([
-  v({ type: Boolean })
-], N.prototype, "showFilterChips", 2);
-N = K([
-  O("upt-controls-bar")
-], N);
-var ts = Object.defineProperty, is = Object.getOwnPropertyDescriptor, Je = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? is(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+Q([
+  b({ type: Boolean })
+], R.prototype, "isLive", 2);
+Q([
+  b({ type: Boolean })
+], R.prototype, "playing", 2);
+Q([
+  b({ attribute: !1 })
+], R.prototype, "visibleFilters", 2);
+Q([
+  b({ attribute: !1 })
+], R.prototype, "activeFilters", 2);
+Q([
+  b({ type: Boolean })
+], R.prototype, "showTransportDock", 2);
+Q([
+  b({ type: Boolean })
+], R.prototype, "showFilterChips", 2);
+R = Q([
+  D("upt-controls-bar")
+], R);
+var bs = Object.defineProperty, gs = Object.getOwnPropertyDescriptor, lt = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? gs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && ts(t, i, a), a;
+  return s && a && bs(t, i, a), a;
 };
-let ve = class extends I {
+let be = class extends z {
   constructor() {
     super(...arguments), this.config = {
       type: "custom:unifi-protect-controls-card"
@@ -5061,7 +5189,7 @@ let ve = class extends I {
     };
   }
   syncSessionAttachment() {
-    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = xe(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
       this.subscriberId,
       this.getSessionOptions(),
       () => this.requestUpdate()
@@ -5073,14 +5201,14 @@ let ve = class extends I {
   }
   render() {
     var i;
-    const e = (i = this.session) == null ? void 0 : i.state, t = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G;
+    const e = (i = this.session) == null ? void 0 : i.state, t = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : K;
     return p`
       <ha-card class="card-shell">
         ${this.config.title ? p`
               <div class="card-header">
                 <h2 class="card-title">${this.config.title}</h2>
               </div>
-            ` : m}
+            ` : v}
         <upt-controls-bar
           .isLive=${(e == null ? void 0 : e.isLive) ?? !0}
           .playing=${(e == null ? void 0 : e.playing) ?? !0}
@@ -5109,8 +5237,8 @@ let ve = class extends I {
     `;
   }
 };
-ve.styles = [
-  xe,
+be.styles = [
+  _e,
   L`
       .card-header {
         display: flex;
@@ -5127,15 +5255,15 @@ ve.styles = [
       }
     `
 ];
-Je([
-  v({ attribute: !1 })
-], ve.prototype, "hass", 2);
-Je([
-  S()
-], ve.prototype, "config", 2);
-ve = Je([
-  O("unifi-protect-controls-card")
-], ve);
+lt([
+  b({ attribute: !1 })
+], be.prototype, "hass", 2);
+lt([
+  $()
+], be.prototype, "config", 2);
+be = lt([
+  D("unifi-protect-controls-card")
+], be);
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === "unifi-protect-controls-card") || window.customCards.push({
   type: "unifi-protect-controls-card",
@@ -5143,12 +5271,12 @@ window.customCards.some((e) => e.type === "unifi-protect-controls-card") || wind
   description: "Standalone 5-button playback transport dock and scrollable detection filter strip synced via sync_group.",
   preview: !0
 });
-var ss = Object.defineProperty, as = Object.getOwnPropertyDescriptor, A = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? as(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var ys = Object.defineProperty, ws = Object.getOwnPropertyDescriptor, A = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ws(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && ss(t, i, a), a;
+  return s && a && ys(t, i, a), a;
 };
-let P = class extends I {
+let C = class extends z {
   constructor() {
     super(...arguments), this.visible = !0, this.listExpanded = !1, this.events = [], this.cameras = [], this.showCameraName = !1, this.activeEventId = null, this.standalone = !1, this.showHeader = !0, this.headerTitle = "Detections", this.maxHeightPx = 320, this.maxEvents = 0, this.canScrollLeft = !1, this.canScrollRight = !1, this.isDraggingStrip = !1, this.stripPointerId = null, this.stripDragStartX = 0, this.stripDragStartScrollLeft = 0, this.stripDidDrag = !1, this.suppressNextClick = !1;
   }
@@ -5249,7 +5377,7 @@ let P = class extends I {
     });
   }
   getDisplayTypes(e) {
-    return "merged_types" in e && e.merged_types.length > 0 ? e.merged_types : re(e);
+    return "merged_types" in e && e.merged_types.length > 0 ? e.merged_types : le(e);
   }
   isEventActive(e) {
     return this.activeEventId ? e.id === this.activeEventId ? !0 : "member_event_ids" in e && e.member_event_ids.includes(this.activeEventId) : !1;
@@ -5272,7 +5400,7 @@ let P = class extends I {
             </span>
           `;
     })}
-        ${i > 0 ? p`<span class="strip-tag overflow">+${i}</span>` : m}
+        ${i > 0 ? p`<span class="strip-tag overflow">+${i}</span>` : v}
       </div>
     `;
   }
@@ -5294,12 +5422,12 @@ let P = class extends I {
             </span>
           `;
     })}
-        ${i > 0 ? p`<span class="list-chip overflow">+${i}</span>` : m}
+        ${i > 0 ? p`<span class="list-chip overflow">+${i}</span>` : v}
       </div>
     `;
   }
   render() {
-    if (!this.visible) return m;
+    if (!this.visible) return v;
     const e = new Map(this.cameras.map((a) => [a.camera_id, a.name])), t = [...this.events].reverse(), i = this.maxEvents > 0 ? t.slice(0, this.maxEvents) : t, s = this.maxHeightPx > 0 ? `max-height: ${this.maxHeightPx}px;` : "max-height: none;";
     return p`
       <div class="detections-section ${this.standalone ? "standalone" : ""}">
@@ -5318,13 +5446,13 @@ let P = class extends I {
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
-                      d=${this.listExpanded ? x.viewCarousel : x.formatList}
+                      d=${this.listExpanded ? _.viewCarousel : _.formatList}
                     ></path>
                   </svg>
                   <span>${this.listExpanded ? "Strip" : "List"}</span>
                 </button>
               </div>
-            ` : m}
+            ` : v}
 
         ${i.length === 0 ? p`
               <div class="empty">
@@ -5333,14 +5461,14 @@ let P = class extends I {
             ` : this.listExpanded ? p`
                 <div class="list-drawer" style=${s}>
                   ${i.map((a) => {
-      const r = this.getDisplayTypes(a), n = r[0] ?? j(a), c = T[n] ?? T.motion, o = r.map((d) => {
-        var u;
-        return ((u = T[d]) == null ? void 0 : u.label) ?? d;
-      }).join(", "), l = e.get(a.camera_id) ?? a.camera_id, h = this.isEventActive(a);
+      const r = this.getDisplayTypes(a), n = r[0] ?? Z(a), l = T[n] ?? T.motion, o = r.map((h) => {
+        var m;
+        return ((m = T[h]) == null ? void 0 : m.label) ?? h;
+      }).join(", "), c = e.get(a.camera_id) ?? a.camera_id, d = this.isEventActive(a);
       return p`
                       <button
                         type="button"
-                        class="event-row ${h ? "active" : ""}"
+                        class="event-row ${d ? "active" : ""}"
                         @click=${() => this.emitSelect(a)}
                       >
                         ${a.thumbnail_url ? p`
@@ -5349,17 +5477,17 @@ let P = class extends I {
                                 src=${a.thumbnail_url}
                                 alt=${o}
                                 loading="lazy"
-                                @error=${(d) => {
-        d.target.style.display = "none";
+                                @error=${(h) => {
+        h.target.style.display = "none";
       }}
                               />
                             ` : p`
                               <div
                                 class="thumb-placeholder"
-                                style="background:${c.color}"
+                                style="background:${l.color}"
                               >
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d=${c.iconPath}></path>
+                                  <path d=${l.iconPath}></path>
                                 </svg>
                               </div>
                             `}
@@ -5367,12 +5495,12 @@ let P = class extends I {
                         <div class="meta">
                           ${this.renderListChips(r)}
                           <div class="sub-line">
-                            ${Rt(a.start)} •
-                            ${je(a.end - a.start)}${this.showCameraName ? ` • ${l}` : ""}
+                            ${ei(a.start)} •
+                            ${Qe(a.end - a.start)}${this.showCameraName ? ` • ${c}` : ""}
                           </div>
                         </div>
 
-                        ${a.score !== null ? p`<span class="score">${a.score}%</span>` : m}
+                        ${a.score !== null ? p`<span class="score">${a.score}%</span>` : v}
                       </button>
                     `;
     })}
@@ -5387,10 +5515,10 @@ let P = class extends I {
                           @click=${() => this.scrollStripBy(-1)}
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d=${x.chevronLeft}></path>
+                            <path d=${_.chevronLeft}></path>
                           </svg>
                         </button>
-                      ` : m}
+                      ` : v}
 
                   <div
                     class="filmstrip ${this.isDraggingStrip ? "dragging" : ""}"
@@ -5405,32 +5533,32 @@ let P = class extends I {
                     @lostpointercapture=${this.handleStripLostPointerCapture}
                   >
                     ${i.map((a) => {
-      const r = this.getDisplayTypes(a), n = r[0] ?? j(a), c = T[n] ?? T.motion, o = e.get(a.camera_id) ?? a.camera_id, l = this.isEventActive(a);
+      const r = this.getDisplayTypes(a), n = r[0] ?? Z(a), l = T[n] ?? T.motion, o = e.get(a.camera_id) ?? a.camera_id, c = this.isEventActive(a);
       return p`
                         <button
                           type="button"
                           role="listitem"
-                          class="strip-card ${l ? "active" : ""}"
+                          class="strip-card ${c ? "active" : ""}"
                           @click=${() => this.handleStripCardClick(a)}
                         >
                           <div class="strip-media">
                             ${a.thumbnail_url ? p`
                                   <img
                                     src=${a.thumbnail_url}
-                                    alt=${c.label}
+                                    alt=${l.label}
                                     loading="lazy"
                                     draggable="false"
-                                    @error=${(h) => {
-        h.target.style.display = "none";
+                                    @error=${(d) => {
+        d.target.style.display = "none";
       }}
                                   />
                                 ` : p`
                                   <div
                                     class="strip-fallback"
-                                    style="background:${c.color}"
+                                    style="background:${l.color}"
                                   >
                                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                                      <path d=${c.iconPath}></path>
+                                      <path d=${l.iconPath}></path>
                                     </svg>
                                   </div>
                                 `}
@@ -5443,10 +5571,10 @@ let P = class extends I {
                                 >${this.formatShortClock(a.start)}</span
                               >
                               <span class="strip-dur"
-                                >${je(a.end - a.start)}</span
+                                >${Qe(a.end - a.start)}</span
                               >
                             </div>
-                            ${this.showCameraName ? p`<div class="strip-cam">${o}</div>` : m}
+                            ${this.showCameraName ? p`<div class="strip-cam">${o}</div>` : v}
                           </div>
                         </button>
                       `;
@@ -5461,17 +5589,17 @@ let P = class extends I {
                           @click=${() => this.scrollStripBy(1)}
                         >
                           <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d=${x.chevronRight}></path>
+                            <path d=${_.chevronRight}></path>
                           </svg>
                         </button>
-                      ` : m}
+                      ` : v}
                 </div>
               `}
       </div>
     `;
   }
 };
-P.styles = L`
+C.styles = L`
     :host {
       display: block;
     }
@@ -5932,59 +6060,59 @@ P.styles = L`
     }
   `;
 A([
-  v({ type: Boolean })
-], P.prototype, "visible", 2);
+  b({ type: Boolean })
+], C.prototype, "visible", 2);
 A([
-  v({ type: Boolean })
-], P.prototype, "listExpanded", 2);
+  b({ type: Boolean })
+], C.prototype, "listExpanded", 2);
 A([
-  v({ attribute: !1 })
-], P.prototype, "events", 2);
+  b({ attribute: !1 })
+], C.prototype, "events", 2);
 A([
-  v({ attribute: !1 })
-], P.prototype, "cameras", 2);
+  b({ attribute: !1 })
+], C.prototype, "cameras", 2);
 A([
-  v({ type: Boolean })
-], P.prototype, "showCameraName", 2);
+  b({ type: Boolean })
+], C.prototype, "showCameraName", 2);
 A([
-  v({ type: String })
-], P.prototype, "activeEventId", 2);
+  b({ type: String })
+], C.prototype, "activeEventId", 2);
 A([
-  v({ type: Boolean })
-], P.prototype, "standalone", 2);
+  b({ type: Boolean })
+], C.prototype, "standalone", 2);
 A([
-  v({ type: Boolean })
-], P.prototype, "showHeader", 2);
+  b({ type: Boolean })
+], C.prototype, "showHeader", 2);
 A([
-  v({ type: String })
-], P.prototype, "headerTitle", 2);
+  b({ type: String })
+], C.prototype, "headerTitle", 2);
 A([
-  v({ type: Number })
-], P.prototype, "maxHeightPx", 2);
+  b({ type: Number })
+], C.prototype, "maxHeightPx", 2);
 A([
-  v({ type: Number })
-], P.prototype, "maxEvents", 2);
+  b({ type: Number })
+], C.prototype, "maxEvents", 2);
 A([
-  S()
-], P.prototype, "canScrollLeft", 2);
+  $()
+], C.prototype, "canScrollLeft", 2);
 A([
-  S()
-], P.prototype, "canScrollRight", 2);
+  $()
+], C.prototype, "canScrollRight", 2);
 A([
-  S()
-], P.prototype, "isDraggingStrip", 2);
+  $()
+], C.prototype, "isDraggingStrip", 2);
 A([
-  ae(".filmstrip")
-], P.prototype, "filmstripEl", 2);
-P = A([
-  O("upt-event-drawer")
-], P);
-var rs = Object.defineProperty, ns = Object.getOwnPropertyDescriptor, et = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? ns(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+  oe(".filmstrip")
+], C.prototype, "filmstripEl", 2);
+C = A([
+  D("upt-event-drawer")
+], C);
+var xs = Object.defineProperty, _s = Object.getOwnPropertyDescriptor, ct = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? _s(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && rs(t, i, a), a;
+  return s && a && xs(t, i, a), a;
 };
-let be = class extends I {
+let ge = class extends z {
   constructor() {
     super(...arguments), this.config = {
       type: "custom:unifi-protect-events-card"
@@ -5996,7 +6124,7 @@ let be = class extends I {
   static getStubConfig(e) {
     return {
       type: "custom:unifi-protect-events-card",
-      camera: Pe(e),
+      camera: De(e),
       mode: "single",
       default_zoom: "6h",
       detections_view: "strip",
@@ -6059,7 +6187,7 @@ let be = class extends I {
     };
   }
   syncSessionAttachment() {
-    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = xe(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
       this.subscriberId,
       this.getSessionOptions(),
       () => this.requestUpdate()
@@ -6084,23 +6212,23 @@ let be = class extends I {
   }
   handleSelectEvent(e) {
     var t, i, s;
-    if ((t = this.session) == null || t.selectEvent(e), D(this.config.tap_action)) {
+    if ((t = this.session) == null || t.selectEvent(e), O(this.config.tap_action)) {
       const a = e.entity_id ?? ((s = (i = this.session) == null ? void 0 : i.getActiveCamera()) == null ? void 0 : s.entity_id) ?? this.config.camera;
-      Ke(this, a ?? void 0, "tap", {
+      nt(this, a ?? void 0, "tap", {
         tap_action: this.config.tap_action
       });
     }
   }
   render() {
-    var n, c;
-    const e = (n = this.session) == null ? void 0 : n.state, t = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [], i = (e == null ? void 0 : e.activeFilters) ?? ["all"], s = i.length === 0 || i.includes("all"), a = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G, r = (this.config.mode ?? (e == null ? void 0 : e.mode) ?? "single") === "multi" || (((c = e == null ? void 0 : e.cameras) == null ? void 0 : c.length) ?? 0) > 1;
+    var n, l;
+    const e = (n = this.session) == null ? void 0 : n.state, t = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [], i = (e == null ? void 0 : e.activeFilters) ?? ["all"], s = i.length === 0 || i.includes("all"), a = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : K, r = (this.config.mode ?? (e == null ? void 0 : e.mode) ?? "single") === "multi" || (((l = e == null ? void 0 : e.cameras) == null ? void 0 : l.length) ?? 0) > 1;
     return p`
       <ha-card class="card-shell">
         ${this.config.title ? p`
               <div class="card-header">
                 <h2 class="card-title">${this.config.title}</h2>
               </div>
-            ` : m}
+            ` : v}
         ${this.config.show_filters !== !1 ? p`
               <div
                 class="filter-strip"
@@ -6116,24 +6244,24 @@ let be = class extends I {
                   All
                 </button>
                 ${a.map((o) => {
-      const l = T[o], h = !s && i.includes(o);
+      const c = T[o], d = !s && i.includes(o);
       return p`
                     <button
                       type="button"
-                      class="chip ${h ? "active" : ""}"
-                      style="--chip-color: ${l.color}"
-                      aria-pressed=${String(h)}
+                      class="chip ${d ? "active" : ""}"
+                      style="--chip-color: ${c.color}"
+                      aria-pressed=${String(d)}
                       @click=${() => this.toggleFilter(o)}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${l.iconPath}></path>
+                        <path d=${c.iconPath}></path>
                       </svg>
-                      <span>${l.label}</span>
+                      <span>${c.label}</span>
                     </button>
                   `;
     })}
               </div>
-            ` : m}
+            ` : v}
         <upt-event-drawer
           .visible=${!0}
           .standalone=${!0}
@@ -6156,8 +6284,8 @@ let be = class extends I {
     `;
   }
 };
-be.styles = [
-  xe,
+ge.styles = [
+  _e,
   L`
       .card-header {
         display: flex;
@@ -6231,15 +6359,15 @@ be.styles = [
       }
     `
 ];
-et([
-  v({ attribute: !1 })
-], be.prototype, "hass", 2);
-et([
-  S()
-], be.prototype, "config", 2);
-be = et([
-  O("unifi-protect-events-card")
-], be);
+ct([
+  b({ attribute: !1 })
+], ge.prototype, "hass", 2);
+ct([
+  $()
+], ge.prototype, "config", 2);
+ge = ct([
+  D("unifi-protect-events-card")
+], ge);
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === "unifi-protect-events-card") || window.customCards.push({
   type: "unifi-protect-events-card",
@@ -6247,12 +6375,12 @@ window.customCards.some((e) => e.type === "unifi-protect-events-card") || window
   description: "Standalone Recent Detections filmstrip and list with overlapping event grouping, inline filters, tap actions, and sync_group support.",
   preview: !0
 });
-var os = Object.defineProperty, ls = Object.getOwnPropertyDescriptor, M = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? ls(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var Ss = Object.defineProperty, $s = Object.getOwnPropertyDescriptor, M = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? $s(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && os(t, i, a), a;
+  return s && a && Ss(t, i, a), a;
 };
-let k = class extends I {
+let k = class extends z {
   constructor() {
     super(...arguments), this.cameras = [], this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.playheadMs = Date.now(), this.nowMs = Date.now(), this.isLive = !0, this.activeZoom = "1h", this.heightPx = 150, this.dataMode = "enhanced", this.collapsed = !1, this.compact = !1, this.hoveredEvent = null, this.hoverX = 0, this.hoverY = 0, this.hoverThumbFailed = !1, this.canvasWidth = 360, this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.isActivelyDragging = !1, this.activePointers = /* @__PURE__ */ new Map(), this.gestureMode = "none", this.dragPointerId = null, this.dragStartX = 0, this.dragStartTime = 0, this.dragStartEventId = null, this.didMove = !1, this.pinchStartDist = 0, this.pinchStartSpan = 0, this.doubleTapStartY = 0, this.doubleTapStartSpan = 0, this.lastTapTime = 0, this.lastTapX = 0, this.lastTapY = 0, this.eventLookup = /* @__PURE__ */ new Map();
   }
@@ -6297,8 +6425,8 @@ let k = class extends I {
   handleWheel(e) {
     e.preventDefault();
     const t = this.viewEnd - this.viewStart, i = e.deltaY > 0 ? 1.25 : 0.8, s = Math.max(
-      ee,
-      Math.min(he, t * i)
+      te,
+      Math.min(ue, t * i)
     );
     this.emit("zoom-change", { targetSpanMs: s, anchorRatio: 0.5 });
   }
@@ -6311,10 +6439,10 @@ let k = class extends I {
     } catch {
     }
     if (this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.activePointers.size >= 2) {
-      const c = Array.from(this.activePointers.values());
+      const l = Array.from(this.activePointers.values());
       this.pinchStartDist = Math.max(
         12,
-        Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y)
+        Math.hypot(l[1].x - l[0].x, l[1].y - l[0].y)
       ), this.pinchStartSpan = this.viewEnd - this.viewStart, this.gestureMode = "pinch", this.dragPointerId = null, this.dragStartEventId = null, this.didMove = !0, this.lastTapTime = 0, this.isActivelyDragging = !1, this.hoveredEvent = null;
       return;
     }
@@ -6334,20 +6462,20 @@ let k = class extends I {
     }
     if (this.activePointers.has(e.pointerId) && this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.gestureMode === "pinch") {
       if (this.activePointers.size >= 2 && this.pinchStartDist >= 12) {
-        const n = Array.from(this.activePointers.values()), c = Math.hypot(n[1].x - n[0].x, n[1].y - n[0].y), o = this.pinchStartDist / Math.max(12, c), l = Math.max(
-          ee,
-          Math.min(he, this.pinchStartSpan * o)
+        const n = Array.from(this.activePointers.values()), l = Math.hypot(n[1].x - n[0].x, n[1].y - n[0].y), o = this.pinchStartDist / Math.max(12, l), c = Math.max(
+          te,
+          Math.min(ue, this.pinchStartSpan * o)
         );
-        this.emit("zoom-change", { targetSpanMs: l, anchorRatio: 0.5 });
+        this.emit("zoom-change", { targetSpanMs: c, anchorRatio: 0.5 });
       }
       return;
     }
     if (this.gestureMode === "double-tap-zoom" && e.pointerId === this.dragPointerId) {
       const n = e.clientY - this.doubleTapStartY;
       if (Math.abs(n) > 5 && (this.didMove = !0), !this.didMove) return;
-      const c = Math.pow(2, -n / 90), o = Math.max(
-        ee,
-        Math.min(he, this.doubleTapStartSpan * c)
+      const l = Math.pow(2, -n / 90), o = Math.max(
+        te,
+        Math.min(ue, this.doubleTapStartSpan * l)
       );
       this.emit("zoom-change", { targetSpanMs: o, anchorRatio: 0.5 });
       return;
@@ -6371,10 +6499,10 @@ let k = class extends I {
       return;
     }
     if (this.gestureMode === "double-tap-zoom" && e.pointerId === this.dragPointerId) {
-      const c = this.didMove;
-      if (this.lastTapTime = 0, this.resetGestureState(), !c) {
-        const o = this.viewEnd - this.viewStart, l = Math.max(ee, o * 0.5);
-        this.emit("zoom-change", { targetSpanMs: l, anchorRatio: 0.5 });
+      const l = this.didMove;
+      if (this.lastTapTime = 0, this.resetGestureState(), !l) {
+        const o = this.viewEnd - this.viewStart, c = Math.max(te, o * 0.5);
+        this.emit("zoom-change", { targetSpanMs: c, anchorRatio: 0.5 });
       }
       return;
     }
@@ -6388,16 +6516,16 @@ let k = class extends I {
       return;
     }
     if (this.lastTapTime = Date.now(), this.lastTapX = e.clientX, this.lastTapY = e.clientY, i) {
-      const c = this.eventLookup.get(i);
-      if (c) {
-        this.emit("select-event", { event: c });
+      const l = this.eventLookup.get(i);
+      if (l) {
+        this.emit("select-event", { event: l });
         return;
       }
     }
     if (!this.lanesEl) return;
     const a = this.lanesEl.getBoundingClientRect(), r = Math.max(0, Math.min(1, (e.clientX - a.left) / a.width)), n = Math.min(
       this.nowMs,
-      Math.max(0, Oi(r, this.viewStart, this.viewEnd))
+      Math.max(0, qi(r, this.viewStart, this.viewEnd))
     );
     this.emit("seek-time", { playheadMs: n, cameraId: s });
   }
@@ -6413,7 +6541,7 @@ let k = class extends I {
     "ontouchstart" in window && t !== null || this.isActivelyDragging && t !== null || (this.hoveredEvent = t, this.hoverThumbFailed = !1, this.hoverX = Math.min(window.innerWidth - 245, Math.max(12, e.clientX - 115)), this.hoverY = Math.max(12, e.clientY - 190));
   }
   handleDateOrTimeChange() {
-    const e = this.renderRoot.querySelector("#upt-jump-date"), t = this.renderRoot.querySelector("#upt-jump-time"), i = Vi(
+    const e = this.renderRoot.querySelector("#upt-jump-date"), t = this.renderRoot.querySelector("#upt-jump-time"), i = es(
       (e == null ? void 0 : e.value) ?? "",
       (t == null ? void 0 : t.value) ?? "12:00"
     );
@@ -6427,11 +6555,11 @@ let k = class extends I {
     this.collapsed || (this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.hoveredEvent = null), this.emit("toggle-collapse");
   }
   render() {
-    const e = this.getDisplayedCameras(), t = Di(this.viewStart, this.viewEnd, this.canvasWidth), i = We(this.events, this.activeFilters), s = Bt(this.nowMs, this.viewStart, this.viewEnd), a = this.isLive ? this.nowMs : this.playheadMs;
+    const e = this.getDisplayedCameras(), t = Xi(this.viewStart, this.viewEnd, this.canvasWidth), i = at(this.events, this.activeFilters), s = Jt(this.nowMs, this.viewStart, this.viewEnd), a = this.isLive ? this.nowMs : this.playheadMs;
     this.eventLookup.clear();
-    for (const h of i)
-      this.eventLookup.set(h.id, h);
-    const r = !this.compact && this.collapsed, n = this.compact ? 44 : e.length > 1 ? Math.max(54, Math.floor(this.heightPx / e.length)) : Math.max(60, Math.min(92, this.heightPx - 58)), c = Math.max(0, Math.min(100, s * 100)), o = Li(a), l = Hi(a);
+    for (const d of i)
+      this.eventLookup.set(d.id, d);
+    const r = !this.compact && this.collapsed, n = this.compact ? 44 : e.length > 1 ? Math.max(54, Math.floor(this.heightPx / e.length)) : Math.max(60, Math.min(92, this.heightPx - 58)), l = Math.max(0, Math.min(100, s * 100)), o = Qi(a), c = Ji(a);
     return p`
       <div
         class="scrubber-section ${r ? "collapsed" : ""} ${this.compact ? "compact" : ""}"
@@ -6447,7 +6575,7 @@ let k = class extends I {
                     @click=${() => this.emit("step-zoom", { direction: "out" })}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.zoomOut}></path>
+                      <path d=${_.zoomOut}></path>
                     </svg>
                   </button>
                   <button
@@ -6458,7 +6586,7 @@ let k = class extends I {
                     @click=${() => this.emit("step-zoom", { direction: "in" })}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.zoomIn}></path>
+                      <path d=${_.zoomIn}></path>
                     </svg>
                   </button>
                 ` : r ? p`
@@ -6471,7 +6599,7 @@ let k = class extends I {
                     >
                       <span>Timeline</span>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.chevronDown}></path>
+                        <path d=${_.chevronDown}></path>
                       </svg>
                     </button>
                   ` : p`
@@ -6486,7 +6614,7 @@ let k = class extends I {
                     >
                       <span>${this.activeZoom ?? "Zoom"}</span>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${x.chevronDown}></path>
+                        <path d=${_.chevronDown}></path>
                       </svg>
                     </button>
                   `}
@@ -6496,19 +6624,19 @@ let k = class extends I {
                 <button
                   type="button"
                   class="timestamp-pill"
-                  title=${`${ke(a)} — Click to expand timeline`}
+                  title=${`${Te(a)} — Click to expand timeline`}
                   @click=${this.handleToggleCollapse}
                 >
-                  ${_t(a, this.nowMs)}
+                  ${Pt(a, this.nowMs)}
                 </button>
               ` : p`
-                <div class="timestamp-pill" title=${ke(a)}>
-                  ${_t(a, this.nowMs)}
+                <div class="timestamp-pill" title=${Te(a)}>
+                  ${Pt(a, this.nowMs)}
                 </div>
               `}
 
           <div class="header-right">
-            ${this.isLive ? m : p`
+            ${this.isLive ? v : p`
                   <button
                     type="button"
                     class="live-jump-chip"
@@ -6531,11 +6659,11 @@ let k = class extends I {
     }}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.calendarClock}></path>
+                      <path d=${_.calendarClock}></path>
                     </svg>
                   </button>
-                ` : m}
-            ${this.compact ? m : p`
+                ` : v}
+            ${this.compact ? v : p`
                   <button
                     type="button"
                     class="header-pill-btn icon-only"
@@ -6546,7 +6674,7 @@ let k = class extends I {
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path
-                        d=${r ? x.chevronDown : x.chevronUp}
+                        d=${r ? _.chevronDown : _.chevronUp}
                       ></path>
                     </svg>
                   </button>
@@ -6564,19 +6692,19 @@ let k = class extends I {
                     @click=${() => this.emit("step-zoom", { direction: "out" })}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.zoomOut}></path>
+                      <path d=${_.zoomOut}></path>
                     </svg>
                   </button>
-                  ${Ht.map(
-      (h) => p`
+                  ${Yt.map(
+      (d) => p`
                       <button
                         type="button"
-                        class="sheet-btn ${this.activeZoom === h ? "active" : ""}"
+                        class="sheet-btn ${this.activeZoom === d ? "active" : ""}"
                         @click=${() => {
-        this.emit("select-zoom", { preset: h }), this.zoomMenuOpen = !1;
+        this.emit("select-zoom", { preset: d }), this.zoomMenuOpen = !1;
       }}
                       >
-                        ${h}
+                        ${d}
                       </button>
                     `
     )}
@@ -6587,12 +6715,12 @@ let k = class extends I {
                     @click=${() => this.emit("step-zoom", { direction: "in" })}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.zoomIn}></path>
+                      <path d=${_.zoomIn}></path>
                     </svg>
                   </button>
                 </div>
               </div>
-            ` : m}
+            ` : v}
 
         ${!this.compact && !r && this.jumpSheetOpen ? p`
               <div class="inline-sheet">
@@ -6649,7 +6777,7 @@ let k = class extends I {
                     id="upt-jump-time"
                     class="sheet-input"
                     type="time"
-                    .value=${l}
+                    .value=${c}
                     @change=${this.handleDateOrTimeChange}
                     aria-label="Time picker"
                   />
@@ -6662,7 +6790,7 @@ let k = class extends I {
                     @click=${() => this.shiftFocus(-1440 * 60 * 1e3)}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.chevronLeft}></path>
+                      <path d=${_.chevronLeft}></path>
                     </svg>
                     <span>Prev Day</span>
                   </button>
@@ -6674,23 +6802,23 @@ let k = class extends I {
                   >
                     <span>Next Day</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${x.chevronRight}></path>
+                      <path d=${_.chevronRight}></path>
                     </svg>
                   </button>
                 </div>
               </div>
-            ` : m}
+            ` : v}
 
-        ${r ? m : p`
+        ${r ? v : p`
               <div class="timeline-well">
                 <div class="axis-row">
                   ${t.map(
-      (h) => p`
+      (d) => p`
                       <div
-                        class="tick ${h.major ? "major" : ""}"
-                        style="left: ${(h.ratio * 100).toFixed(4)}%"
+                        class="tick ${d.major ? "major" : ""}"
+                        style="left: ${(d.ratio * 100).toFixed(4)}%"
                       >
-                        ${h.label ? p`<span class="tick-label">${h.label}</span>` : m}
+                        ${d.label ? p`<span class="tick-label">${d.label}</span>` : v}
                       </div>
                     `
     )}
@@ -6706,67 +6834,67 @@ let k = class extends I {
                   @pointercancel=${this.handlePointerCancel}
                   @lostpointercapture=${this.handleLostPointerCapture}
                 >
-                  ${e.map((h) => {
-      const d = i.filter(
-        (g) => g.camera_id === h.camera_id || g.entity_id === h.entity_id
-      ), u = ki(
-        d,
+                  ${e.map((d) => {
+      const h = i.filter(
+        (f) => f.camera_id === d.camera_id || f.entity_id === d.entity_id
+      ), m = Hi(
+        h,
         this.activeFilters,
         this.viewStart,
         this.viewEnd,
         this.canvasWidth
-      ), f = e.length > 1, w = u.length > 4;
+      ), u = e.length > 1, x = m.length > 4;
       return p`
                       <div
-                        class="lane ${f ? "has-badge" : ""} ${h.camera_id === this.activeCameraId && e.length > 1 ? "focused" : ""}"
-                        data-camera-id=${h.camera_id}
+                        class="lane ${u ? "has-badge" : ""} ${d.camera_id === this.activeCameraId && e.length > 1 ? "focused" : ""}"
+                        data-camera-id=${d.camera_id}
                         style="min-height: ${n}px"
                       >
-                        ${f ? p`
+                        ${u ? p`
                               <div class="lane-label">
                                 <span
-                                  class="lane-dot ${h.is_connected ? "" : "offline"}"
+                                  class="lane-dot ${d.is_connected ? "" : "offline"}"
                                 ></span>
-                                <span>${h.name}</span>
+                                <span>${d.name}</span>
                               </div>
-                            ` : m}
+                            ` : v}
 
-                        ${this.dataMode === "enhanced" && h.is_recording ? p`<div
+                        ${this.dataMode === "enhanced" && d.is_recording ? p`<div
                               class="recording-bar"
-                              style="width: ${c.toFixed(2)}%"
-                            ></div>` : m}
+                              style="width: ${l.toFixed(2)}%"
+                            ></div>` : v}
 
                         <div class="track-stack">
-                          ${u.map((g) => {
-        const _ = T[g.type] ?? T.motion, C = g.hasIcons ? w ? 14 : 16 : w ? 5 : 7;
+                          ${m.map((f) => {
+        const g = T[f.type] ?? T.motion, P = f.hasIcons ? x ? 14 : 16 : x ? 5 : 7;
         return p`
                               <div
                                 class="detection-track"
-                                style="height: ${C}px"
-                                data-track-type=${g.type}
+                                style="height: ${P}px"
+                                data-track-type=${f.type}
                               >
-                                ${g.segments.map((E) => {
-          const Q = E.event.id === this.activeEventId;
+                                ${f.segments.map((E) => {
+          const N = E.event.id === this.activeEventId;
           return p`
                                     <div
-                                      class="event-bar ${Q ? "active" : ""}"
+                                      class="event-bar ${N ? "active" : ""}"
                                       data-event-id=${E.event.id}
                                       style="left: ${E.leftPct.toFixed(
             3
           )}%; width: max(3px, ${E.widthPct.toFixed(
             3
-          )}%); background: ${_.color}; --bar-color: ${_.color};"
-                                      @mousemove=${(ne) => this.handleEventHover(ne, E.event)}
-                                      @mouseleave=${(ne) => this.handleEventHover(ne, null)}
+          )}%); background: ${g.color}; --bar-color: ${g.color};"
+                                      @mousemove=${(J) => this.handleEventHover(J, E.event)}
+                                      @mouseleave=${(J) => this.handleEventHover(J, null)}
                                     >
                                       ${E.showIcon ? p`
                                             <svg
                                               viewBox="0 0 24 24"
                                               aria-hidden="true"
                                             >
-                                              <path d=${_.iconPath}></path>
+                                              <path d=${g.iconPath}></path>
                                             </svg>
-                                          ` : m}
+                                          ` : v}
                                     </div>
                                   `;
         })}
@@ -6778,15 +6906,15 @@ let k = class extends I {
                     `;
     })}
 
-                  ${c < 100 ? p`<div
+                  ${l < 100 ? p`<div
                         class="future-shade"
-                        style="left: ${c.toFixed(3)}%"
-                      ></div>` : m}
+                        style="left: ${l.toFixed(3)}%"
+                      ></div>` : v}
 
                   ${s >= 0 && s <= 1 ? p`<div
                         class="now-marker"
                         style="left: ${(s * 100).toFixed(3)}%"
-                      ></div>` : m}
+                      ></div>` : v}
                 </div>
 
                 <div class="center-needle">
@@ -6796,11 +6924,11 @@ let k = class extends I {
             `}
       </div>
 
-      ${!this.collapsed && this.hoveredEvent ? this.renderHoverTooltip(this.hoveredEvent) : m}
+      ${!this.collapsed && this.hoveredEvent ? this.renderHoverTooltip(this.hoveredEvent) : v}
     `;
   }
   renderHoverTooltip(e) {
-    const t = re(e);
+    const t = le(e);
     return p`
       <div class="tooltip" style="left:${this.hoverX}px; top:${this.hoverY}px;">
         ${e.thumbnail_url && !this.hoverThumbFailed ? p`
@@ -6811,10 +6939,10 @@ let k = class extends I {
       this.hoverThumbFailed = !0;
     }}
               />
-            ` : m}
+            ` : v}
         <div class="tooltip-body">
-          <strong>${ke(e.start)}</strong>
-          <span>Duration: ${je(e.end - e.start)}</span>
+          <strong>${Te(e.start)}</strong>
+          <span>Duration: ${Qe(e.end - e.start)}</span>
           <div class="tooltip-badges">
             ${t.map((i) => {
       const s = T[i] ?? T.motion;
@@ -7362,89 +7490,89 @@ k.styles = L`
     }
   `;
 M([
-  v({ attribute: !1 })
+  b({ attribute: !1 })
 ], k.prototype, "cameras", 2);
 M([
-  v({ type: String })
+  b({ type: String })
 ], k.prototype, "activeCameraId", 2);
 M([
-  v({ type: String })
+  b({ type: String })
 ], k.prototype, "mode", 2);
 M([
-  v({ attribute: !1 })
+  b({ attribute: !1 })
 ], k.prototype, "events", 2);
 M([
-  v({ attribute: !1 })
+  b({ attribute: !1 })
 ], k.prototype, "activeFilters", 2);
 M([
-  v({ type: String })
+  b({ type: String })
 ], k.prototype, "activeEventId", 2);
 M([
-  v({ type: Number })
+  b({ type: Number })
 ], k.prototype, "viewStart", 2);
 M([
-  v({ type: Number })
+  b({ type: Number })
 ], k.prototype, "viewEnd", 2);
 M([
-  v({ type: Number })
+  b({ type: Number })
 ], k.prototype, "playheadMs", 2);
 M([
-  v({ type: Number })
+  b({ type: Number })
 ], k.prototype, "nowMs", 2);
 M([
-  v({ type: Boolean })
+  b({ type: Boolean })
 ], k.prototype, "isLive", 2);
 M([
-  v({ type: String })
+  b({ type: String })
 ], k.prototype, "activeZoom", 2);
 M([
-  v({ type: Number })
+  b({ type: Number })
 ], k.prototype, "heightPx", 2);
 M([
-  v({ type: String })
+  b({ type: String })
 ], k.prototype, "dataMode", 2);
 M([
-  v({ type: Boolean })
+  b({ type: Boolean })
 ], k.prototype, "collapsed", 2);
 M([
-  v({ type: Boolean })
+  b({ type: Boolean })
 ], k.prototype, "compact", 2);
 M([
-  S()
+  $()
 ], k.prototype, "hoveredEvent", 2);
 M([
-  S()
+  $()
 ], k.prototype, "hoverX", 2);
 M([
-  S()
+  $()
 ], k.prototype, "hoverY", 2);
 M([
-  S()
+  $()
 ], k.prototype, "hoverThumbFailed", 2);
 M([
-  S()
+  $()
 ], k.prototype, "canvasWidth", 2);
 M([
-  S()
+  $()
 ], k.prototype, "zoomMenuOpen", 2);
 M([
-  S()
+  $()
 ], k.prototype, "jumpSheetOpen", 2);
 M([
-  S()
+  $()
 ], k.prototype, "isActivelyDragging", 2);
 M([
-  ae(".lanes-area")
+  oe(".lanes-area")
 ], k.prototype, "lanesEl", 2);
 k = M([
-  O("upt-timeline-canvas")
+  D("upt-timeline-canvas")
 ], k);
-var cs = Object.defineProperty, ds = Object.getOwnPropertyDescriptor, tt = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? ds(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+var ks = Object.defineProperty, Ms = Object.getOwnPropertyDescriptor, dt = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Ms(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && cs(t, i, a), a;
+  return s && a && ks(t, i, a), a;
 };
-let ge = class extends I {
+let ye = class extends z {
   constructor() {
     super(...arguments), this.config = {
       type: "custom:unifi-protect-scrubber-card"
@@ -7456,7 +7584,7 @@ let ge = class extends I {
   static getStubConfig(e) {
     return {
       type: "custom:unifi-protect-scrubber-card",
-      camera: Pe(e),
+      camera: De(e),
       mode: "single",
       default_zoom: "1h",
       timeline_height: 150,
@@ -7515,7 +7643,7 @@ let ge = class extends I {
     };
   }
   syncSessionAttachment() {
-    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = xe(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
       this.subscriberId,
       this.getSessionOptions(),
       () => this.requestUpdate()
@@ -7534,7 +7662,7 @@ let ge = class extends I {
               <div class="card-header">
                 <h2 class="card-title">${this.config.title}</h2>
               </div>
-            ` : m}
+            ` : v}
         <upt-timeline-canvas
           .cameras=${(e == null ? void 0 : e.cameras) ?? []}
           .activeCameraId=${(t == null ? void 0 : t.camera_id) ?? ""}
@@ -7596,8 +7724,8 @@ let ge = class extends I {
     `;
   }
 };
-ge.styles = [
-  xe,
+ye.styles = [
+  _e,
   L`
       .card-header {
         display: flex;
@@ -7614,15 +7742,15 @@ ge.styles = [
       }
     `
 ];
-tt([
-  v({ attribute: !1 })
-], ge.prototype, "hass", 2);
-tt([
-  S()
-], ge.prototype, "config", 2);
-ge = tt([
-  O("unifi-protect-scrubber-card")
-], ge);
+dt([
+  b({ attribute: !1 })
+], ye.prototype, "hass", 2);
+dt([
+  $()
+], ye.prototype, "config", 2);
+ye = dt([
+  D("unifi-protect-scrubber-card")
+], ye);
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === "unifi-protect-scrubber-card") || window.customCards.push({
   type: "unifi-protect-scrubber-card",
@@ -7630,12 +7758,117 @@ window.customCards.some((e) => e.type === "unifi-protect-scrubber-card") || wind
   description: "Standalone center-locked timeline scrubber with multi-track detections, zoom/jump sheets, and sync_group support.",
   preview: !0
 });
-var hs = Object.defineProperty, Ae = (e, t, i, s) => {
+const ti = "upt_recent_sync_groups", Ts = 30, Cs = 25, Es = /* @__PURE__ */ new Set([
+  "lovelace",
+  "config",
+  "developer-tools",
+  "hacs",
+  "media-browser",
+  "history",
+  "logbook",
+  "map",
+  "energy",
+  "profile"
+]);
+function ht(e) {
+  const t = /* @__PURE__ */ new Set();
+  for (const i of e) {
+    if (typeof i != "string") continue;
+    const s = i.trim();
+    s && t.add(s);
+  }
+  return Array.from(t).sort((i, s) => i.localeCompare(s));
+}
+function Ps(e) {
+  const t = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new WeakSet(), s = (a, r) => {
+    if (r > Cs || !a || typeof a != "object" || i.has(a))
+      return;
+    if (i.add(a), Array.isArray(a)) {
+      for (const l of a)
+        s(l, r + 1);
+      return;
+    }
+    const n = a;
+    if (typeof n.type == "string" && n.type.startsWith("custom:unifi-protect-") && typeof n.sync_group == "string") {
+      const l = n.sync_group.trim();
+      l && t.add(l);
+    }
+    for (const l of Object.values(n))
+      l && typeof l == "object" && s(l, r + 1);
+  };
+  return s(e, 0), Array.from(t).sort((a, r) => a.localeCompare(r));
+}
+function ii() {
+  var e;
+  try {
+    const t = (e = globalThis.localStorage) == null ? void 0 : e.getItem(ti);
+    if (!t) return [];
+    const i = JSON.parse(t);
+    return Array.isArray(i) ? ht(i.filter((s) => typeof s == "string")) : [];
+  } catch {
+    return [];
+  }
+}
+function As(e) {
+  var i;
+  const t = e == null ? void 0 : e.trim();
+  if (t)
+    try {
+      const s = ii().filter((r) => r !== t), a = [t, ...s].slice(0, Ts);
+      (i = globalThis.localStorage) == null || i.setItem(
+        ti,
+        JSON.stringify(a)
+      );
+    } catch {
+    }
+}
+function Is(e) {
+  const i = (typeof window < "u" ? window.location.pathname : "").split("/").filter(Boolean);
+  if (i.length === 0) return null;
+  const s = i[0];
+  return Es.has(s) ? null : s;
+}
+async function zs(e, t) {
+  const i = /* @__PURE__ */ new Set();
+  for (const a of ps())
+    i.add(a);
+  for (const a of ii())
+    i.add(a);
+  const s = t == null ? void 0 : t.trim();
+  if (s && i.add(s), e != null && e.callWS) {
+    const a = Is();
+    let r = null;
+    try {
+      r = await e.callWS({ type: "lovelace/config", url_path: a });
+    } catch {
+      if (a !== null)
+        try {
+          r = await e.callWS({ type: "lovelace/config", url_path: null });
+        } catch {
+          r = null;
+        }
+    }
+    if (r)
+      for (const n of Ps(r))
+        i.add(n);
+  }
+  return ht(i);
+}
+function Se(e) {
+  return {
+    select: {
+      mode: "dropdown",
+      custom_value: !0,
+      options: ht(e).map((i) => ({ value: i, label: i }))
+    }
+  };
+}
+var Ds = Object.defineProperty, $e = (e, t, i, s) => {
   for (var a = void 0, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = n(t, i, a) || a);
-  return a && hs(t, i, a), a;
+  return a && Ds(t, i, a), a;
 };
-function ps(e, t) {
+function Os(e, t) {
   const i = (e == null ? void 0 : e.entities) ?? {};
   if (Object.keys(i).some(
     (a) => {
@@ -7650,11 +7883,11 @@ function ps(e, t) {
   if (t && t.length > 0) {
     const a = (e == null ? void 0 : e.states) ?? {}, r = [];
     for (const n of t) {
-      const c = [
+      const l = [
         ...n.entity_id ? [n.entity_id] : [],
         ...n.entity_ids ?? []
       ];
-      for (const o of c)
+      for (const o of l)
         o && o in a && !r.includes(o) && r.push(o);
     }
     return r.length > 0 ? {
@@ -7698,9 +7931,9 @@ function H(e, t) {
     }
   };
 }
-let le = null;
-async function us() {
-  return typeof customElements > "u" ? !1 : customElements.get("ha-form") ? !0 : le || (le = (async () => {
+let de = null;
+async function Fs() {
+  return typeof customElements > "u" ? !1 : customElements.get("ha-form") ? !0 : de || (de = (async () => {
     var t, i, s;
     try {
       const a = await ((t = window.loadCardHelpers) == null ? void 0 : t.call(window));
@@ -7711,10 +7944,10 @@ async function us() {
     } catch {
     }
     const e = !!customElements.get("ha-form");
-    return e || (le = null), e;
-  })(), le);
+    return e || (de = null), e;
+  })(), de);
 }
-const it = [
+const pt = [
   { value: "person", label: "Person" },
   { value: "vehicle", label: "Vehicle" },
   { value: "animal", label: "Animal" },
@@ -7724,38 +7957,36 @@ const it = [
   { value: "ring", label: "Ring" },
   { value: "motion", label: "Motion" },
   { value: "audio", label: "Audio" }
-], st = [
+], ut = [
   { value: "24h", label: "24h" },
   { value: "6h", label: "6h" },
   { value: "1h", label: "1h" },
   { value: "15m", label: "15m" },
   { value: "5m", label: "5m" }
-], jt = [
+], si = [
   { value: "16:9", label: "16:9 (Widescreen)" },
   { value: "4:3", label: "4:3 (Standard)" },
   { value: "1:1", label: "1:1 (Square)" },
   { value: "21:9", label: "21:9 (Ultrawide)" },
   { value: "auto", label: "Auto (Fill container)" }
-], at = [
+], mt = [
   { value: "auto", label: "Auto (Low/Med scrub, High play)" },
   { value: "high", label: "High" },
   { value: "medium", label: "Medium" },
   { value: "low", label: "Low" }
-], rt = [
+], Le = [
   { value: "single", label: "Single Camera" },
   { value: "multi", label: "Multi-Camera Stacked Lanes" }
-], Zt = [
-  { value: "auto", label: "Auto (Hover / Tap)" },
-  { value: "always", label: "Always visible" },
-  { value: "never", label: "Never" }
-], Yt = [
-  { value: "full", label: "Full toolbar" },
-  { value: "minimal", label: "Minimal corner icons" },
-  { value: "none", label: "None" }
-], qt = [
-  { value: "none", label: "Hide all" },
-  { value: "minimal", label: "Minimal corner icons" }
-], ms = [
+], Ie = [
+  { value: "camera_name", label: "Camera name" },
+  { value: "live_badge", label: "Status badge (LIVE / PLAYBACK)" },
+  { value: "last_event", label: "Last event pill" },
+  { value: "audio", label: "Audio (Mute / Unmute)" },
+  { value: "fullscreen", label: "Fullscreen" },
+  { value: "zoom", label: "Zoom button" },
+  { value: "speed", label: "Playback speed" },
+  { value: "download", label: "Download clip" }
+], ai = "Double-tap action is configured and will override inline double-tap zoom. Pinch-to-zoom still works on the card, and double-tap zoom remains available in fullscreen.", Ls = [
   { value: "none", label: "No action" },
   { value: "navigate", label: "Navigate (supports Bubble Card #popup)" },
   { value: "more-info", label: "More info" },
@@ -7763,23 +7994,39 @@ const it = [
   { value: "perform-action", label: "Perform action / Service" },
   { value: "toggle", label: "Toggle" },
   { value: "assist", label: "Assist" }
-], ot = class ot extends I {
+], ft = class ft extends z {
   constructor(t) {
-    super(), this._haFormReady = !1, this._protectCameras = [], this._probedStatus = !1, this.computeLabel = (i) => i.name ? this.getLabel(i.name) : "", this.computeHelper = (i) => i.name ? this.getHelper(i.name) : void 0, this.handleHaFormValueChanged = (i) => {
+    super(), this._haFormReady = !1, this._protectCameras = [], this._syncGroups = [], this._probedStatus = !1, this._loadedSyncGroups = !1, this.computeLabel = (i) => i.name ? this.getLabel(i.name) : "", this.computeHelper = (i) => i.name ? this.getHelper(i.name) : void 0, this.handleHaFormValueChanged = (i) => {
       !i.detail || typeof i.detail.value != "object" || this.emitConfigValues(i.detail.value);
     }, this._config = { type: t };
   }
+  mergeSyncGroup(t) {
+    const i = t == null ? void 0 : t.trim();
+    !i || this._syncGroups.includes(i) || (this._syncGroups = [...this._syncGroups, i].sort(
+      (s, a) => s.localeCompare(a)
+    ));
+  }
   setConfig(t) {
     this._config = { ...t };
+    const i = t.sync_group;
+    typeof i == "string" && i.trim() && this.mergeSyncGroup(i);
   }
   connectedCallback() {
     super.connectedCallback(), this.initEditor();
   }
   updated(t) {
-    t.has("hass") && this.hass && !this._probedStatus && this.probeProtectStatus();
+    t.has("hass") && this.hass && (this._probedStatus || this.probeProtectStatus(), this._loadedSyncGroups || this.refreshSyncGroups());
   }
   async initEditor() {
-    this._haFormReady = await us(), this.hass && !this._probedStatus && await this.probeProtectStatus();
+    this._haFormReady = await Fs(), this.refreshSyncGroups(), this.hass && !this._probedStatus && await this.probeProtectStatus();
+  }
+  async refreshSyncGroups() {
+    this.hass && (this._loadedSyncGroups = !0);
+    const t = this._config.sync_group, i = await zs(this.hass, t);
+    if (i.length > 0) {
+      const s = /* @__PURE__ */ new Set([...this._syncGroups, ...i]);
+      this._syncGroups = Array.from(s).sort((a, r) => a.localeCompare(r));
+    }
   }
   async probeProtectStatus() {
     if (!(!this.hass || this._probedStatus)) {
@@ -7795,12 +8042,19 @@ const it = [
   }
   getHelper(t) {
   }
+  getWarnings(t) {
+    return [];
+  }
   emitConfigValues(t) {
     const i = {
       ...this._config,
       ...t,
       type: this._config.type
     };
+    if (typeof i.sync_group == "string") {
+      const s = i.sync_group.trim();
+      s ? (i.sync_group = s, As(s), this.mergeSyncGroup(s)) : delete i.sync_group;
+    }
     for (const [s, a] of Object.entries(i))
       s !== "type" && (a === void 0 || a === "") && delete i[s];
     JSON.stringify(i) !== JSON.stringify(this._config) && (this._config = i, this.dispatchEvent(
@@ -7814,20 +8068,20 @@ const it = [
   getFallbackCameraOptions(t) {
     var r, n;
     const i = ((r = this.hass) == null ? void 0 : r.states) ?? {}, s = ((n = this.hass) == null ? void 0 : n.entities) ?? {};
-    return t.kind === "select_camera_id" ? t.options : t.kind === "entity_include" ? t.includeEntities.map((c) => {
-      var o, l;
+    return t.kind === "select_camera_id" ? t.options : t.kind === "entity_include" ? t.includeEntities.map((l) => {
+      var o, c;
       return {
-        value: c,
-        label: String(((l = (o = i[c]) == null ? void 0 : o.attributes) == null ? void 0 : l.friendly_name) ?? c)
+        value: l,
+        label: String(((c = (o = i[l]) == null ? void 0 : o.attributes) == null ? void 0 : c.friendly_name) ?? l)
       };
-    }) : Object.keys(i).filter((c) => {
+    }) : Object.keys(i).filter((l) => {
       var o;
-      return c.startsWith("camera.") ? t.kind === "entity_integration" ? ((o = s[c]) == null ? void 0 : o.platform) === "unifiprotect" : !0 : !1;
-    }).sort().map((c) => {
-      var o, l;
+      return l.startsWith("camera.") ? t.kind === "entity_integration" ? ((o = s[l]) == null ? void 0 : o.platform) === "unifiprotect" : !0 : !1;
+    }).sort().map((l) => {
+      var o, c;
       return {
-        value: c,
-        label: String(((l = (o = i[c]) == null ? void 0 : o.attributes) == null ? void 0 : l.friendly_name) ?? c)
+        value: l,
+        label: String(((c = (o = i[l]) == null ? void 0 : o.attributes) == null ? void 0 : c.friendly_name) ?? l)
       };
     });
   }
@@ -7836,7 +8090,7 @@ const it = [
       return p`
         <div class="fallback-grid">
           ${t.schema.map(
-        (d) => this.renderFallbackField(d, i, s)
+        (h) => this.renderFallbackField(h, i, s)
       )}
         </div>
       `;
@@ -7846,230 +8100,258 @@ const it = [
           <summary>${t.title}</summary>
           <div class="fallback-expand-body">
             ${t.schema.map(
-        (d) => this.renderFallbackField(d, i, s)
+        (h) => this.renderFallbackField(h, i, s)
       )}
           </div>
         </details>
       `;
-    const a = t, r = a.name, n = a.selector, c = this.getLabel(r), o = this.getHelper(r), l = i[r], h = (d) => {
-      this.emitConfigValues({ ...i, [r]: d });
+    const a = t, r = a.name, n = a.selector, l = this.getLabel(r), o = this.getHelper(r), c = i[r], d = (h) => {
+      this.emitConfigValues({ ...i, [r]: h });
     };
     if ("boolean" in n)
       return p`
         <div class="field">
           <div class="bool-row">
-            <label for="f-${r}">${c}</label>
+            <label for="f-${r}">${l}</label>
             <input
               id="f-${r}"
               type="checkbox"
-              .checked=${!!l}
-              @change=${(d) => h(d.target.checked)}
+              .checked=${!!c}
+              @change=${(h) => d(h.target.checked)}
             />
           </div>
-          ${o ? p`<span class="helper">${o}</span>` : m}
+          ${o ? p`<span class="helper">${o}</span>` : v}
         </div>
       `;
     if ("entity" in n) {
-      const d = n.entity, u = this.getFallbackCameraOptions(s);
-      if (d.multiple) {
-        const f = new Set(Array.isArray(l) ? l : []);
+      const h = n.entity, m = this.getFallbackCameraOptions(s);
+      if (h.multiple) {
+        const u = new Set(Array.isArray(c) ? c : []);
         return p`
           <div class="field">
-            <label>${c}</label>
+            <label>${l}</label>
             <div class="check-grid">
-              ${u.map(
-          (w) => p`
+              ${m.map(
+          (x) => p`
                   <label class="check-item">
                     <input
                       type="checkbox"
-                      .checked=${f.has(w.value)}
-                      @change=${(g) => {
-            const _ = new Set(f);
-            g.target.checked ? _.add(w.value) : _.delete(w.value), h(Array.from(_));
+                      .checked=${u.has(x.value)}
+                      @change=${(f) => {
+            const g = new Set(u);
+            f.target.checked ? g.add(x.value) : g.delete(x.value), d(Array.from(g));
           }}
                     />
-                    <span>${w.label}</span>
+                    <span>${x.label}</span>
                   </label>
                 `
         )}
             </div>
-            ${o ? p`<span class="helper">${o}</span>` : m}
+            ${o ? p`<span class="helper">${o}</span>` : v}
           </div>
         `;
       }
       return p`
         <div class="field">
-          <label for="f-${r}">${c}</label>
+          <label for="f-${r}">${l}</label>
           <select
             id="f-${r}"
-            .value=${String(l ?? "")}
-            @change=${(f) => h(f.target.value)}
+            .value=${String(c ?? "")}
+            @change=${(u) => d(u.target.value)}
           >
             <option value="">Auto-select UniFi camera</option>
-            ${u.map(
-        (f) => p`
-                <option value=${f.value} ?selected=${l === f.value}>
-                  ${f.label} (${f.value})
+            ${m.map(
+        (u) => p`
+                <option value=${u.value} ?selected=${c === u.value}>
+                  ${u.label} (${u.value})
                 </option>
               `
       )}
           </select>
-          ${o ? p`<span class="helper">${o}</span>` : m}
+          ${o ? p`<span class="helper">${o}</span>` : v}
         </div>
       `;
     }
     if ("select" in n) {
-      const d = n.select, u = d.options ?? [];
-      if (d.multiple) {
-        const f = new Set(Array.isArray(l) ? l : []);
+      const h = n.select, m = h.options ?? [];
+      if (h.multiple) {
+        const u = new Set(Array.isArray(c) ? c : []);
         return p`
           <div class="field">
-            <label>${c}</label>
+            <label>${l}</label>
             <div class="check-grid">
-              ${u.map(
-          (w) => p`
+              ${m.map(
+          (x) => p`
                   <label class="check-item">
                     <input
                       type="checkbox"
-                      .checked=${f.has(w.value)}
-                      @change=${(g) => {
-            const _ = new Set(f);
-            g.target.checked ? _.add(w.value) : _.delete(w.value), h(Array.from(_));
+                      .checked=${u.has(x.value)}
+                      @change=${(f) => {
+            const g = new Set(u);
+            f.target.checked ? g.add(x.value) : g.delete(x.value), d(Array.from(g));
           }}
                     />
-                    <span>${w.label}</span>
+                    <span>${x.label}</span>
                   </label>
                 `
         )}
             </div>
-            ${o ? p`<span class="helper">${o}</span>` : m}
+            ${o ? p`<span class="helper">${o}</span>` : v}
           </div>
         `;
       }
-      return p`
+      return h.custom_value ? p`
+          <div class="field">
+            <label for="f-${r}">${l}</label>
+            <input
+              id="f-${r}"
+              type="text"
+              list="dl-${r}"
+              placeholder="Select existing or type a new group"
+              .value=${String(c ?? "")}
+              @change=${(u) => d(u.target.value)}
+            />
+            <datalist id="dl-${r}">
+              ${m.map(
+        (u) => p`<option value=${u.value}>${u.label}</option>`
+      )}
+            </datalist>
+            ${o ? p`<span class="helper">${o}</span>` : v}
+          </div>
+        ` : p`
         <div class="field">
-          <label for="f-${r}">${c}</label>
+          <label for="f-${r}">${l}</label>
           <select
             id="f-${r}"
-            .value=${String(l ?? "")}
-            @change=${(f) => h(f.target.value)}
+            .value=${String(c ?? "")}
+            @change=${(u) => d(u.target.value)}
           >
-            ${u.map(
-        (f) => p`
-                <option value=${f.value} ?selected=${l === f.value}>
-                  ${f.label}
+            ${m.map(
+        (u) => p`
+                <option value=${u.value} ?selected=${c === u.value}>
+                  ${u.label}
                 </option>
               `
       )}
           </select>
-          ${o ? p`<span class="helper">${o}</span>` : m}
+          ${o ? p`<span class="helper">${o}</span>` : v}
         </div>
       `;
     }
     if ("number" in n) {
-      const d = n.number;
+      const h = n.number;
       return p`
         <div class="field">
-          <label for="f-${r}">${c}</label>
+          <label for="f-${r}">${l}</label>
           <input
             id="f-${r}"
             type="number"
-            min=${d.min ?? m}
-            max=${d.max ?? m}
-            step=${d.step ?? 1}
-            .value=${l !== void 0 ? String(l) : ""}
-            @change=${(u) => {
-        const f = u.target.value;
-        h(f === "" ? void 0 : Number(f));
+            min=${h.min ?? v}
+            max=${h.max ?? v}
+            step=${h.step ?? 1}
+            .value=${c !== void 0 ? String(c) : ""}
+            @change=${(m) => {
+        const u = m.target.value;
+        d(u === "" ? void 0 : Number(u));
       }}
           />
-          ${o ? p`<span class="helper">${o}</span>` : m}
+          ${o ? p`<span class="helper">${o}</span>` : v}
         </div>
       `;
     }
     if ("ui_action" in n) {
-      const d = l ?? { action: "none" }, u = d.action ?? "none";
+      const h = c ?? { action: "none" }, m = h.action ?? "none";
       return p`
         <div class="field">
-          <label>${c}</label>
+          <label>${l}</label>
           <div class="action-box">
             <select
-              .value=${u}
-              @change=${(f) => {
-        const w = f.target.value;
-        h(
-          w === "none" ? void 0 : { action: w }
+              .value=${m}
+              @change=${(u) => {
+        const x = u.target.value;
+        d(
+          x === "none" ? void 0 : { action: x }
         );
       }}
             >
-              ${ms.map(
-        (f) => p`
-                  <option value=${f.value} ?selected=${u === f.value}>
-                    ${f.label}
+              ${Ls.map(
+        (u) => p`
+                  <option value=${u.value} ?selected=${m === u.value}>
+                    ${u.label}
                   </option>
                 `
       )}
             </select>
-            ${u === "navigate" ? p`
+            ${m === "navigate" ? p`
                   <input
                     type="text"
                     placeholder="#popup-hash or /lovelace/cameras"
-                    .value=${d.navigation_path ?? ""}
-                    @change=${(f) => h({
-        ...d,
+                    .value=${h.navigation_path ?? ""}
+                    @change=${(u) => d({
+        ...h,
         action: "navigate",
-        navigation_path: f.target.value
+        navigation_path: u.target.value
       })}
                   />
-                ` : m}
-            ${u === "url" ? p`
+                ` : v}
+            ${m === "url" ? p`
                   <input
                     type="text"
                     placeholder="https://..."
-                    .value=${d.url_path ?? ""}
-                    @change=${(f) => h({
-        ...d,
+                    .value=${h.url_path ?? ""}
+                    @change=${(u) => d({
+        ...h,
         action: "url",
-        url_path: f.target.value
+        url_path: u.target.value
       })}
                   />
-                ` : m}
-            ${u === "perform-action" || u === "call-service" ? p`
+                ` : v}
+            ${m === "perform-action" || m === "call-service" ? p`
                   <input
                     type="text"
                     placeholder="light.toggle"
-                    .value=${d.perform_action ?? d.service ?? ""}
-                    @change=${(f) => h({
-        ...d,
+                    .value=${h.perform_action ?? h.service ?? ""}
+                    @change=${(u) => d({
+        ...h,
         action: "perform-action",
-        perform_action: f.target.value
+        perform_action: u.target.value
       })}
                   />
-                ` : m}
+                ` : v}
           </div>
-          ${o ? p`<span class="helper">${o}</span>` : m}
+          ${o ? p`<span class="helper">${o}</span>` : v}
         </div>
       `;
     }
     return p`
       <div class="field">
-        <label for="f-${r}">${c}</label>
+        <label for="f-${r}">${l}</label>
         <input
           id="f-${r}"
           type="text"
-          .value=${String(l ?? "")}
-          @change=${(d) => h(d.target.value)}
+          .value=${String(c ?? "")}
+          @change=${(h) => d(h.target.value)}
         />
-        ${o ? p`<span class="helper">${o}</span>` : m}
+        ${o ? p`<span class="helper">${o}</span>` : v}
       </div>
     `;
   }
   render() {
-    const t = ps(
+    const t = Os(
       this.hass,
       this._protectCameras
-    ), i = this.getSchema(this._config, t), s = this.getFormData(this._config);
+    ), i = this.getSchema(this._config, t, this._syncGroups), s = this.getFormData(this._config), r = this.getWarnings(this._config).map(
+      (n) => p`
+        <div class="editor-warning" role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${_.alertCircle}></path>
+          </svg>
+          <span>${n}</span>
+        </div>
+      `
+    );
     return this._haFormReady ? p`
+        ${r}
         <ha-form
           .hass=${this.hass}
           .data=${s}
@@ -8083,14 +8365,15 @@ const it = [
         <div class="preview-note">
           Native Home Assistant &lt;ha-form&gt; preview fallback (uses HA form automatically inside Home Assistant).
         </div>
+        ${r}
         ${i.map(
-      (a) => this.renderFallbackField(a, s, t)
+      (n) => this.renderFallbackField(n, s, t)
     )}
       </div>
     `;
   }
 };
-ot.styles = L`
+ft.styles = L`
     :host {
       display: block;
       color: var(--primary-text-color, inherit);
@@ -8206,29 +8489,54 @@ ot.styles = L`
       color: var(--secondary-text-color, #6b7280);
       padding-bottom: 4px;
     }
+
+    .editor-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--primary-text-color, #78350f);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .editor-warning svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: #d97706;
+      margin-top: 1px;
+    }
   `;
-let F = ot;
-Ae([
-  v({ attribute: !1 })
+let F = ft;
+$e([
+  b({ attribute: !1 })
 ], F.prototype, "hass");
-Ae([
-  S()
+$e([
+  $()
 ], F.prototype, "_config");
-Ae([
-  S()
+$e([
+  $()
 ], F.prototype, "_haFormReady");
-Ae([
-  S()
+$e([
+  $()
 ], F.prototype, "_protectCameras");
-var fs = Object.getOwnPropertyDescriptor, vs = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? fs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+$e([
+  $()
+], F.prototype, "_syncGroups");
+var Hs = Object.getOwnPropertyDescriptor, Ns = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Hs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = n(a) || a);
   return a;
 };
-const bs = [
+const Vs = [
   { value: "strip", label: "Strip (Horizontal Filmstrip)" },
   { value: "list", label: "List (Vertical Drawer)" }
-], gs = {
+], Rs = {
   mode: "View mode",
   camera: "Camera",
   cameras: "Cameras",
@@ -8243,14 +8551,9 @@ const bs = [
   timeline_collapsed: "Collapse timeline scrub bar by default",
   detections_view: "Default detections layout",
   group_overlapping_events: "Group overlapping detections in strip & list",
-  controls_visibility: "Controls visibility",
-  controls_style: "Active controls style",
-  idle_controls: "Idle controls (when auto-hidden)",
-  show_camera_name: "Show camera name overlay",
-  show_live_badge: "Show LIVE badge",
-  show_zoom_controls: "Show digital zoom button",
-  enable_zoom: "Enable pinch / double-tap zoom",
-  show_last_event: "Show last event badge",
+  inactive_controls: "Controls when idle",
+  active_controls: "Controls on hover / tap",
+  enable_zoom: "Enable pinch & double-tap zoom",
   default_zoom: "Default zoom",
   playback_quality: "Playback quality",
   visible_filters: "Visible detection filter chips",
@@ -8258,29 +8561,41 @@ const bs = [
   tap_action: "Tap action",
   hold_action: "Hold action",
   double_tap_action: "Double-tap action"
-}, ys = {
+}, Us = {
   camera: "Filtered to UniFi Protect cameras when available.",
   cameras: "Select cameras for stacked lanes or quick switching.",
-  sync_group: "Cards sharing the same sync group stay synchronized (camera, playhead, filters, and events).",
+  sync_group: "Pick an existing sync group from this dashboard or type a new name to link cards together.",
   tap_action: "Tip: Use Navigate with #popup-name to open a Bubble Card popup.",
-  controls_visibility: "Auto shows Active controls on hover/tap and reverts to Idle controls after inactivity."
+  double_tap_action: "Overrides inline double-tap zoom on the card (double-tap zoom still works in fullscreen).",
+  inactive_controls: "Shown when there is no input. Leave empty for a completely clean viewer.",
+  active_controls: "Shown on hover or tap, then reverts after ~2.5s. Leave empty to keep idle controls static without flickering."
 };
-let Tt = class extends F {
+let Ot = class extends F {
   constructor() {
     super("custom:unifi-protect-timeline-card");
   }
   getLabel(e) {
-    return gs[e] ?? e;
+    return Rs[e] ?? e;
   }
   getHelper(e) {
-    return ys[e];
+    return Us[e];
+  }
+  getWarnings(e) {
+    return e.enable_zoom !== !1 && O(e.double_tap_action) ? [ai] : [];
   }
   emitConfigValues(e) {
     const t = { ...e };
-    (t.detections_view === "strip" || t.detections_view === "list") && (t.show_event_drawer = t.detections_view === "list"), typeof t.show_events == "boolean" && (t.show_filmstrip = t.show_events), super.emitConfigValues(t);
+    (t.detections_view === "strip" || t.detections_view === "list") && (t.show_event_drawer = t.detections_view === "list"), typeof t.show_events == "boolean" && (t.show_filmstrip = t.show_events), t.inactive_controls = Array.isArray(t.inactive_controls) ? t.inactive_controls : [], t.active_controls = Array.isArray(t.active_controls) ? t.active_controls : [];
+    for (const i of ot)
+      t[i] = void 0;
+    super.emitConfigValues(t);
   }
   getFormData(e) {
-    const t = e.detections_view === "list" || !!e.show_event_drawer;
+    const t = e.detections_view === "list" || !!e.show_event_drawer, i = Oe(e, {
+      inactive: Ke,
+      active: Pe,
+      legacyIsTimeline: !0
+    });
     return {
       mode: e.mode ?? "single",
       camera: e.camera ?? "",
@@ -8296,34 +8611,29 @@ let Tt = class extends F {
       timeline_collapsed: !!e.timeline_collapsed,
       detections_view: e.detections_view ?? (e.show_event_drawer ? "list" : "strip"),
       group_overlapping_events: e.group_overlapping_events !== !1,
-      controls_visibility: e.controls_visibility ?? "auto",
-      controls_style: e.controls_style ?? "full",
-      idle_controls: e.idle_controls ?? "none",
-      show_camera_name: !!e.show_camera_name,
-      show_live_badge: e.show_live_badge ?? !0,
-      show_zoom_controls: e.show_zoom_controls ?? !0,
-      enable_zoom: e.enable_zoom ?? !0,
-      show_last_event: !!e.show_last_event,
+      inactive_controls: i.inactive,
+      active_controls: i.active,
+      enable_zoom: e.enable_zoom !== !1,
       default_zoom: e.default_zoom ?? "1h",
       playback_quality: e.playback_quality ?? "auto",
-      visible_filters: e.visible_filters ?? G,
+      visible_filters: e.visible_filters ?? K,
       sync_group: e.sync_group ?? "",
       tap_action: e.tap_action,
       hold_action: e.hold_action,
       double_tap_action: e.double_tap_action
     };
   }
-  getSchema(e, t) {
-    const i = e.mode ?? "single", s = e.controls_visibility ?? "auto", a = [
+  getSchema(e, t, i) {
+    const s = e.mode ?? "single", a = [
       { name: "show_video", selector: { boolean: {} } },
       { name: "show_timeline", selector: { boolean: {} } },
       { name: "show_controls", selector: { boolean: {} } },
       { name: "show_events", selector: { boolean: {} } },
-      ...i === "multi" ? [{ name: "show_live_grid", selector: { boolean: {} } }] : [],
+      ...s === "multi" ? [{ name: "show_live_grid", selector: { boolean: {} } }] : [],
       {
         name: "aspect_ratio",
         selector: {
-          select: { mode: "dropdown", options: jt }
+          select: { mode: "dropdown", options: si }
         }
       },
       {
@@ -8342,45 +8652,41 @@ let Tt = class extends F {
       {
         name: "detections_view",
         selector: {
-          select: { mode: "dropdown", options: bs }
+          select: { mode: "dropdown", options: Vs }
         }
       },
       { name: "group_overlapping_events", selector: { boolean: {} } }
     ], r = [
       {
-        name: "controls_visibility",
+        name: "inactive_controls",
         selector: {
-          select: { mode: "dropdown", options: Zt }
+          select: {
+            multiple: !0,
+            mode: "dropdown",
+            options: Ie
+          }
         }
       },
       {
-        name: "controls_style",
+        name: "active_controls",
         selector: {
-          select: { mode: "dropdown", options: Yt }
-        }
-      },
-      ...s === "auto" ? [
-        {
-          name: "idle_controls",
-          selector: {
-            select: { mode: "dropdown", options: qt }
+          select: {
+            multiple: !0,
+            mode: "dropdown",
+            options: Ie
           }
         }
-      ] : [],
-      { name: "show_camera_name", selector: { boolean: {} } },
-      { name: "show_live_badge", selector: { boolean: {} } },
-      { name: "show_zoom_controls", selector: { boolean: {} } },
-      { name: "enable_zoom", selector: { boolean: {} } },
-      { name: "show_last_event", selector: { boolean: {} } }
+      },
+      { name: "enable_zoom", selector: { boolean: {} } }
     ];
     return [
       {
         name: "mode",
         selector: {
-          select: { mode: "dropdown", options: rt }
+          select: { mode: "dropdown", options: Le }
         }
       },
-      i === "single" ? {
+      s === "single" ? {
         name: "camera",
         selector: H(t, !1)
       } : {
@@ -8412,13 +8718,13 @@ let Tt = class extends F {
               {
                 name: "default_zoom",
                 selector: {
-                  select: { mode: "dropdown", options: st }
+                  select: { mode: "dropdown", options: ut }
                 }
               },
               {
                 name: "playback_quality",
                 selector: {
-                  select: { mode: "dropdown", options: at }
+                  select: { mode: "dropdown", options: mt }
                 }
               }
             ]
@@ -8429,7 +8735,7 @@ let Tt = class extends F {
               select: {
                 multiple: !0,
                 mode: "dropdown",
-                options: it
+                options: pt
               }
             }
           }
@@ -8440,7 +8746,7 @@ let Tt = class extends F {
         title: "Interactions & Sync",
         icon: "mdi:gesture-tap",
         schema: [
-          { name: "sync_group", selector: { text: {} } },
+          { name: "sync_group", selector: Se(i) },
           { name: "tap_action", selector: { ui_action: {} } },
           { name: "hold_action", selector: { ui_action: {} } },
           { name: "double_tap_action", selector: { ui_action: {} } }
@@ -8449,18 +8755,18 @@ let Tt = class extends F {
     ];
   }
 };
-Tt = vs([
-  O("unifi-protect-timeline-card-editor")
-], Tt);
-var ws = Object.getOwnPropertyDescriptor, ze = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? ws(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+Ot = Ns([
+  D("unifi-protect-timeline-card-editor")
+], Ot);
+var Bs = Object.getOwnPropertyDescriptor, He = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Bs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = n(a) || a);
   return a;
 };
-const _s = [
+const js = [
   { value: "strip", label: "Strip (Horizontal Filmstrip)" },
   { value: "list", label: "List (Vertical Drawer)" }
-], Ie = {
+], Ne = {
   title: "Title (optional)",
   camera: "Camera",
   cameras: "Cameras",
@@ -8468,14 +8774,9 @@ const _s = [
   sync_group: "Sync group (optional)",
   aspect_ratio: "Aspect ratio",
   playback_quality: "Playback quality",
-  controls_visibility: "Controls visibility",
-  controls_style: "Active controls style",
-  idle_controls: "Idle controls (when auto-hidden)",
-  show_camera_name: "Show camera name overlay",
-  show_live_badge: "Show LIVE badge",
-  show_zoom_controls: "Show digital zoom button",
-  enable_zoom: "Enable pinch / double-tap zoom",
-  show_last_event: "Show last event badge",
+  inactive_controls: "Controls when idle",
+  active_controls: "Controls on hover / tap",
+  enable_zoom: "Enable pinch & double-tap zoom",
   show_live_grid: "Show multi-camera live grid",
   default_zoom: "Default zoom",
   timeline_height: "Timeline height (px)",
@@ -8491,55 +8792,72 @@ const _s = [
   tap_action: "Tap action",
   hold_action: "Hold action",
   double_tap_action: "Double-tap action"
-}, Oe = {
+}, Ve = {
   camera: "Filtered to UniFi Protect cameras when available.",
-  sync_group: "Link this card with other UniFi Protect Timeline cards using the same group name.",
-  tap_action: "Use Navigate with #popup-name to open a Bubble Card popup directly."
+  cameras: "Select cameras for multi-camera display.",
+  sync_group: "Pick an existing sync group from this dashboard or type a new name to link cards together.",
+  tap_action: "Use Navigate with #popup-name to open a Bubble Card popup directly.",
+  double_tap_action: "Overrides inline double-tap zoom on the card (double-tap zoom still works in fullscreen).",
+  inactive_controls: "Shown when there is no input. Leave empty for a completely clean viewer.",
+  active_controls: "Shown on hover or tap, then reverts after ~2.5s. Leave empty to keep idle controls static without flickering."
 };
-let Ct = class extends F {
+let Ft = class extends F {
   constructor() {
     super("custom:unifi-protect-camera-card");
   }
   getLabel(e) {
-    return Ie[e] ?? e;
+    return Ne[e] ?? e;
   }
   getHelper(e) {
-    return Oe[e];
+    return Ve[e];
+  }
+  getWarnings(e) {
+    return e.enable_zoom !== !1 && O(e.double_tap_action) ? [ai] : [];
+  }
+  emitConfigValues(e) {
+    const t = { ...e };
+    t.inactive_controls = Array.isArray(t.inactive_controls) ? t.inactive_controls : [], t.active_controls = Array.isArray(t.active_controls) ? t.active_controls : [];
+    for (const i of ot)
+      t[i] = void 0;
+    super.emitConfigValues(t);
   }
   getFormData(e) {
+    const t = Oe(e, {
+      inactive: qt,
+      active: Xt,
+      legacyIsTimeline: !1
+    });
     return {
       camera: e.camera ?? "",
-      cameras: e.cameras ?? [],
+      cameras: e.cameras && e.cameras.length > 0 ? e.cameras : e.camera ? [e.camera] : [],
+      show_live_grid: !!e.show_live_grid,
       aspect_ratio: e.aspect_ratio ?? "16:9",
       tap_action: e.tap_action,
       hold_action: e.hold_action,
       double_tap_action: e.double_tap_action,
-      show_camera_name: !!e.show_camera_name,
-      show_live_badge: !!e.show_live_badge,
-      show_last_event: !!e.show_last_event,
-      controls_visibility: e.controls_visibility ?? "never",
-      controls_style: e.controls_style ?? "none",
-      idle_controls: e.idle_controls ?? "none",
-      enable_zoom: !!e.enable_zoom,
-      show_zoom_controls: !!e.show_zoom_controls,
-      show_live_grid: !!e.show_live_grid,
+      inactive_controls: t.inactive,
+      active_controls: t.active,
+      enable_zoom: e.enable_zoom !== !1,
       sync_group: e.sync_group ?? "",
       playback_quality: e.playback_quality ?? "auto"
     };
   }
-  getSchema(e, t) {
-    const i = e.controls_visibility ?? "never";
+  getSchema(e, t, i) {
     return [
-      {
+      e.show_live_grid ? {
+        name: "cameras",
+        selector: H(t, !0)
+      } : {
         name: "camera",
         selector: H(t, !1)
       },
       {
         name: "aspect_ratio",
         selector: {
-          select: { mode: "dropdown", options: jt }
+          select: { mode: "dropdown", options: si }
         }
       },
+      { name: "show_live_grid", selector: { boolean: {} } },
       {
         type: "expandable",
         title: "Interactions",
@@ -8556,36 +8874,27 @@ let Ct = class extends F {
         title: "Overlays & Controls",
         icon: "mdi:television-play",
         schema: [
-          { name: "show_camera_name", selector: { boolean: {} } },
-          { name: "show_live_badge", selector: { boolean: {} } },
-          { name: "show_last_event", selector: { boolean: {} } },
           {
-            name: "controls_visibility",
+            name: "inactive_controls",
             selector: {
-              select: { mode: "dropdown", options: Zt }
-            }
-          },
-          {
-            name: "controls_style",
-            selector: {
-              select: { mode: "dropdown", options: Yt }
-            }
-          },
-          ...i === "auto" ? [
-            {
-              name: "idle_controls",
-              selector: {
-                select: { mode: "dropdown", options: qt }
+              select: {
+                multiple: !0,
+                mode: "dropdown",
+                options: Ie
               }
             }
-          ] : [],
-          { name: "enable_zoom", selector: { boolean: {} } },
-          { name: "show_zoom_controls", selector: { boolean: {} } },
-          { name: "show_live_grid", selector: { boolean: {} } },
+          },
           {
-            name: "cameras",
-            selector: H(t, !0)
-          }
+            name: "active_controls",
+            selector: {
+              select: {
+                multiple: !0,
+                mode: "dropdown",
+                options: Ie
+              }
+            }
+          },
+          { name: "enable_zoom", selector: { boolean: {} } }
         ]
       },
       {
@@ -8593,11 +8902,11 @@ let Ct = class extends F {
         title: "Sync & Playback",
         icon: "mdi:sync",
         schema: [
-          { name: "sync_group", selector: { text: {} } },
+          { name: "sync_group", selector: Se(i) },
           {
             name: "playback_quality",
             selector: {
-              select: { mode: "dropdown", options: at }
+              select: { mode: "dropdown", options: mt }
             }
           }
         ]
@@ -8605,18 +8914,18 @@ let Ct = class extends F {
     ];
   }
 };
-Ct = ze([
-  O("unifi-protect-camera-card-editor")
-], Ct);
-let Et = class extends F {
+Ft = He([
+  D("unifi-protect-camera-card-editor")
+], Ft);
+let Lt = class extends F {
   constructor() {
     super("custom:unifi-protect-scrubber-card");
   }
   getLabel(e) {
-    return Ie[e] ?? e;
+    return Ne[e] ?? e;
   }
   getHelper(e) {
-    return Oe[e];
+    return Ve[e];
   }
   getFormData(e) {
     return {
@@ -8631,17 +8940,17 @@ let Et = class extends F {
       playback_quality: e.playback_quality ?? "auto"
     };
   }
-  getSchema(e, t) {
-    const i = e.mode ?? "single";
+  getSchema(e, t, i) {
+    const s = e.mode ?? "single";
     return [
       {
         name: "mode",
         selector: {
-          select: { mode: "dropdown", options: rt }
+          select: { mode: "dropdown", options: Le }
         }
       },
-      i === "single" ? { name: "camera", selector: H(t, !1) } : { name: "cameras", selector: H(t, !0) },
-      { name: "sync_group", selector: { text: {} } },
+      s === "single" ? { name: "camera", selector: H(t, !1) } : { name: "cameras", selector: H(t, !0) },
+      { name: "sync_group", selector: Se(i) },
       {
         type: "expandable",
         title: "Timeline Options",
@@ -8650,7 +8959,7 @@ let Et = class extends F {
           { name: "title", selector: { text: {} } },
           {
             name: "default_zoom",
-            selector: { select: { mode: "dropdown", options: st } }
+            selector: { select: { mode: "dropdown", options: ut } }
           },
           {
             name: "timeline_height",
@@ -8667,42 +8976,49 @@ let Et = class extends F {
           { name: "timeline_collapsed", selector: { boolean: {} } },
           {
             name: "playback_quality",
-            selector: { select: { mode: "dropdown", options: at } }
+            selector: { select: { mode: "dropdown", options: mt } }
           }
         ]
       }
     ];
   }
 };
-Et = ze([
-  O("unifi-protect-scrubber-card-editor")
-], Et);
-let Pt = class extends F {
+Lt = He([
+  D("unifi-protect-scrubber-card-editor")
+], Lt);
+let Ht = class extends F {
   constructor() {
     super("custom:unifi-protect-controls-card");
   }
   getLabel(e) {
-    return Ie[e] ?? e;
+    return Ne[e] ?? e;
   }
   getHelper(e) {
-    return Oe[e];
+    return Ve[e];
   }
   getFormData(e) {
     return {
       sync_group: e.sync_group ?? "",
+      mode: e.mode ?? "single",
       camera: e.camera ?? "",
-      cameras: e.cameras ?? [],
+      cameras: e.cameras ?? (e.camera ? [e.camera] : []),
       title: e.title ?? "",
       show_transport_dock: e.show_transport_dock ?? !0,
       show_filter_chips: e.show_filter_chips ?? !0,
-      visible_filters: e.visible_filters ?? G
+      visible_filters: e.visible_filters ?? K
     };
   }
-  getSchema(e, t) {
+  getSchema(e, t, i) {
+    const s = e.mode ?? "single";
     return [
-      { name: "sync_group", selector: { text: {} } },
-      { name: "camera", selector: H(t, !1) },
-      { name: "cameras", selector: H(t, !0) },
+      { name: "sync_group", selector: Se(i) },
+      {
+        name: "mode",
+        selector: {
+          select: { mode: "dropdown", options: Le }
+        }
+      },
+      s === "single" ? { name: "camera", selector: H(t, !1) } : { name: "cameras", selector: H(t, !0) },
       { name: "title", selector: { text: {} } },
       {
         type: "expandable",
@@ -8717,7 +9033,7 @@ let Pt = class extends F {
               select: {
                 multiple: !0,
                 mode: "dropdown",
-                options: it
+                options: pt
               }
             }
           }
@@ -8726,41 +9042,47 @@ let Pt = class extends F {
     ];
   }
 };
-Pt = ze([
-  O("unifi-protect-controls-card-editor")
-], Pt);
-let At = class extends F {
+Ht = He([
+  D("unifi-protect-controls-card-editor")
+], Ht);
+let Nt = class extends F {
   constructor() {
     super("custom:unifi-protect-events-card");
   }
   getLabel(e) {
-    return Ie[e] ?? e;
+    return Ne[e] ?? e;
   }
   getHelper(e) {
-    return e === "tap_action" ? "Optional action executed after selecting an event (e.g., navigate to a Bubble Card #popup)." : Oe[e];
+    return e === "tap_action" ? "Optional action executed after selecting an event (e.g., navigate to a Bubble Card #popup)." : Ve[e];
   }
   getFormData(e) {
     return {
+      mode: e.mode ?? "single",
       camera: e.camera ?? "",
-      cameras: e.cameras ?? [],
+      cameras: e.cameras ?? (e.camera ? [e.camera] : []),
       sync_group: e.sync_group ?? "",
       title: e.title ?? "",
-      mode: e.mode ?? "single",
       detections_view: e.detections_view ?? "strip",
       group_overlapping_events: e.group_overlapping_events !== !1,
       default_zoom: e.default_zoom ?? "6h",
       max_height: e.max_height ?? 360,
       max_events: e.max_events ?? 0,
       show_filters: e.show_filters ?? !0,
-      visible_filters: e.visible_filters ?? G,
+      visible_filters: e.visible_filters ?? K,
       tap_action: e.tap_action
     };
   }
-  getSchema(e, t) {
+  getSchema(e, t, i) {
+    const s = e.mode ?? "single";
     return [
-      { name: "camera", selector: H(t, !1) },
-      { name: "cameras", selector: H(t, !0) },
-      { name: "sync_group", selector: { text: {} } },
+      {
+        name: "mode",
+        selector: {
+          select: { mode: "dropdown", options: Le }
+        }
+      },
+      s === "single" ? { name: "camera", selector: H(t, !1) } : { name: "cameras", selector: H(t, !0) },
+      { name: "sync_group", selector: Se(i) },
       { name: "title", selector: { text: {} } },
       {
         type: "expandable",
@@ -8768,21 +9090,15 @@ let At = class extends F {
         icon: "mdi:format-list-bulleted",
         schema: [
           {
-            name: "mode",
-            selector: {
-              select: { mode: "dropdown", options: rt }
-            }
-          },
-          {
             name: "detections_view",
             selector: {
-              select: { mode: "dropdown", options: _s }
+              select: { mode: "dropdown", options: js }
             }
           },
           { name: "group_overlapping_events", selector: { boolean: {} } },
           {
             name: "default_zoom",
-            selector: { select: { mode: "dropdown", options: st } }
+            selector: { select: { mode: "dropdown", options: ut } }
           },
           {
             name: "max_height",
@@ -8809,7 +9125,7 @@ let At = class extends F {
               select: {
                 multiple: !0,
                 mode: "dropdown",
-                options: it
+                options: pt
               }
             }
           }
@@ -8824,23 +9140,23 @@ let At = class extends F {
     ];
   }
 };
-At = ze([
-  O("unifi-protect-events-card-editor")
-], At);
-var xs = Object.defineProperty, $s = Object.getOwnPropertyDescriptor, nt = (e, t, i, s) => {
-  for (var a = s > 1 ? void 0 : s ? $s(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+Nt = He([
+  D("unifi-protect-events-card-editor")
+], Nt);
+var Zs = Object.defineProperty, Ys = Object.getOwnPropertyDescriptor, Re = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Ys(t, i) : t, r = e.length - 1, n; r >= 0; r--)
     (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
-  return s && a && xs(t, i, a), a;
+  return s && a && Zs(t, i, a), a;
 };
-let ye = class extends I {
+let ne = class extends z {
   constructor() {
     super(), this.config = {
       type: "custom:unifi-protect-timeline-card"
-    }, this.subscriberId = `upt_main_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Ut(
+    }, this.isFullscreen = !1, this.subscriberId = `upt_main_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Qt(
       (e) => {
         var i, s;
         const t = ((s = (i = this.session) == null ? void 0 : i.getActiveCamera()) == null ? void 0 : s.entity_id) ?? this.config.camera;
-        Ke(this, t ?? void 0, e, {
+        nt(this, t ?? void 0, e, {
           tap_action: this.config.tap_action,
           hold_action: this.config.hold_action,
           double_tap_action: this.config.double_tap_action
@@ -8850,7 +9166,8 @@ let ye = class extends I {
         tap_action: this.config.tap_action,
         hold_action: this.config.hold_action,
         double_tap_action: this.config.double_tap_action
-      })
+      }),
+      () => this.isFullscreen
     );
   }
   static getConfigElement() {
@@ -8859,7 +9176,7 @@ let ye = class extends I {
   static getStubConfig(e) {
     return {
       type: "custom:unifi-protect-timeline-card",
-      camera: Pe(e),
+      camera: De(e),
       mode: "single",
       default_zoom: "1h",
       playback_quality: "auto",
@@ -8869,14 +9186,9 @@ let ye = class extends I {
       group_overlapping_events: !0,
       timeline_collapsed: !1,
       timeline_height: 150,
-      controls_visibility: "auto",
-      controls_style: "full",
-      idle_controls: "none",
-      show_camera_name: !1,
-      show_live_badge: !0,
-      show_zoom_controls: !0,
+      inactive_controls: [...Ke],
+      active_controls: [...Pe],
       enable_zoom: !0,
-      show_last_event: !1,
       aspect_ratio: "16:9"
     };
   }
@@ -8892,11 +9204,6 @@ let ye = class extends I {
       group_overlapping_events: !0,
       timeline_collapsed: !1,
       timeline_height: 150,
-      controls_visibility: "auto",
-      controls_style: "full",
-      idle_controls: "none",
-      show_live_badge: !0,
-      show_zoom_controls: !0,
       enable_zoom: !0,
       aspect_ratio: "16:9",
       ...e
@@ -8904,7 +9211,7 @@ let ye = class extends I {
   }
   getCardSize() {
     var i, s;
-    const e = Ne(this.config);
+    const e = Ge(this.config);
     let t = 0;
     return e.includes("video") && (t += 3), e.includes("timeline") && (t += (i = this.session) != null && i.state.timelineCollapsed ? 1 : 2), e.includes("controls") && (t += 1), e.includes("events") && (t += (s = this.session) != null && s.state.drawerOpen ? 3 : 2), Math.max(2, t);
   }
@@ -8931,23 +9238,30 @@ let ye = class extends I {
       t && !e.includes(t) && e.push(t);
     return e;
   }
+  getResolvedControls() {
+    return Oe(this.config, {
+      inactive: Ke,
+      active: Pe,
+      legacyIsTimeline: !0
+    });
+  }
   getSessionOptions() {
-    const e = Ne(this.config), t = e.includes("timeline") || e.includes("events") || e.includes("controls") || !!this.config.show_last_event, i = e.includes("timeline") || e.includes("video"), s = this.config.detections_view ? this.config.detections_view === "list" : !!this.config.show_event_drawer;
+    const e = Ge(this.config), t = this.getResolvedControls(), i = t.inactive.includes("last_event") || t.active.includes("last_event"), s = e.includes("timeline") || e.includes("events") || e.includes("controls") || i, a = e.includes("timeline") || e.includes("video"), r = this.config.detections_view ? this.config.detections_view === "list" : !!this.config.show_event_drawer;
     return {
       hass: this.hass,
       entityIds: this.getConfiguredEntityIds(),
       mode: this.config.mode ?? "single",
       defaultZoom: this.config.default_zoom,
       playbackQuality: this.config.playback_quality ?? "auto",
-      drawerOpen: s,
+      drawerOpen: r,
       timelineCollapsed: !!this.config.timeline_collapsed,
-      needsEvents: t,
+      needsEvents: s,
       needsDataSource: !0,
-      needsScrubTrack: i
+      needsScrubTrack: a
     };
   }
   syncSessionAttachment() {
-    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = xe(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
       this.subscriberId,
       this.getSessionOptions(),
       () => this.requestUpdate()
@@ -8958,13 +9272,13 @@ let ye = class extends I {
     (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
   }
   renderSection(e) {
-    var r, n, c;
-    const t = (r = this.session) == null ? void 0 : r.state, i = (n = this.session) == null ? void 0 : n.getActiveCamera(), s = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G, a = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [];
+    var r, n, l;
+    const t = (r = this.session) == null ? void 0 : r.state, i = (n = this.session) == null ? void 0 : n.getActiveCamera(), s = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : K, a = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [];
     if (e === "video") {
-      const o = D(this.config.tap_action) || D(this.config.hold_action) || D(this.config.double_tap_action), l = this.config.show_last_event ? ((c = this.session) == null ? void 0 : c.getLatestEvent(i == null ? void 0 : i.camera_id)) ?? null : null, h = this.session ? this.session.getActiveEventThumb(this.hass, a) : null;
+      const o = this.getResolvedControls(), c = o.inactive.includes("last_event") || o.active.includes("last_event"), d = O(this.config.tap_action), h = O(this.config.double_tap_action), m = d || O(this.config.hold_action) || h, u = c ? ((l = this.session) == null ? void 0 : l.getLatestEvent(i == null ? void 0 : i.camera_id)) ?? null : null, x = this.session ? this.session.getActiveEventThumb(this.hass, a) : null;
       return p`
         <div
-          class="video-tap-surface ${o ? "clickable" : ""}"
+          class="video-tap-surface ${m && !this.isFullscreen ? "clickable" : ""}"
           @pointerdown=${this.gestureHandler.handlePointerDown}
           @pointermove=${this.gestureHandler.handlePointerMove}
           @pointerup=${this.gestureHandler.handlePointerUp}
@@ -8981,7 +9295,7 @@ let ye = class extends I {
             .playheadMs=${(t == null ? void 0 : t.playheadMs) ?? Date.now()}
             .playbackUrl=${(t == null ? void 0 : t.playbackUrl) ?? null}
             .downloadUrl=${(t == null ? void 0 : t.downloadUrl) ?? null}
-            .previewThumbnailUrl=${h}
+            .previewThumbnailUrl=${x}
             .chunkStartMs=${(t == null ? void 0 : t.chunkStartMs) ?? 0}
             .chunkEndMs=${(t == null ? void 0 : t.chunkEndMs) ?? 0}
             .loadingChunk=${(t == null ? void 0 : t.loadingChunk) ?? !1}
@@ -9002,76 +9316,75 @@ let ye = class extends I {
             .viewEnd=${(t == null ? void 0 : t.viewEnd) ?? Date.now() + 18e5}
             .nowMs=${(t == null ? void 0 : t.nowMs) ?? Date.now()}
             .activeZoom=${(t == null ? void 0 : t.activeZoom) ?? "1h"}
-            .controlsVisibility=${this.config.controls_visibility ?? "auto"}
-            .controlsStyle=${this.config.controls_style ?? "full"}
-            .idleControls=${this.config.idle_controls ?? "none"}
-            .showCameraName=${!!this.config.show_camera_name}
-            .showLiveBadge=${this.config.show_live_badge ?? !0}
-            .showZoomControls=${this.config.show_zoom_controls ?? !0}
-            .enableZoom=${this.config.enable_zoom ?? !0}
-            .showLastEvent=${!!this.config.show_last_event}
-            .lastEvent=${l}
+            .inactiveControls=${o.inactive}
+            .activeControls=${o.active}
+            .enableZoom=${this.config.enable_zoom !== !1}
+            .lastEvent=${u}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
-            .interactiveTap=${o}
+            .hasTapAction=${d}
+            .hasDoubleTapAction=${h}
+            @fullscreen-change=${(f) => {
+        this.isFullscreen = f.detail.fullscreen;
+      }}
             @return-to-live=${() => {
-        var d;
-        return (d = this.session) == null ? void 0 : d.returnToLive();
+        var f;
+        return (f = this.session) == null ? void 0 : f.returnToLive();
       }}
             @toggle-play-pause=${() => {
-        var d;
-        return (d = this.session) == null ? void 0 : d.togglePlayPause();
+        var f;
+        return (f = this.session) == null ? void 0 : f.togglePlayPause();
       }}
-            @skip-seconds=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.skipSeconds(d.detail.deltaSeconds);
+            @skip-seconds=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.skipSeconds(f.detail.deltaSeconds);
       }}
-            @step-event=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.stepEvent(d.detail.direction);
+            @step-event=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.stepEvent(f.detail.direction);
       }}
-            @zoom-change=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.zoom(d.detail.targetSpanMs);
+            @zoom-change=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.zoom(f.detail.targetSpanMs);
       }}
-            @select-zoom=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.zoom(V[d.detail.preset]);
+            @select-zoom=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.zoom(V[f.detail.preset]);
       }}
-            @step-zoom=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.stepZoom(d.detail.direction);
+            @step-zoom=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.stepZoom(f.detail.direction);
       }}
-            @scrub-move=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.scrubMove(d.detail.playheadMs);
+            @scrub-move=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.scrubMove(f.detail.playheadMs);
       }}
-            @scrub-end=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.scrubEnd(d.detail.playheadMs);
+            @scrub-end=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.scrubEnd(f.detail.playheadMs);
       }}
-            @seek-time=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.seekTime(d.detail.playheadMs, d.detail.cameraId);
+            @seek-time=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.seekTime(f.detail.playheadMs, f.detail.cameraId);
       }}
-            @select-event=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.selectEvent(d.detail.event);
+            @select-event=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.selectEvent(f.detail.event);
       }}
-            @select-camera=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.selectCamera(d.detail.cameraId);
+            @select-camera=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.selectCamera(f.detail.cameraId);
       }}
-            @playback-progress=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.reportPlaybackProgress(d.detail.playheadMs);
+            @playback-progress=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.reportPlaybackProgress(f.detail.playheadMs);
       }}
-            @chunk-ended=${(d) => {
-        var u;
-        return (u = this.session) == null ? void 0 : u.reportChunkEnded(d.detail.chunkEndMs);
+            @chunk-ended=${(f) => {
+        var g;
+        return (g = this.session) == null ? void 0 : g.reportChunkEnded(f.detail.chunkEndMs);
       }}
             @video-error=${() => {
-        var d;
-        return (d = this.session) == null ? void 0 : d.reportVideoError();
+        var f;
+        return (f = this.session) == null ? void 0 : f.reportVideoError();
       }}
           ></upt-video-player>
         </div>
@@ -9099,40 +9412,40 @@ let ye = class extends I {
       return (o = this.session) == null ? void 0 : o.toggleTimelineCollapsed();
     }}
           @zoom-change=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.zoom(o.detail.targetSpanMs);
+      var c;
+      return (c = this.session) == null ? void 0 : c.zoom(o.detail.targetSpanMs);
     }}
           @select-zoom=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.zoom(V[o.detail.preset]);
+      var c;
+      return (c = this.session) == null ? void 0 : c.zoom(V[o.detail.preset]);
     }}
           @step-zoom=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.stepZoom(o.detail.direction);
+      var c;
+      return (c = this.session) == null ? void 0 : c.stepZoom(o.detail.direction);
     }}
           @jump-to-time=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.timeMs);
+      var c;
+      return (c = this.session) == null ? void 0 : c.seekTime(o.detail.timeMs);
     }}
           @return-to-live=${() => {
       var o;
       return (o = this.session) == null ? void 0 : o.returnToLive();
     }}
           @scrub-move=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.scrubMove(o.detail.playheadMs);
+      var c;
+      return (c = this.session) == null ? void 0 : c.scrubMove(o.detail.playheadMs);
     }}
           @scrub-end=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.scrubEnd(o.detail.playheadMs);
+      var c;
+      return (c = this.session) == null ? void 0 : c.scrubEnd(o.detail.playheadMs);
     }}
           @seek-time=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.playheadMs, o.detail.cameraId);
+      var c;
+      return (c = this.session) == null ? void 0 : c.seekTime(o.detail.playheadMs, o.detail.cameraId);
     }}
           @select-event=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+      var c;
+      return (c = this.session) == null ? void 0 : c.selectEvent(o.detail.event);
     }}
         ></upt-timeline-canvas>
       ` : e === "controls" ? p`
@@ -9142,20 +9455,20 @@ let ye = class extends I {
           .visibleFilters=${s}
           .activeFilters=${(t == null ? void 0 : t.activeFilters) ?? ["all"]}
           @skip-seconds=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.skipSeconds(o.detail.deltaSeconds);
+      var c;
+      return (c = this.session) == null ? void 0 : c.skipSeconds(o.detail.deltaSeconds);
     }}
           @toggle-play-pause=${() => {
       var o;
       return (o = this.session) == null ? void 0 : o.togglePlayPause();
     }}
           @filters-change=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.setFilters(o.detail.filters);
+      var c;
+      return (c = this.session) == null ? void 0 : c.setFilters(o.detail.filters);
     }}
           @step-event=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.stepEvent(o.detail.direction);
+      var c;
+      return (c = this.session) == null ? void 0 : c.stepEvent(o.detail.direction);
     }}
         ></upt-controls-bar>
       ` : e === "events" ? p`
@@ -9167,38 +9480,38 @@ let ye = class extends I {
           .showCameraName=${(this.config.mode ?? (t == null ? void 0 : t.mode)) === "multi"}
           .activeEventId=${(t == null ? void 0 : t.activeEventId) ?? null}
           @select-event=${(o) => {
-      var l;
-      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+      var c;
+      return (c = this.session) == null ? void 0 : c.selectEvent(o.detail.event);
     }}
           @toggle-drawer=${() => {
       var o;
       return (o = this.session) == null ? void 0 : o.toggleDrawer();
     }}
         ></upt-event-drawer>
-      ` : m;
+      ` : v;
   }
   render() {
     var i;
-    const e = (i = this.session) == null ? void 0 : i.state, t = Ne(this.config);
+    const e = (i = this.session) == null ? void 0 : i.state, t = Ge(this.config);
     return p`
       <ha-card class="card-shell">
         ${(e == null ? void 0 : e.dataMode) === "basic" ? p`
               <div class="basic-notice">
                 <span class="basic-notice-left">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${x.alertCircle}></path>
+                    <path d=${_.alertCircle}></path>
                   </svg>
                   <span>Basic Mode — event clips only</span>
                 </span>
               </div>
-            ` : m}
+            ` : v}
         ${t.map((s) => this.renderSection(s))}
       </ha-card>
     `;
   }
 };
-ye.styles = [
-  xe,
+ne.styles = [
+  _e,
   L`
       .video-tap-surface {
         width: 100%;
@@ -9209,15 +9522,18 @@ ye.styles = [
       }
     `
 ];
-nt([
-  v({ attribute: !1 })
-], ye.prototype, "hass", 2);
-nt([
-  S()
-], ye.prototype, "config", 2);
-ye = nt([
-  O("unifi-protect-timeline-card")
-], ye);
+Re([
+  b({ attribute: !1 })
+], ne.prototype, "hass", 2);
+Re([
+  $()
+], ne.prototype, "config", 2);
+Re([
+  $()
+], ne.prototype, "isFullscreen", 2);
+ne = Re([
+  D("unifi-protect-timeline-card")
+], ne);
 window.customCards = window.customCards || [];
 window.customCards.some(
   (e) => e.type === "unifi-protect-timeline-card"
@@ -9228,5 +9544,5 @@ window.customCards.some(
   preview: !0
 });
 export {
-  ye as UnifiProtectTimelineCard
+  ne as UnifiProtectTimelineCard
 };

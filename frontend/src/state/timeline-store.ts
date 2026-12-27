@@ -106,6 +106,10 @@ export function acquireSession(syncGroup?: string): TimelineSession {
   return created;
 }
 
+export function getActiveSyncGroups(): string[] {
+  return Array.from(sharedSessions.keys()).sort((a, b) => a.localeCompare(b));
+}
+
 export function clearSharedSessions(): void {
   for (const session of sharedSessions.values()) {
     session.dispose();

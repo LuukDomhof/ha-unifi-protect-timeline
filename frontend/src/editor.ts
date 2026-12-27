@@ -1,14 +1,23 @@
 import { customElement } from "lit/decorators.js";
-import { DEFAULT_VISIBLE_FILTERS } from "./constants";
+import {
+  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+  DEFAULT_VISIBLE_FILTERS,
+} from "./constants";
 import type { CardConfig } from "./types";
 import {
+  hasAction,
+  LEGACY_VIEWER_CONTROL_KEYS,
+  resolveViewerControlSets,
+} from "./utils/ha-actions";
+import { buildSyncGroupSelector } from "./utils/sync-groups";
+import {
   ASPECT_RATIO_OPTIONS,
-  CONTROLS_STYLE_OPTIONS,
-  CONTROLS_VISIBILITY_OPTIONS,
-  IDLE_CONTROLS_OPTIONS,
+  DOUBLE_TAP_ZOOM_WARNING,
   QUALITY_OPTIONS,
   SHARED_FILTER_OPTIONS,
   UptBaseEditor,
+  VIEWER_CONTROL_OPTIONS,
   VIEW_MODE_OPTIONS,
   ZOOM_OPTIONS,
   buildCameraSelector,
@@ -37,14 +46,9 @@ const LABELS: Record<string, string> = {
   timeline_collapsed: "Collapse timeline scrub bar by default",
   detections_view: "Default detections layout",
   group_overlapping_events: "Group overlapping detections in strip & list",
-  controls_visibility: "Controls visibility",
-  controls_style: "Active controls style",
-  idle_controls: "Idle controls (when auto-hidden)",
-  show_camera_name: "Show camera name overlay",
-  show_live_badge: "Show LIVE badge",
-  show_zoom_controls: "Show digital zoom button",
-  enable_zoom: "Enable pinch / double-tap zoom",
-  show_last_event: "Show last event badge",
+  inactive_controls: "Controls when idle",
+  active_controls: "Controls on hover / tap",
+  enable_zoom: "Enable pinch & double-tap zoom",
   default_zoom: "Default zoom",
   playback_quality: "Playback quality",
   visible_filters: "Visible detection filter chips",
@@ -58,11 +62,15 @@ const HELPERS: Record<string, string> = {
   camera: "Filtered to UniFi Protect cameras when available.",
   cameras: "Select cameras for stacked lanes or quick switching.",
   sync_group:
-    "Cards sharing the same sync group stay synchronized (camera, playhead, filters, and events).",
+    "Pick an existing sync group from this dashboard or type a new name to link cards together.",
   tap_action:
     "Tip: Use Navigate with #popup-name to open a Bubble Card popup.",
-  controls_visibility:
-    "Auto shows Active controls on hover/tap and reverts to Idle controls after inactivity.",
+  double_tap_action:
+    "Overrides inline double-tap zoom on the card (double-tap zoom still works in fullscreen).",
+  inactive_controls:
+    "Shown when there is no input. Leave empty for a completely clean viewer.",
+  active_controls:
+    "Shown on hover or tap, then reverts after ~2.5s. Leave empty to keep idle controls static without flickering.",
 };
 
 @customElement("unifi-protect-timeline-card-editor")
@@ -79,6 +87,13 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     return HELPERS[name];
   }
 
+  protected override getWarnings(config: CardConfig): string[] {
+    if (config.enable_zoom !== false && hasAction(config.double_tap_action)) {
+      return [DOUBLE_TAP_ZOOM_WARNING];
+    }
+    return [];
+  }
+
   protected override emitConfigValues(nextValues: Record<string, unknown>): void {
     const patched: Record<string, unknown> = { ...nextValues };
     if (patched.detections_view === "strip" || patched.detections_view === "list") {
@@ -87,12 +102,26 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     if (typeof patched.show_events === "boolean") {
       patched.show_filmstrip = patched.show_events;
     }
+    patched.inactive_controls = Array.isArray(patched.inactive_controls)
+      ? patched.inactive_controls
+      : [];
+    patched.active_controls = Array.isArray(patched.active_controls)
+      ? patched.active_controls
+      : [];
+    for (const key of LEGACY_VIEWER_CONTROL_KEYS) {
+      patched[key] = undefined;
+    }
     super.emitConfigValues(patched);
   }
 
   protected getFormData(config: CardConfig): Record<string, unknown> {
     const legacyList =
       config.detections_view === "list" || Boolean(config.show_event_drawer);
+    const controls = resolveViewerControlSets(config, {
+      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+      legacyIsTimeline: true,
+    });
     return {
       mode: config.mode ?? "single",
       camera: config.camera ?? "",
@@ -110,14 +139,9 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
       detections_view:
         config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
       group_overlapping_events: config.group_overlapping_events !== false,
-      controls_visibility: config.controls_visibility ?? "auto",
-      controls_style: config.controls_style ?? "full",
-      idle_controls: config.idle_controls ?? "none",
-      show_camera_name: Boolean(config.show_camera_name),
-      show_live_badge: config.show_live_badge ?? true,
-      show_zoom_controls: config.show_zoom_controls ?? true,
-      enable_zoom: config.enable_zoom ?? true,
-      show_last_event: Boolean(config.show_last_event),
+      inactive_controls: controls.inactive,
+      active_controls: controls.active,
+      enable_zoom: config.enable_zoom !== false,
       default_zoom: config.default_zoom ?? "1h",
       playback_quality: config.playback_quality ?? "auto",
       visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
@@ -130,10 +154,10 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
 
   protected getSchema(
     config: CardConfig,
-    cameraStrategy: CameraPickerStrategy
+    cameraStrategy: CameraPickerStrategy,
+    syncGroups: string[]
   ): HaFormSchema[] {
     const mode = config.mode ?? "single";
-    const visibility = config.controls_visibility ?? "auto";
 
     const sectionSchema: HaFormSchema[] = [
       { name: "show_video", selector: { boolean: {} } },
@@ -173,32 +197,26 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
 
     const overlaySchema: HaFormSchema[] = [
       {
-        name: "controls_visibility",
+        name: "inactive_controls",
         selector: {
-          select: { mode: "dropdown", options: CONTROLS_VISIBILITY_OPTIONS },
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: VIEWER_CONTROL_OPTIONS,
+          },
         },
       },
       {
-        name: "controls_style",
+        name: "active_controls",
         selector: {
-          select: { mode: "dropdown", options: CONTROLS_STYLE_OPTIONS },
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: VIEWER_CONTROL_OPTIONS,
+          },
         },
       },
-      ...(visibility === "auto"
-        ? [
-            {
-              name: "idle_controls",
-              selector: {
-                select: { mode: "dropdown", options: IDLE_CONTROLS_OPTIONS },
-              },
-            },
-          ]
-        : []),
-      { name: "show_camera_name", selector: { boolean: {} } },
-      { name: "show_live_badge", selector: { boolean: {} } },
-      { name: "show_zoom_controls", selector: { boolean: {} } },
       { name: "enable_zoom", selector: { boolean: {} } },
-      { name: "show_last_event", selector: { boolean: {} } },
     ];
 
     return [
@@ -270,7 +288,7 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
         title: "Interactions & Sync",
         icon: "mdi:gesture-tap",
         schema: [
-          { name: "sync_group", selector: { text: {} } },
+          { name: "sync_group", selector: buildSyncGroupSelector(syncGroups) },
           { name: "tap_action", selector: { ui_action: {} } },
           { name: "hold_action", selector: { ui_action: {} } },
           { name: "double_tap_action", selector: { ui_action: {} } },

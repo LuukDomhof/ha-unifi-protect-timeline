@@ -1,15 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildCameraSelector,
   detectProtectCameraPicker,
 } from "../editors/ha-form-helper";
 import type { HomeAssistant, ProtectCamera } from "../types";
 import {
+  GestureHandler,
   findDefaultProtectCamera,
   formatRelativeAge,
+  getDisplayedViewerControls,
   hasAction,
+  hasInteractiveControlSwap,
   resolveCardSections,
   resolveEffectiveControlSet,
+  resolveViewerControlSets,
 } from "../utils/ha-actions";
 
 function makeHass(
@@ -138,7 +142,7 @@ describe("ui helpers", () => {
     });
   });
 
-  it("resolves two-tier viewer control sets cleanly", () => {
+  it("resolves two-tier viewer control sets cleanly (legacy compat)", () => {
     expect(resolveEffectiveControlSet("auto", "full", "none", false)).toBe("none");
     expect(resolveEffectiveControlSet("auto", "full", "none", true)).toBe("full");
     expect(resolveEffectiveControlSet("auto", "full", "minimal", false)).toBe("minimal");
@@ -146,6 +150,213 @@ describe("ui helpers", () => {
     expect(resolveEffectiveControlSet("always", "full", "none", false)).toBe("full");
     expect(resolveEffectiveControlSet("never", "full", "none", true)).toBe("none");
     expect(resolveEffectiveControlSet("never", "full", "minimal", true)).toBe("minimal");
+  });
+
+  it("resolves inactive/active control sets, preserves explicit empty arrays, and migrates beta.8 configs", () => {
+    const timelineDefaults = {
+      inactive: [] as const,
+      active: ["live_badge", "audio", "fullscreen", "zoom", "speed", "download"] as const,
+      legacyIsTimeline: true,
+    };
+    const cameraDefaults = {
+      inactive: [] as const,
+      active: [] as const,
+      legacyIsTimeline: false,
+    };
+
+    // Fresh defaults
+    expect(
+      resolveViewerControlSets(
+        {},
+        {
+          inactive: [...timelineDefaults.inactive],
+          active: [...timelineDefaults.active],
+          legacyIsTimeline: true,
+        }
+      )
+    ).toEqual({
+      inactive: [],
+      active: ["live_badge", "audio", "fullscreen", "zoom", "speed", "download"],
+    });
+    expect(
+      resolveViewerControlSets(
+        {},
+        {
+          inactive: [...cameraDefaults.inactive],
+          active: [...cameraDefaults.active],
+          legacyIsTimeline: false,
+        }
+      )
+    ).toEqual({ inactive: [], active: [] });
+
+    // Explicit empty arrays override defaults and are never dropped
+    expect(
+      resolveViewerControlSets(
+        { inactive_controls: [], active_controls: [] },
+        {
+          inactive: ["camera_name"],
+          active: ["audio", "fullscreen"],
+          legacyIsTimeline: true,
+        }
+      )
+    ).toEqual({ inactive: [], active: [] });
+
+    // Deduplicates and sanitizes unknown keys
+    expect(
+      resolveViewerControlSets(
+        {
+          inactive_controls: ["camera_name", "camera_name", "bogus" as never],
+          active_controls: ["audio", "fullscreen", "audio"],
+        },
+        { inactive: [], active: [] }
+      )
+    ).toEqual({
+      inactive: ["camera_name"],
+      active: ["audio", "fullscreen"],
+    });
+
+    // Legacy beta.8 migration: auto + full + minimal idle
+    expect(
+      resolveViewerControlSets(
+        {
+          controls_visibility: "auto",
+          controls_style: "full",
+          idle_controls: "minimal",
+          show_camera_name: true,
+          show_live_badge: true,
+          show_zoom_controls: false,
+          show_last_event: true,
+        },
+        { inactive: [], active: [], legacyIsTimeline: true }
+      )
+    ).toEqual({
+      inactive: ["camera_name", "live_badge", "last_event", "audio", "fullscreen"],
+      active: [
+        "camera_name",
+        "live_badge",
+        "last_event",
+        "audio",
+        "fullscreen",
+        "speed",
+        "download",
+      ],
+    });
+
+    // Legacy beta.8 migration: always
+    expect(
+      resolveViewerControlSets(
+        {
+          controls_visibility: "always",
+          controls_style: "minimal",
+          show_live_badge: true,
+        },
+        { inactive: [], active: [], legacyIsTimeline: false }
+      )
+    ).toEqual({
+      inactive: ["live_badge", "audio", "fullscreen"],
+      active: ["live_badge", "audio", "fullscreen"],
+    });
+
+    // Legacy beta.8 migration: never keeps static badges on inactive with empty active
+    expect(
+      resolveViewerControlSets(
+        {
+          controls_visibility: "never",
+          controls_style: "none",
+          idle_controls: "none",
+          show_camera_name: true,
+          show_last_event: true,
+        },
+        { inactive: [], active: [], legacyIsTimeline: false }
+      )
+    ).toEqual({
+      inactive: ["camera_name", "last_event"],
+      active: [],
+    });
+  });
+
+  it("handles control swap semantics and fullscreen override", () => {
+    expect(hasInteractiveControlSwap(["camera_name"], [])).toBe(false);
+    expect(hasInteractiveControlSwap(["audio", "fullscreen"], ["fullscreen", "audio"])).toBe(
+      false
+    );
+    expect(hasInteractiveControlSwap([], ["audio", "fullscreen"])).toBe(true);
+    expect(hasInteractiveControlSwap(["camera_name"], ["audio"])).toBe(true);
+
+    // Empty active keeps inactive visible on interaction
+    expect(
+      Array.from(getDisplayedViewerControls(["camera_name", "last_event"], [], true, false))
+    ).toEqual(["camera_name", "last_event"]);
+
+    // Non-empty active swaps on interaction
+    expect(
+      Array.from(
+        getDisplayedViewerControls(["camera_name"], ["audio", "fullscreen"], true, false)
+      )
+    ).toEqual(["audio", "fullscreen"]);
+
+    // Fullscreen always enables full control set
+    const fsSet = getDisplayedViewerControls([], [], false, true);
+    expect(fsSet.has("audio")).toBe(true);
+    expect(fsSet.has("fullscreen")).toBe(true);
+    expect(fsSet.has("zoom")).toBe(true);
+    expect(fsSet.has("speed")).toBe(true);
+    expect(fsSet.has("download")).toBe(true);
+  });
+
+  it("suppresses GestureHandler actions when disabled or during multi-touch pinch", () => {
+    vi.useFakeTimers();
+    try {
+      const fired: string[] = [];
+      let disabled = false;
+      const handler = new GestureHandler(
+        (action) => fired.push(action),
+        () => ({
+          tap_action: { action: "navigate", navigation_path: "#popup" },
+          hold_action: { action: "more-info" },
+        }),
+        () => disabled
+      );
+
+      const makePtr = (pointerId: number, x = 10, y = 10) =>
+        ({
+          pointerId,
+          pointerType: "touch",
+          button: 0,
+          clientX: x,
+          clientY: y,
+          composedPath: () => [],
+        }) as unknown as PointerEvent;
+
+      // Normal tap fires when enabled
+      handler.handlePointerDown(makePtr(1));
+      handler.handlePointerUp(makePtr(1));
+      expect(fired).toEqual(["tap"]);
+
+      // Disabled (fullscreen) ignores tap and hold
+      disabled = true;
+      handler.handlePointerDown(makePtr(2));
+      vi.advanceTimersByTime(600);
+      handler.handlePointerUp(makePtr(2));
+      expect(fired).toEqual(["tap"]);
+
+      // Multi-touch pinch suppresses both hold and tap
+      disabled = false;
+      handler.handlePointerDown(makePtr(3, 10, 10));
+      handler.handlePointerDown(makePtr(4, 40, 40));
+      vi.advanceTimersByTime(600);
+      handler.handlePointerUp(makePtr(3, 10, 10));
+      handler.handlePointerUp(makePtr(4, 40, 40));
+      expect(fired).toEqual(["tap"]);
+
+      // Single tap works again after pinch finishes
+      handler.handlePointerDown(makePtr(5));
+      handler.handlePointerUp(makePtr(5));
+      expect(fired).toEqual(["tap", "tap"]);
+      handler.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("resolves card section ordering, show_* overrides, and beta.7 show_filmstrip compat", () => {

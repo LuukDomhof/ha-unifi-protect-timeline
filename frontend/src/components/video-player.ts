@@ -1,16 +1,19 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
-import { DETECTION_META, PLAYBACK_SPEEDS, UI_ICONS } from "../constants";
+import {
+  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  DETECTION_META,
+  PLAYBACK_SPEEDS,
+  UI_ICONS,
+} from "../constants";
 import type {
   AspectRatio,
-  ControlSet,
-  ControlsVisibility,
   DataMode,
   FilterValue,
   HomeAssistant,
-  IdleControlSet,
   ProtectCamera,
   TimelineEvent,
+  ViewerControl,
   ViewMode,
   ZoomPreset,
 } from "../types";
@@ -18,7 +21,8 @@ import { isTimestampInLoadedChunk } from "../utils/chunk-planner";
 import { getEventPrimaryType } from "../utils/events";
 import {
   formatRelativeAge,
-  resolveEffectiveControlSet,
+  getDisplayedViewerControls,
+  hasInteractiveControlSwap,
 } from "../utils/ha-actions";
 import { formatTimeFull } from "../utils/time";
 
@@ -62,18 +66,16 @@ export class UptVideoPlayer extends LitElement {
   @property({ type: String }) dataMode: DataMode = "enhanced";
   @property({ type: Number }) activeChannel = 0;
 
-  // Viewer overlay & two-tier auto-hide options
-  @property({ type: String }) controlsVisibility: ControlsVisibility = "auto";
-  @property({ type: String }) controlsStyle: ControlSet = "full";
-  @property({ type: String }) idleControls: IdleControlSet = "none";
-  @property({ type: Boolean }) showCameraName = false;
-  @property({ type: Boolean }) showLiveBadge = true;
-  @property({ type: Boolean }) showZoomControls = true;
-  @property({ type: Boolean }) showLastEvent = false;
+  // Viewer overlay control sets
+  @property({ attribute: false }) inactiveControls: ViewerControl[] = [];
+  @property({ attribute: false }) activeControls: ViewerControl[] = [
+    ...DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  ];
   @property({ attribute: false }) lastEvent: TimelineEvent | null = null;
   @property({ type: Boolean }) enableZoom = true;
   @property({ type: String }) aspectRatio: AspectRatio = "16:9";
-  @property({ type: Boolean }) interactiveTap = false;
+  @property({ type: Boolean }) hasTapAction = false;
+  @property({ type: Boolean }) hasDoubleTapAction = false;
 
   // Timeline state passed through for the optional fullscreen simplified timeline
   @property({ type: String }) activeCameraId = "";
@@ -136,8 +138,34 @@ export class UptVideoPlayer extends LitElement {
   private cardLeaveTimer?: number;
   private cardHudHovered = false;
 
+  private lastNotifiedFullscreen = false;
+
   private get fullscreenActive(): boolean {
     return this.isFullscreen || this.pseudoFullscreen;
+  }
+
+  private get isMultiLiveGrid(): boolean {
+    return this.showLiveGrid && this.isLive && this.cameras.length > 1;
+  }
+
+  private get canZoomNow(): boolean {
+    return !this.isMultiLiveGrid && (this.fullscreenActive || this.enableZoom);
+  }
+
+  private get canDoubleTapZoomNow(): boolean {
+    return this.canZoomNow && (this.fullscreenActive || !this.hasDoubleTapAction);
+  }
+
+  private get hasActiveControlsSwap(): boolean {
+    return hasInteractiveControlSwap(this.inactiveControls, this.activeControls);
+  }
+
+  private notifyFullscreenChange(): void {
+    const active = this.fullscreenActive;
+    if (active !== this.lastNotifiedFullscreen) {
+      this.lastNotifiedFullscreen = active;
+      this.emit("fullscreen-change", { fullscreen: active });
+    }
   }
 
   private get isNativeFullscreenOnRoot(): boolean {
@@ -169,6 +197,7 @@ export class UptVideoPlayer extends LitElement {
       this.fsTimelineOpen = false;
       this.revealFsControls();
     }
+    this.notifyFullscreenChange();
   };
 
   private boundKeyDown = (e: KeyboardEvent) => {
@@ -1275,6 +1304,11 @@ export class UptVideoPlayer extends LitElement {
     this.clearFsHideTimer();
     this.clearCardTimers();
     if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
+    if (this.lastNotifiedFullscreen) {
+      this.isFullscreen = false;
+      this.pseudoFullscreen = false;
+      this.notifyFullscreenChange();
+    }
   }
 
   private clearCardTimers(): void {
@@ -1294,7 +1328,7 @@ export class UptVideoPlayer extends LitElement {
       this.cardHideTimer = undefined;
     }
     if (
-      this.controlsVisibility !== "auto" ||
+      !this.hasActiveControlsSwap ||
       this.fullscreenActive ||
       this.cameraMenuOpen ||
       this.speedMenuOpen ||
@@ -1311,7 +1345,7 @@ export class UptVideoPlayer extends LitElement {
   }
 
   private revealCardControls(delayMs = CARD_HUD_HIDE_MS): void {
-    if (this.controlsVisibility !== "auto" || this.fullscreenActive) return;
+    if (!this.hasActiveControlsSwap || this.fullscreenActive) return;
     if (this.cardLeaveTimer !== undefined) {
       window.clearTimeout(this.cardLeaveTimer);
       this.cardLeaveTimer = undefined;
@@ -1323,7 +1357,7 @@ export class UptVideoPlayer extends LitElement {
   private handleRootPointerEnter = (e: PointerEvent): void => {
     if (
       this.fullscreenActive ||
-      this.controlsVisibility !== "auto" ||
+      !this.hasActiveControlsSwap ||
       e.pointerType === "touch"
     ) {
       return;
@@ -1334,7 +1368,7 @@ export class UptVideoPlayer extends LitElement {
   private handleRootPointerMove = (e: PointerEvent): void => {
     if (
       this.fullscreenActive ||
-      this.controlsVisibility !== "auto" ||
+      !this.hasActiveControlsSwap ||
       e.pointerType === "touch"
     ) {
       return;
@@ -1345,7 +1379,7 @@ export class UptVideoPlayer extends LitElement {
   private handleRootPointerLeave = (e: PointerEvent): void => {
     if (
       this.fullscreenActive ||
-      this.controlsVisibility !== "auto" ||
+      !this.hasActiveControlsSwap ||
       e.pointerType === "touch"
     ) {
       return;
@@ -1368,12 +1402,20 @@ export class UptVideoPlayer extends LitElement {
 
   private stopOverlayPointer = (e: Event): void => {
     e.stopPropagation();
-    if (!this.fullscreenActive && this.controlsVisibility === "auto") {
+    if (!this.fullscreenActive && this.hasActiveControlsSwap) {
       this.revealCardControls();
     }
   };
 
   protected updated(changed: Map<string, unknown>): void {
+    if (
+      (changed.has("inactiveControls") || changed.has("activeControls")) &&
+      !this.hasActiveControlsSwap
+    ) {
+      this.clearCardTimers();
+      this.cardControlsVisible = false;
+    }
+
     if (changed.has("scrubTrackUrl")) {
       this.scrubTrackReady = false;
       this.holdScrubFrame = false;
@@ -1645,6 +1687,7 @@ export class UptVideoPlayer extends LitElement {
     this.fsTimelineOpen = false;
     this.fsControlsVisible = true;
     this.clearFsHideTimer();
+    this.notifyFullscreenChange();
   }
 
   private syncVideoOffsetAndPlay(): void {
@@ -1720,6 +1763,7 @@ export class UptVideoPlayer extends LitElement {
     this.pseudoFullscreen = true;
     this.fsTimelineOpen = false;
     this.revealFsControls();
+    this.notifyFullscreenChange();
   }
 
   private toggleFullscreen(): void {
@@ -1760,6 +1804,7 @@ export class UptVideoPlayer extends LitElement {
             this.pseudoFullscreen = false;
             this.fsTimelineOpen = false;
             this.revealFsControls();
+            this.notifyFullscreenChange();
           } else {
             this.enterPseudoFullscreen();
           }
@@ -1860,8 +1905,7 @@ export class UptVideoPlayer extends LitElement {
   }
 
   private handleViewportPointerDown(e: PointerEvent): void {
-    if (!this.enableZoom) return;
-    if (this.showLiveGrid && this.isLive && this.cameras.length > 1) return;
+    if (this.isMultiLiveGrid) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
 
     if (e.pointerType === "mouse") {
@@ -1871,6 +1915,12 @@ export class UptVideoPlayer extends LitElement {
     this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (this.videoPointers.size >= 2) {
+      this.lastVideoTapTime = 0;
+      if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
+      this.videoDidMove = true;
+      if (!this.canZoomNow) {
+        return;
+      }
       const pts = Array.from(this.videoPointers.values());
       this.videoPinchStartDist = Math.max(
         12,
@@ -1883,10 +1933,7 @@ export class UptVideoPlayer extends LitElement {
       this.videoPinchStartMidY = (pts[0].y + pts[1].y) / 2;
       this.videoGestureMode = "pinch";
       this.videoPanPointerId = null;
-      this.videoDidMove = true;
       this.isPanningVideo = true;
-      this.lastVideoTapTime = 0;
-      if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
       try {
         this.viewportEl?.setPointerCapture(e.pointerId);
       } catch {
@@ -1903,7 +1950,7 @@ export class UptVideoPlayer extends LitElement {
     this.videoPanOriginY = this.panY;
     this.videoDidMove = false;
 
-    if (this.zoomScale > 1.02) {
+    if (this.canZoomNow && this.zoomScale > 1.02) {
       try {
         this.viewportEl?.setPointerCapture(e.pointerId);
       } catch {
@@ -1973,14 +2020,20 @@ export class UptVideoPlayer extends LitElement {
 
     if (
       this.videoGestureMode !== "pan" ||
-      e.pointerId !== this.videoPanPointerId ||
-      this.zoomScale <= 1
+      e.pointerId !== this.videoPanPointerId
     ) {
       return;
     }
 
     const dx = e.clientX - this.videoPanStartX;
     const dy = e.clientY - this.videoPanStartY;
+    if (!this.canZoomNow || this.zoomScale <= 1.02) {
+      if (!this.videoDidMove && Math.hypot(dx, dy) > 8) {
+        this.videoDidMove = true;
+      }
+      return;
+    }
+
     if (!this.videoDidMove && Math.hypot(dx, dy) > 5) {
       this.videoDidMove = true;
       this.isPanningVideo = true;
@@ -2024,29 +2077,30 @@ export class UptVideoPlayer extends LitElement {
     this.resetVideoGestureState();
     if (moved) return;
 
-    if (!this.fullscreenActive && this.interactiveTap) {
+    if (!this.fullscreenActive && this.hasTapAction) {
       return;
     }
 
     const now = Date.now();
-    const isDoubleTap =
-      this.enableZoom &&
+    const withinDoubleTap =
       now - this.lastVideoTapTime < 280 &&
       Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40;
 
-    if (isDoubleTap) {
+    if (withinDoubleTap) {
       if (this.singleTapTimer) {
         window.clearTimeout(this.singleTapTimer);
         this.singleTapTimer = undefined;
       }
       this.lastVideoTapTime = 0;
-      if (this.zoomScale > 1.05) {
-        this.resetZoom();
-      } else {
-        this.setZoomAtPoint(DOUBLE_TAP_ZOOM, e.clientX, e.clientY);
-      }
-      if (this.fullscreenActive) {
-        this.revealFsControls();
+      if (this.canDoubleTapZoomNow) {
+        if (this.zoomScale > 1.05) {
+          this.resetZoom();
+        } else {
+          this.setZoomAtPoint(DOUBLE_TAP_ZOOM, e.clientX, e.clientY);
+        }
+        if (this.fullscreenActive) {
+          this.revealFsControls();
+        }
       }
       return;
     }
@@ -2054,6 +2108,12 @@ export class UptVideoPlayer extends LitElement {
     this.lastVideoTapTime = now;
     this.lastVideoTapX = e.clientX;
     this.lastVideoTapY = e.clientY;
+
+    const tapDelay =
+      this.canDoubleTapZoomNow ||
+      (!this.fullscreenActive && this.hasDoubleTapAction)
+        ? 240
+        : 0;
 
     if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
     this.singleTapTimer = window.setTimeout(() => {
@@ -2065,7 +2125,7 @@ export class UptVideoPlayer extends LitElement {
         } else {
           this.clearFsHideTimer();
         }
-      } else if (this.controlsVisibility === "auto") {
+      } else if (this.hasActiveControlsSwap) {
         if (this.cardControlsVisible && !this.isLive) {
           this.emitTogglePlayPause();
           this.revealCardControls();
@@ -2078,7 +2138,7 @@ export class UptVideoPlayer extends LitElement {
       } else if (!this.isLive) {
         this.emitTogglePlayPause();
       }
-    }, this.enableZoom ? 240 : 0);
+    }, tapDelay);
   }
 
   private handleViewportPointerCancel(e: PointerEvent): void {
@@ -2226,7 +2286,7 @@ export class UptVideoPlayer extends LitElement {
   }
 
   private renderLastEventPill(lifted: boolean) {
-    if (!this.showLastEvent || !this.lastEvent) return nothing;
+    if (!this.lastEvent) return nothing;
     const primary = getEventPrimaryType(this.lastEvent);
     const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
     const age = formatRelativeAge(this.lastEvent.start);
@@ -2244,29 +2304,9 @@ export class UptVideoPlayer extends LitElement {
     `;
   }
 
-  private handleRootClick = (): void => {
-    if (
-      this.enableZoom ||
-      this.fullscreenActive ||
-      this.interactiveTap ||
-      this.controlsVisibility !== "auto"
-    ) {
-      return;
-    }
-    if (this.cardControlsVisible && !this.isLive) {
-      this.emitTogglePlayPause();
-      this.revealCardControls();
-    } else if (this.cardControlsVisible) {
-      this.clearCardTimers();
-      this.cardControlsVisible = false;
-    } else {
-      this.revealCardControls(3000);
-    }
-  };
-
   protected render() {
     const activeCam = this.camera;
-    const showGrid = this.isLive && this.showLiveGrid && this.cameras.length > 1;
+    const showGrid = this.isMultiLiveGrid;
     const currentSpeed = PLAYBACK_SPEEDS[this.speedIndex];
     const displayName =
       activeCam?.name || this.cardTitle || "UniFi Protect";
@@ -2285,43 +2325,38 @@ export class UptVideoPlayer extends LitElement {
 
     const isCardActive =
       this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen;
-    const effectiveSet = fsActive
-      ? "full"
-      : resolveEffectiveControlSet(
-          this.controlsVisibility,
-          this.controlsStyle,
-          this.idleControls,
-          isCardActive
-        );
-    const isStaticNever = !fsActive && this.controlsVisibility === "never";
+    const shown = getDisplayedViewerControls(
+      this.inactiveControls,
+      this.activeControls,
+      isCardActive,
+      fsActive
+    );
 
-    const showCamPill = fsActive
-      ? true
-      : effectiveSet === "full"
-        ? this.showCameraName || hasMultipleCams
-        : effectiveSet === "minimal"
-          ? this.showCameraName
-          : isStaticNever && this.showCameraName;
-    const showActionCluster = fsActive || effectiveSet === "full" || effectiveSet === "minimal";
-    const showFullClusterExtras = fsActive || effectiveSet === "full";
+    const showCamPill =
+      fsActive ||
+      shown.has("camera_name") ||
+      (hasMultipleCams &&
+        !showGrid &&
+        isCardActive &&
+        this.activeControls.length > 0);
+    const showSpeed = (fsActive || shown.has("speed")) && !this.isLive;
+    const showDownload =
+      (fsActive || shown.has("download")) &&
+      !this.isLive &&
+      Boolean(this.downloadUrl) &&
+      this.dataMode === "enhanced";
+    const showAudio = fsActive || shown.has("audio");
+    const showFullscreen = fsActive || shown.has("fullscreen");
+    const showActionCluster =
+      showSpeed || showDownload || showAudio || showFullscreen;
     const showTopOverlay = showCamPill || showActionCluster;
-    const showStatusPill = fsActive
-      ? false
-      : effectiveSet === "full" || effectiveSet === "minimal"
-        ? this.showLiveBadge || !this.isLive
-        : isStaticNever && (this.showLiveBadge || !this.isLive);
+    const showStatusPill = !fsActive && shown.has("live_badge");
     const showZoomRow =
-      this.enableZoom &&
-      (fsActive
-        ? true
-        : effectiveSet === "full"
-          ? this.showZoomControls
-          : this.zoomScale > 1.02);
-    const showLastEventNow =
       !fsActive &&
-      this.showLastEvent &&
-      Boolean(this.lastEvent) &&
-      (effectiveSet !== "none" || isStaticNever);
+      !showGrid &&
+      (this.zoomScale > 1.02 || (this.canZoomNow && shown.has("zoom")));
+    const showLastEventNow =
+      !fsActive && shown.has("last_event") && Boolean(this.lastEvent);
 
     const ratioStyle =
       !fsActive && this.aspectRatio !== "auto" && ASPECT_RATIO_MAP[this.aspectRatio]
@@ -2339,7 +2374,6 @@ export class UptVideoPlayer extends LitElement {
         @pointerenter=${this.handleRootPointerEnter}
         @pointermove=${this.handleRootPointerMove}
         @pointerleave=${this.handleRootPointerLeave}
-        @click=${this.handleRootClick}
       >
         ${this.cameraMenuOpen || this.speedMenuOpen
           ? html`<div
@@ -2461,7 +2495,7 @@ export class UptVideoPlayer extends LitElement {
                 ${showActionCluster
                   ? html`
                       <div class="action-cluster">
-                        ${showFullClusterExtras && !this.isLive
+                        ${showSpeed
                           ? html`
                               <button
                                 type="button"
@@ -2484,7 +2518,7 @@ export class UptVideoPlayer extends LitElement {
                               </button>
                             `
                           : nothing}
-                        ${showFullClusterExtras && !this.isLive && this.speedMenuOpen
+                        ${showSpeed && this.speedMenuOpen
                           ? html`
                               <div
                                 class="speed-popover"
@@ -2538,14 +2572,11 @@ export class UptVideoPlayer extends LitElement {
                               </div>
                             `
                           : nothing}
-                        ${showFullClusterExtras &&
-                        !this.isLive &&
-                        this.downloadUrl &&
-                        this.dataMode === "enhanced"
+                        ${showDownload
                           ? html`
                               <a
                                 class="icon-btn"
-                                href=${this.downloadUrl}
+                                href=${this.downloadUrl ?? ""}
                                 download
                                 title="Download MP4 clip"
                                 aria-label="Download clip"
@@ -2558,40 +2589,48 @@ export class UptVideoPlayer extends LitElement {
                               </a>
                             `
                           : nothing}
-                        <button
-                          type="button"
-                          class="icon-btn"
-                          @pointerdown=${this.stopOverlayPointer}
-                          @click=${(e: Event) => {
-                            e.stopPropagation();
-                            this.toggleMute();
-                          }}
-                          title=${this.muted ? "Unmute" : "Mute"}
-                          aria-label=${this.muted ? "Unmute" : "Mute"}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              d=${this.muted ? UI_ICONS.volumeOff : UI_ICONS.volumeHigh}
-                            ></path>
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          class="icon-btn"
-                          @pointerdown=${this.stopOverlayPointer}
-                          @click=${(e: Event) => {
-                            e.stopPropagation();
-                            this.toggleFullscreen();
-                          }}
-                          title=${fsActive ? "Exit fullscreen" : "Fullscreen"}
-                          aria-label=${fsActive ? "Exit fullscreen" : "Fullscreen"}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              d=${fsActive ? UI_ICONS.fullscreenExit : UI_ICONS.fullscreen}
-                            ></path>
-                          </svg>
-                        </button>
+                        ${showAudio
+                          ? html`
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(e: Event) => {
+                                  e.stopPropagation();
+                                  this.toggleMute();
+                                }}
+                                title=${this.muted ? "Unmute" : "Mute"}
+                                aria-label=${this.muted ? "Unmute" : "Mute"}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    d=${this.muted ? UI_ICONS.volumeOff : UI_ICONS.volumeHigh}
+                                  ></path>
+                                </svg>
+                              </button>
+                            `
+                          : nothing}
+                        ${showFullscreen
+                          ? html`
+                              <button
+                                type="button"
+                                class="icon-btn"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(e: Event) => {
+                                  e.stopPropagation();
+                                  this.toggleFullscreen();
+                                }}
+                                title=${fsActive ? "Exit fullscreen" : "Fullscreen"}
+                                aria-label=${fsActive ? "Exit fullscreen" : "Fullscreen"}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    d=${fsActive ? UI_ICONS.fullscreenExit : UI_ICONS.fullscreen}
+                                  ></path>
+                                </svg>
+                              </button>
+                            `
+                          : nothing}
                       </div>
                     `
                   : nothing}

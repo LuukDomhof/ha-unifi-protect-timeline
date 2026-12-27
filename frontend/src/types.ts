@@ -8,11 +8,24 @@ export type DataMode = "enhanced" | "basic";
 
 export type DetectionsView = "strip" | "list";
 
+/** @deprecated Replaced by inactive_controls and active_controls. */
 export type ControlsVisibility = "auto" | "always" | "never";
 
+/** @deprecated Replaced by inactive_controls and active_controls. */
 export type ControlSet = "full" | "minimal" | "none";
 
+/** @deprecated Replaced by inactive_controls and active_controls. */
 export type IdleControlSet = "none" | "minimal";
+
+export type ViewerControl =
+  | "camera_name"
+  | "live_badge"
+  | "last_event"
+  | "audio"
+  | "fullscreen"
+  | "zoom"
+  | "speed"
+  | "download";
 
 export type AspectRatio = "16:9" | "4:3" | "1:1" | "21:9" | "auto";
 
@@ -152,6 +165,8 @@ export interface CardConfig {
   group_overlapping_events?: boolean;
   timeline_collapsed?: boolean;
   timeline_height?: number;
+  inactive_controls?: ViewerControl[];
+  active_controls?: ViewerControl[];
   controls_visibility?: ControlsVisibility;
   controls_style?: ControlSet;
   idle_controls?: IdleControlSet;
@@ -174,6 +189,8 @@ export interface CameraCardConfig {
   sync_group?: string;
   aspect_ratio?: AspectRatio;
   playback_quality?: PlaybackQuality;
+  inactive_controls?: ViewerControl[];
+  active_controls?: ViewerControl[];
   controls_visibility?: ControlsVisibility;
   controls_style?: ControlSet;
   idle_controls?: IdleControlSet;
