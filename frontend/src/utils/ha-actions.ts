@@ -1,13 +1,15 @@
-import { ALL_VIEWER_CONTROLS, DEFAULT_CARD_SECTIONS } from "../constants";
+import {
+  ALL_VIEWER_CONTROLS,
+  DEFAULT_CARD_SECTIONS,
+  OVERLAY_ZONES,
+} from "../constants";
 import type {
   ActionConfig,
-  CameraCardConfig,
   CardConfig,
   CardSection,
-  ControlSet,
-  ControlsVisibility,
   HomeAssistant,
-  IdleControlSet,
+  OverlayZone,
+  OverlayZoneMap,
   ViewerControl,
 } from "../types";
 
@@ -18,6 +20,7 @@ export interface CardActionSet {
 }
 
 const VALID_SECTIONS = new Set<CardSection>(DEFAULT_CARD_SECTIONS);
+const VALID_VIEWER_CONTROLS = new Set<ViewerControl>(ALL_VIEWER_CONTROLS);
 const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, .no-card-action";
 
 export function hasAction(config?: ActionConfig): boolean {
@@ -79,8 +82,8 @@ export function findDefaultProtectCamera(hass?: HomeAssistant): string {
 }
 
 /**
- * Resolve visible card sections in order, combining explicit `sections` ordering
- * with `show_*` boolean overrides and beta.7 `show_filmstrip` compatibility.
+ * Resolve visible card sections in order across the 5 independent sections.
+ * Explicit `sections` arrays (including `[]`) take precedence directly.
  */
 export function resolveCardSections(
   config: Pick<
@@ -95,21 +98,19 @@ export function resolveCardSections(
     | "detections_view"
   >
 ): CardSection[] {
-  const base =
-    Array.isArray(config.sections) && config.sections.length > 0
-      ? config.sections
-      : DEFAULT_CARD_SECTIONS;
-
-  const seen = new Set<CardSection>();
-  const ordered: CardSection[] = [];
-  for (const item of base) {
-    if (VALID_SECTIONS.has(item) && !seen.has(item)) {
-      seen.add(item);
-      ordered.push(item);
+  if (Array.isArray(config.sections)) {
+    const seen = new Set<CardSection>();
+    const ordered: CardSection[] = [];
+    for (const item of config.sections) {
+      if (VALID_SECTIONS.has(item) && !seen.has(item)) {
+        seen.add(item);
+        ordered.push(item);
+      }
     }
+    return ordered;
   }
 
-  return ordered.filter((section) => {
+  return DEFAULT_CARD_SECTIONS.filter((section) => {
     if (section === "video" && config.show_video === false) return false;
     if (section === "timeline" && config.show_timeline === false) return false;
     if (section === "controls" && config.show_controls === false) return false;
@@ -129,18 +130,6 @@ export function resolveCardSections(
   });
 }
 
-export const LEGACY_VIEWER_CONTROL_KEYS = [
-  "controls_visibility",
-  "controls_style",
-  "idle_controls",
-  "show_camera_name",
-  "show_live_badge",
-  "show_zoom_controls",
-  "show_last_event",
-] as const;
-
-const VALID_VIEWER_CONTROLS = new Set<ViewerControl>(ALL_VIEWER_CONTROLS);
-
 export function sanitizeViewerControls(values: unknown): ViewerControl[] {
   if (!Array.isArray(values)) return [];
   const seen = new Set<ViewerControl>();
@@ -158,151 +147,157 @@ export function sanitizeViewerControls(values: unknown): ViewerControl[] {
   return out;
 }
 
-type LegacyControlConfig = Pick<
-  CardConfig & CameraCardConfig,
-  | "inactive_controls"
-  | "active_controls"
-  | "controls_visibility"
-  | "controls_style"
-  | "idle_controls"
-  | "show_camera_name"
-  | "show_live_badge"
-  | "show_zoom_controls"
-  | "show_last_event"
->;
-
 /**
- * Resolve idle (`inactive_controls`) and interaction (`active_controls`) sets,
- * preserving explicit empty arrays and translating legacy beta.8 YAML keys.
+ * Normalize an 8-zone overlay control map (deduplicating controls across zones,
+ * omitting empty zones). Also maps flat beta.9 arrays into sensible default zones
+ * if encountered.
  */
-export function resolveViewerControlSets(
-  config: LegacyControlConfig,
-  defaults: {
-    inactive: ViewerControl[];
-    active: ViewerControl[];
-    legacyIsTimeline?: boolean;
-  }
-): { inactive: ViewerControl[]; active: ViewerControl[] } {
-  if (
-    config.inactive_controls !== undefined ||
-    config.active_controls !== undefined
-  ) {
-    return {
-      inactive:
-        config.inactive_controls !== undefined
-          ? sanitizeViewerControls(config.inactive_controls)
-          : [...defaults.inactive],
-      active:
-        config.active_controls !== undefined
-          ? sanitizeViewerControls(config.active_controls)
-          : [...defaults.active],
-    };
-  }
+export function sanitizeOverlayZones(raw: unknown): OverlayZoneMap {
+  if (!raw) return {};
 
-  const hasLegacy = LEGACY_VIEWER_CONTROL_KEYS.some(
-    (key) => config[key] !== undefined
-  );
-  if (hasLegacy) {
-    const isTimeline = Boolean(defaults.legacyIsTimeline);
-    const vis = config.controls_visibility ?? (isTimeline ? "auto" : "never");
-    const style = config.controls_style ?? (isTimeline ? "full" : "none");
-    const idle = config.idle_controls ?? "none";
-    const showCam = Boolean(config.show_camera_name);
-    const showBadge = config.show_live_badge ?? isTimeline;
-    const showZoom = config.show_zoom_controls ?? isTimeline;
-    const showLastEv = Boolean(config.show_last_event);
-
-    const tierToControls = (
-      tier: "full" | "minimal" | "none",
-      allowStaticBadges: boolean
-    ): ViewerControl[] => {
-      const badges: ViewerControl[] = [
-        ...(showCam ? (["camera_name"] as const) : []),
-        ...(showBadge ? (["live_badge"] as const) : []),
-        ...(showLastEv ? (["last_event"] as const) : []),
-      ];
-      if (tier === "full") {
-        return [
-          ...badges,
-          "audio",
-          "fullscreen",
-          ...(showZoom ? (["zoom"] as const) : []),
-          "speed",
-          "download",
-        ];
+  if (Array.isArray(raw)) {
+    const controls = sanitizeViewerControls(raw);
+    const out: OverlayZoneMap = {};
+    const topLeft: ViewerControl[] = [];
+    const bottomLeft: ViewerControl[] = [];
+    const bottomRight: ViewerControl[] = [];
+    for (const ctrl of controls) {
+      if (ctrl === "camera_name") {
+        topLeft.push(ctrl);
+      } else if (ctrl === "live_badge" || ctrl === "last_event") {
+        bottomLeft.push(ctrl);
+      } else {
+        bottomRight.push(ctrl);
       }
-      if (tier === "minimal") {
-        return [...badges, "audio", "fullscreen"];
-      }
-      return allowStaticBadges ? badges : [];
-    };
-
-    if (vis === "never") {
-      return { inactive: tierToControls(idle, true), active: [] };
     }
-    if (vis === "always") {
-      const c = tierToControls(style, false);
-      return { inactive: c, active: [...c] };
-    }
-    return {
-      inactive: tierToControls(idle, false),
-      active: tierToControls(style, false),
-    };
+    if (topLeft.length > 0) out.top_left = topLeft;
+    if (bottomLeft.length > 0) out.bottom_left = bottomLeft;
+    if (bottomRight.length > 0) out.bottom_right = bottomRight;
+    return out;
   }
 
+  if (typeof raw !== "object") return {};
+
+  const record = raw as Record<string, unknown>;
+  const used = new Set<ViewerControl>();
+  const out: OverlayZoneMap = {};
+  for (const zone of OVERLAY_ZONES) {
+    const items = sanitizeViewerControls(record[zone]).filter((ctrl) => {
+      if (used.has(ctrl)) return false;
+      used.add(ctrl);
+      return true;
+    });
+    if (items.length > 0) {
+      out[zone] = items;
+    }
+  }
+  return out;
+}
+
+export function setZoneControls(
+  map: OverlayZoneMap,
+  zone: OverlayZone,
+  controls: ViewerControl[]
+): OverlayZoneMap {
+  const nextControls = sanitizeViewerControls(controls);
+  const movedSet = new Set(nextControls);
+  const out: OverlayZoneMap = {};
+
+  for (const z of OVERLAY_ZONES) {
+    if (z === zone) {
+      if (nextControls.length > 0) {
+        out[z] = nextControls;
+      }
+      continue;
+    }
+    const existing = sanitizeViewerControls(map[z]).filter(
+      (ctrl) => !movedSet.has(ctrl)
+    );
+    if (existing.length > 0) {
+      out[z] = existing;
+    }
+  }
+  return out;
+}
+
+export function removeOverlayZone(
+  map: OverlayZoneMap,
+  zone: OverlayZone
+): OverlayZoneMap {
+  const out: OverlayZoneMap = {};
+  for (const z of OVERLAY_ZONES) {
+    if (z === zone) continue;
+    const existing = sanitizeViewerControls(map[z]);
+    if (existing.length > 0) {
+      out[z] = existing;
+    }
+  }
+  return out;
+}
+
+export function resolveOverlayControlZones(
+  config: { inactive_controls?: unknown; active_controls?: unknown },
+  defaults: { inactive: OverlayZoneMap; active: OverlayZoneMap }
+): { inactive: OverlayZoneMap; active: OverlayZoneMap } {
   return {
-    inactive: [...defaults.inactive],
-    active: [...defaults.active],
+    inactive:
+      config.inactive_controls !== undefined
+        ? sanitizeOverlayZones(config.inactive_controls)
+        : sanitizeOverlayZones(defaults.inactive),
+    active:
+      config.active_controls !== undefined
+        ? sanitizeOverlayZones(config.active_controls)
+        : sanitizeOverlayZones(defaults.active),
   };
 }
 
-/**
- * Returns true only when interaction should switch from `inactive` to `active`.
- * Empty `active` intentionally disables swapping so static badges never flicker.
- */
-export function hasInteractiveControlSwap(
-  inactive: ViewerControl[],
-  active: ViewerControl[]
+export function overlayZonesHasControl(
+  zones: OverlayZoneMap,
+  control: ViewerControl
 ): boolean {
-  if (active.length === 0) return false;
-  const inactiveSet = new Set(inactive);
-  const activeSet = new Set(active);
-  if (inactiveSet.size !== activeSet.size) return true;
-  for (const item of activeSet) {
-    if (!inactiveSet.has(item)) return true;
+  for (const z of OVERLAY_ZONES) {
+    if (zones[z]?.includes(control)) return true;
   }
   return false;
 }
 
-export function getDisplayedViewerControls(
-  inactive: ViewerControl[],
-  active: ViewerControl[],
-  isInteracting: boolean,
-  isFullscreen: boolean
-): Set<ViewerControl> {
-  if (isFullscreen) {
-    return new Set(ALL_VIEWER_CONTROLS);
+export function overlayZonesCount(zones: OverlayZoneMap): number {
+  let count = 0;
+  for (const z of OVERLAY_ZONES) {
+    count += zones[z]?.length ?? 0;
   }
-  if (isInteracting && active.length > 0) {
-    return new Set(active);
-  }
-  return new Set(inactive);
+  return count;
 }
 
 /**
- * @deprecated Replaced by `resolveViewerControlSets` and `getDisplayedViewerControls`.
- * Determine which control tier should render based on visibility mode,
- * active/idle presets, and current interaction state.
+ * Returns true only when interaction should switch from `inactive` to `active`.
+ * Empty `active` intentionally disables swapping so static overlays never flicker.
  */
-export function resolveEffectiveControlSet(
-  visibility: ControlsVisibility,
-  activeStyle: ControlSet,
-  idleStyle: IdleControlSet,
-  isActive: boolean
-): ControlSet {
-  if (visibility === "never") return idleStyle;
-  if (visibility === "always") return activeStyle;
-  return isActive ? activeStyle : idleStyle;
+export function hasInteractiveZoneSwap(
+  inactive: OverlayZoneMap,
+  active: OverlayZoneMap
+): boolean {
+  if (overlayZonesCount(active) === 0) return false;
+  for (const zone of OVERLAY_ZONES) {
+    const a = inactive[zone] ?? [];
+    const b = active[zone] ?? [];
+    if (a.length !== b.length) return true;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return true;
+    }
+  }
+  return false;
+}
+
+export function getDisplayedOverlayZones(
+  inactive: OverlayZoneMap,
+  active: OverlayZoneMap,
+  isInteracting: boolean
+): OverlayZoneMap {
+  if (isInteracting && overlayZonesCount(active) > 0) {
+    return active;
+  }
+  return inactive;
 }
 
 export function formatRelativeAge(timestampMs: number, nowMs = Date.now()): string {

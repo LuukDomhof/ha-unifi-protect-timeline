@@ -54,9 +54,14 @@ export const cardThemeStyles = css`
     border-radius: var(--upt-radius);
     border: var(--ha-card-border-width, 1px) solid var(--upt-card-border);
     box-shadow: var(--ha-card-box-shadow, none);
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     flex-direction: column;
+  }
+
+  .basic-notice:first-child {
+    border-top-left-radius: var(--upt-radius);
+    border-top-right-radius: var(--upt-radius);
   }
 
   .basic-notice {

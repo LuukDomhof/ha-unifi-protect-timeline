@@ -5,6 +5,7 @@ import {
   clampWindow,
   formatCenterTimestamp,
   formatDuration,
+  formatZoomSpanLabel,
   generateTicks,
   panWindow,
   ratioToTime,
@@ -69,5 +70,13 @@ describe("time utilities", () => {
     expect(formatDuration(45_000)).toBe("45s");
     expect(formatDuration(90_000)).toBe("1m 30s");
     expect(formatDuration(120_000)).toBe("2m");
+  });
+
+  it("formats custom timeline zoom spans accurately", () => {
+    expect(formatZoomSpanLabel(5 * 60_000)).toBe("5m");
+    expect(formatZoomSpanLabel(30 * 60_000)).toBe("30m");
+    expect(formatZoomSpanLabel(60 * 60_000)).toBe("1h");
+    expect(formatZoomSpanLabel(2.5 * 60 * 60_000)).toBe("2.5h");
+    expect(formatZoomSpanLabel(24 * 60 * 60_000)).toBe("24h");
   });
 });

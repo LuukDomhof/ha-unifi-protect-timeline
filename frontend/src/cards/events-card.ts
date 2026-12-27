@@ -1,12 +1,10 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import "../components/event-drawer";
-import { DEFAULT_VISIBLE_FILTERS, DETECTION_META } from "../constants";
 import { acquireSession, type TimelineSession } from "../state/timeline-store";
 import { cardThemeStyles } from "../styles/theme";
 import type {
   EventsCardConfig,
-  FilterValue,
   HomeAssistant,
   LovelaceGridOptions,
   TimelineEvent,
@@ -31,6 +29,10 @@ export class UnifiProtectEventsCard extends LitElement {
   static styles = [
     cardThemeStyles,
     css`
+      ha-card.events-shell {
+        overflow: hidden;
+      }
+
       .card-header {
         display: flex;
         align-items: center;
@@ -43,63 +45,6 @@ export class UnifiProtectEventsCard extends LitElement {
         font-size: 14px;
         font-weight: 600;
         margin: 0;
-      }
-
-      .filter-strip {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        gap: 6px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding: 8px 12px;
-        border-bottom: 1px solid var(--upt-divider);
-      }
-
-      .filter-strip::-webkit-scrollbar {
-        display: none;
-      }
-
-      .chip {
-        min-height: 32px;
-        padding: 0 11px;
-        border-radius: 999px;
-        border: 1px solid transparent;
-        background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-        color: var(--upt-text, inherit);
-        font-size: 12px;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        white-space: nowrap;
-        flex-shrink: 0;
-        box-sizing: border-box;
-      }
-
-      .chip.active {
-        border-color: var(--chip-color, var(--upt-primary, #03a9f4));
-        background: color-mix(
-          in srgb,
-          var(--chip-color, var(--upt-primary, #03a9f4)) 16%,
-          transparent
-        );
-        font-weight: 600;
-      }
-
-      .chip.all-active {
-        border-color: var(--upt-primary, #03a9f4);
-        background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
-        color: var(--upt-primary, #03a9f4);
-        font-weight: 600;
-      }
-
-      .chip svg {
-        width: 14px;
-        height: 14px;
-        fill: var(--chip-color, currentColor);
-        flex-shrink: 0;
       }
     `,
   ];
@@ -116,7 +61,6 @@ export class UnifiProtectEventsCard extends LitElement {
       default_zoom: "6h",
       detections_view: "strip",
       group_overlapping_events: true,
-      show_filters: true,
       max_height: 360,
       max_events: 0,
     };
@@ -130,7 +74,6 @@ export class UnifiProtectEventsCard extends LitElement {
       default_zoom: "6h",
       detections_view: "strip",
       group_overlapping_events: true,
-      show_filters: true,
       max_height: 360,
       max_events: 0,
       ...config,
@@ -211,25 +154,6 @@ export class UnifiProtectEventsCard extends LitElement {
     this.session = null;
   }
 
-  private toggleFilter(val: FilterValue): void {
-    if (!this.session) return;
-    if (val === "all") {
-      this.session.setFilters(["all"]);
-      return;
-    }
-    const current = new Set(
-      this.session.state.activeFilters.filter((f) => f !== "all")
-    );
-    if (current.has(val)) {
-      current.delete(val);
-    } else {
-      current.add(val);
-    }
-    const next: FilterValue[] =
-      current.size === 0 ? ["all"] : (Array.from(current) as FilterValue[]);
-    this.session.setFilters(next);
-  }
-
   private handleSelectEvent(ev: TimelineEvent): void {
     this.session?.selectEvent(ev);
     if (hasAction(this.config.tap_action)) {
@@ -248,59 +172,16 @@ export class UnifiProtectEventsCard extends LitElement {
     const displayEvents = this.session
       ? this.session.getDisplayEvents(this.config.group_overlapping_events !== false)
       : [];
-    const activeFilters = s?.activeFilters ?? ["all"];
-    const isAllActive =
-      activeFilters.length === 0 || activeFilters.includes("all");
-    const visibleFilters =
-      this.config.visible_filters && this.config.visible_filters.length > 0
-        ? this.config.visible_filters
-        : DEFAULT_VISIBLE_FILTERS;
     const showCameraName =
       (this.config.mode ?? s?.mode ?? "single") === "multi" ||
       (s?.cameras?.length ?? 0) > 1;
 
     return html`
-      <ha-card class="card-shell">
+      <ha-card class="card-shell events-shell">
         ${this.config.title
           ? html`
               <div class="card-header">
                 <h2 class="card-title">${this.config.title}</h2>
-              </div>
-            `
-          : nothing}
-        ${this.config.show_filters !== false
-          ? html`
-              <div
-                class="filter-strip"
-                role="group"
-                aria-label="Detection filters"
-              >
-                <button
-                  type="button"
-                  class="chip ${isAllActive ? "all-active" : ""}"
-                  aria-pressed=${String(isAllActive)}
-                  @click=${() => this.toggleFilter("all")}
-                >
-                  All
-                </button>
-                ${visibleFilters.map((type) => {
-                  const meta = DETECTION_META[type];
-                  const active = !isAllActive && activeFilters.includes(type);
-                  return html`
-                    <button
-                      type="button"
-                      class="chip ${active ? "active" : ""}"
-                      style="--chip-color: ${meta.color}"
-                      aria-pressed=${String(active)}
-                      @click=${() => this.toggleFilter(type)}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${meta.iconPath}></path>
-                      </svg>
-                      <span>${meta.label}</span>
-                    </button>
-                  `;
-                })}
               </div>
             `
           : nothing}
@@ -333,7 +214,7 @@ if (
     type: "unifi-protect-events-card",
     name: "UniFi Protect Events",
     description:
-      "Standalone Recent Detections filmstrip and list with overlapping event grouping, inline filters, tap actions, and sync_group support.",
+      "Standalone Recent Detections filmstrip and list with overlapping event grouping, tap actions, and sync_group support.",
     preview: true,
   });
 }

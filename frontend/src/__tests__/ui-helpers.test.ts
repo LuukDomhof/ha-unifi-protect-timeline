@@ -8,12 +8,16 @@ import {
   GestureHandler,
   findDefaultProtectCamera,
   formatRelativeAge,
-  getDisplayedViewerControls,
+  getDisplayedOverlayZones,
   hasAction,
-  hasInteractiveControlSwap,
+  hasInteractiveZoneSwap,
+  overlayZonesCount,
+  overlayZonesHasControl,
+  removeOverlayZone,
   resolveCardSections,
-  resolveEffectiveControlSet,
-  resolveViewerControlSets,
+  resolveOverlayControlZones,
+  sanitizeOverlayZones,
+  setZoneControls,
 } from "../utils/ha-actions";
 
 function makeHass(
@@ -142,166 +146,98 @@ describe("ui helpers", () => {
     });
   });
 
-  it("resolves two-tier viewer control sets cleanly (legacy compat)", () => {
-    expect(resolveEffectiveControlSet("auto", "full", "none", false)).toBe("none");
-    expect(resolveEffectiveControlSet("auto", "full", "none", true)).toBe("full");
-    expect(resolveEffectiveControlSet("auto", "full", "minimal", false)).toBe("minimal");
-    expect(resolveEffectiveControlSet("auto", "full", "minimal", true)).toBe("full");
-    expect(resolveEffectiveControlSet("always", "full", "none", false)).toBe("full");
-    expect(resolveEffectiveControlSet("never", "full", "none", true)).toBe("none");
-    expect(resolveEffectiveControlSet("never", "full", "minimal", true)).toBe("minimal");
-  });
-
-  it("resolves inactive/active control sets, preserves explicit empty arrays, and migrates beta.8 configs", () => {
-    const timelineDefaults = {
-      inactive: [] as const,
-      active: ["live_badge", "audio", "fullscreen", "zoom", "speed", "download"] as const,
-      legacyIsTimeline: true,
-    };
-    const cameraDefaults = {
-      inactive: [] as const,
-      active: [] as const,
-      legacyIsTimeline: false,
-    };
-
-    // Fresh defaults
+  it("sanitizes 8-zone overlay maps, deduplicates across zones, and maps flat beta.9 arrays", () => {
     expect(
-      resolveViewerControlSets(
-        {},
-        {
-          inactive: [...timelineDefaults.inactive],
-          active: [...timelineDefaults.active],
-          legacyIsTimeline: true,
-        }
-      )
+      sanitizeOverlayZones({
+        top_left: ["camera_name", "bogus" as never],
+        bottom_left: ["live_badge", "camera_name"],
+        middle_right: ["audio", "audio", "fullscreen"],
+        top_center: [],
+      })
     ).toEqual({
-      inactive: [],
-      active: ["live_badge", "audio", "fullscreen", "zoom", "speed", "download"],
-    });
-    expect(
-      resolveViewerControlSets(
-        {},
-        {
-          inactive: [...cameraDefaults.inactive],
-          active: [...cameraDefaults.active],
-          legacyIsTimeline: false,
-        }
-      )
-    ).toEqual({ inactive: [], active: [] });
-
-    // Explicit empty arrays override defaults and are never dropped
-    expect(
-      resolveViewerControlSets(
-        { inactive_controls: [], active_controls: [] },
-        {
-          inactive: ["camera_name"],
-          active: ["audio", "fullscreen"],
-          legacyIsTimeline: true,
-        }
-      )
-    ).toEqual({ inactive: [], active: [] });
-
-    // Deduplicates and sanitizes unknown keys
-    expect(
-      resolveViewerControlSets(
-        {
-          inactive_controls: ["camera_name", "camera_name", "bogus" as never],
-          active_controls: ["audio", "fullscreen", "audio"],
-        },
-        { inactive: [], active: [] }
-      )
-    ).toEqual({
-      inactive: ["camera_name"],
-      active: ["audio", "fullscreen"],
+      top_left: ["camera_name"],
+      middle_right: ["audio", "fullscreen"],
+      bottom_left: ["live_badge"],
     });
 
-    // Legacy beta.8 migration: auto + full + minimal idle
+    // Flat beta.9 array fallback
     expect(
-      resolveViewerControlSets(
-        {
-          controls_visibility: "auto",
-          controls_style: "full",
-          idle_controls: "minimal",
-          show_camera_name: true,
-          show_live_badge: true,
-          show_zoom_controls: false,
-          show_last_event: true,
-        },
-        { inactive: [], active: [], legacyIsTimeline: true }
-      )
+      sanitizeOverlayZones(["camera_name", "live_badge", "last_event", "audio", "zoom"])
     ).toEqual({
-      inactive: ["camera_name", "live_badge", "last_event", "audio", "fullscreen"],
-      active: [
-        "camera_name",
-        "live_badge",
-        "last_event",
-        "audio",
-        "fullscreen",
-        "speed",
-        "download",
-      ],
-    });
-
-    // Legacy beta.8 migration: always
-    expect(
-      resolveViewerControlSets(
-        {
-          controls_visibility: "always",
-          controls_style: "minimal",
-          show_live_badge: true,
-        },
-        { inactive: [], active: [], legacyIsTimeline: false }
-      )
-    ).toEqual({
-      inactive: ["live_badge", "audio", "fullscreen"],
-      active: ["live_badge", "audio", "fullscreen"],
-    });
-
-    // Legacy beta.8 migration: never keeps static badges on inactive with empty active
-    expect(
-      resolveViewerControlSets(
-        {
-          controls_visibility: "never",
-          controls_style: "none",
-          idle_controls: "none",
-          show_camera_name: true,
-          show_last_event: true,
-        },
-        { inactive: [], active: [], legacyIsTimeline: false }
-      )
-    ).toEqual({
-      inactive: ["camera_name", "last_event"],
-      active: [],
+      top_left: ["camera_name"],
+      bottom_left: ["live_badge", "last_event"],
+      bottom_right: ["audio", "zoom"],
     });
   });
 
-  it("handles control swap semantics and fullscreen override", () => {
-    expect(hasInteractiveControlSwap(["camera_name"], [])).toBe(false);
-    expect(hasInteractiveControlSwap(["audio", "fullscreen"], ["fullscreen", "audio"])).toBe(
-      false
+  it("moves controls cleanly across zones, removes zones, and preserves empty {} config", () => {
+    const start = {
+      top_right: ["audio", "fullscreen"] as const,
+      bottom_left: ["live_badge"] as const,
+    };
+    const moved = setZoneControls(
+      {
+        top_right: [...start.top_right],
+        bottom_left: [...start.bottom_left],
+      },
+      "bottom_right",
+      ["audio", "zoom"]
     );
-    expect(hasInteractiveControlSwap([], ["audio", "fullscreen"])).toBe(true);
-    expect(hasInteractiveControlSwap(["camera_name"], ["audio"])).toBe(true);
+    expect(moved).toEqual({
+      top_right: ["fullscreen"],
+      bottom_left: ["live_badge"],
+      bottom_right: ["audio", "zoom"],
+    });
+
+    expect(removeOverlayZone(moved, "top_right")).toEqual({
+      bottom_left: ["live_badge"],
+      bottom_right: ["audio", "zoom"],
+    });
+
+    // Preserves explicit empty {} instead of falling back to defaults
+    expect(
+      resolveOverlayControlZones(
+        { inactive_controls: {}, active_controls: {} },
+        {
+          inactive: { top_left: ["camera_name"] },
+          active: { bottom_right: ["audio", "fullscreen"] },
+        }
+      )
+    ).toEqual({ inactive: {}, active: {} });
+
+    expect(overlayZonesHasControl(moved, "zoom")).toBe(true);
+    expect(overlayZonesHasControl(moved, "speed")).toBe(false);
+    expect(overlayZonesCount(moved)).toBe(4);
+  });
+
+  it("handles zone swap semantics cleanly", () => {
+    expect(hasInteractiveZoneSwap({ bottom_left: ["last_event"] }, {})).toBe(false);
+    expect(
+      hasInteractiveZoneSwap(
+        { bottom_left: ["live_badge"] },
+        { bottom_left: ["live_badge"] }
+      )
+    ).toBe(false);
+    expect(
+      hasInteractiveZoneSwap(
+        { bottom_left: ["live_badge"] },
+        { bottom_right: ["live_badge"] }
+      )
+    ).toBe(true);
 
     // Empty active keeps inactive visible on interaction
     expect(
-      Array.from(getDisplayedViewerControls(["camera_name", "last_event"], [], true, false))
-    ).toEqual(["camera_name", "last_event"]);
+      getDisplayedOverlayZones({ bottom_left: ["last_event"] }, {}, true)
+    ).toEqual({ bottom_left: ["last_event"] });
 
     // Non-empty active swaps on interaction
     expect(
-      Array.from(
-        getDisplayedViewerControls(["camera_name"], ["audio", "fullscreen"], true, false)
+      getDisplayedOverlayZones(
+        { bottom_left: ["last_event"] },
+        { bottom_right: ["audio", "fullscreen"] },
+        true
       )
-    ).toEqual(["audio", "fullscreen"]);
-
-    // Fullscreen always enables full control set
-    const fsSet = getDisplayedViewerControls([], [], false, true);
-    expect(fsSet.has("audio")).toBe(true);
-    expect(fsSet.has("fullscreen")).toBe(true);
-    expect(fsSet.has("zoom")).toBe(true);
-    expect(fsSet.has("speed")).toBe(true);
-    expect(fsSet.has("download")).toBe(true);
+    ).toEqual({ bottom_right: ["audio", "fullscreen"] });
   });
 
   it("suppresses GestureHandler actions when disabled or during multi-touch pinch", () => {
@@ -359,28 +295,26 @@ describe("ui helpers", () => {
     }
   });
 
-  it("resolves card section ordering, show_* overrides, and beta.7 show_filmstrip compat", () => {
+  it("resolves 5 independent card sections in custom order including explicit empty list", () => {
     expect(resolveCardSections({})).toEqual([
       "video",
       "timeline",
       "controls",
+      "filters",
       "events",
     ]);
     expect(
       resolveCardSections({
-        sections: ["timeline", "video", "timeline", "controls"],
-        show_controls: false,
+        sections: ["filters", "timeline", "video", "filters", "events"],
       })
-    ).toEqual(["timeline", "video"]);
+    ).toEqual(["filters", "timeline", "video", "events"]);
+    expect(resolveCardSections({ sections: [] })).toEqual([]);
     expect(
       resolveCardSections({ show_filmstrip: false })
-    ).toEqual(["video", "timeline", "controls"]);
-    expect(
-      resolveCardSections({ show_filmstrip: false, detections_view: "list" })
-    ).toEqual(["video", "timeline", "controls", "events"]);
+    ).toEqual(["video", "timeline", "controls", "filters"]);
     expect(
       resolveCardSections({ show_video: false, show_events: false })
-    ).toEqual(["timeline", "controls"]);
+    ).toEqual(["timeline", "controls", "filters"]);
   });
 
   it("formats relative event ages and detects configured actions", () => {

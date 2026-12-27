@@ -2,6 +2,8 @@ import type {
   AspectRatio,
   CardSection,
   DetectionType,
+  OverlayZone,
+  OverlayZoneMap,
   ViewerControl,
   ZoomPreset,
 } from "./types";
@@ -9,17 +11,19 @@ import type {
 export const ZOOM_PRESETS: Record<ZoomPreset, number> = {
   "24h": 24 * 60 * 60 * 1000,
   "6h": 6 * 60 * 60 * 1000,
+  "3h": 3 * 60 * 60 * 1000,
   "1h": 60 * 60 * 1000,
   "15m": 15 * 60 * 1000,
   "5m": 5 * 60 * 1000,
 };
 
-export const ZOOM_ORDER: ZoomPreset[] = ["24h", "6h", "1h", "15m", "5m"];
+export const ZOOM_ORDER: ZoomPreset[] = ["24h", "6h", "3h", "1h", "15m", "5m"];
 
 export const DEFAULT_CARD_SECTIONS: CardSection[] = [
   "video",
   "timeline",
   "controls",
+  "filters",
   "events",
 ];
 
@@ -34,17 +38,35 @@ export const ALL_VIEWER_CONTROLS: ViewerControl[] = [
   "download",
 ];
 
-export const DEFAULT_TIMELINE_INACTIVE_CONTROLS: ViewerControl[] = [];
-export const DEFAULT_TIMELINE_ACTIVE_CONTROLS: ViewerControl[] = [
-  "live_badge",
-  "audio",
-  "fullscreen",
-  "zoom",
-  "speed",
-  "download",
+export const OVERLAY_ZONES: OverlayZone[] = [
+  "top_left",
+  "top_center",
+  "top_right",
+  "middle_left",
+  "middle_right",
+  "bottom_left",
+  "bottom_center",
+  "bottom_right",
 ];
-export const DEFAULT_CAMERA_INACTIVE_CONTROLS: ViewerControl[] = [];
-export const DEFAULT_CAMERA_ACTIVE_CONTROLS: ViewerControl[] = [];
+
+export const OVERLAY_ZONE_LABELS: Record<OverlayZone, string> = {
+  top_left: "Top left",
+  top_center: "Top center",
+  top_right: "Top right",
+  middle_left: "Middle left",
+  middle_right: "Middle right",
+  bottom_left: "Bottom left",
+  bottom_center: "Bottom center",
+  bottom_right: "Bottom right",
+};
+
+export const DEFAULT_TIMELINE_INACTIVE_CONTROLS: OverlayZoneMap = {};
+export const DEFAULT_TIMELINE_ACTIVE_CONTROLS: OverlayZoneMap = {
+  bottom_left: ["live_badge"],
+  bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+};
+export const DEFAULT_CAMERA_INACTIVE_CONTROLS: OverlayZoneMap = {};
+export const DEFAULT_CAMERA_ACTIVE_CONTROLS: OverlayZoneMap = {};
 
 export const ASPECT_RATIOS: AspectRatio[] = [
   "16:9",
@@ -181,5 +203,19 @@ export const UI_ICONS = {
     "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z",
   alertCircle:
     "M13 13h-2V7h2m0 10h-2v-2h2M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2Z",
+  drag:
+    "M9 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4m6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4M9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4m6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4M9 17a2 2 0 1 1 0 4 2 2 0 0 1 0-4m6 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z",
+  arrowUp:
+    "M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z",
+  arrowDown:
+    "M11 4h2v12l5.5-5.5 1.42 1.42L12 19.84l-7.92-7.92L5.5 10.5 11 16V4Z",
+  check:
+    "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z",
+  plus:
+    "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z",
+  filter:
+    "M14 12v7.88c.04.3-.06.62-.29.83a.996.996 0 0 1-1.41 0l-2.01-2.01a.989.989 0 0 1-.29-.83V12h-.03L4.21 4.62a1 1 0 0 1 .17-1.4c.19-.14.4-.22.62-.22h14c.22 0 .43.08.62.22a1 1 0 0 1 .17 1.4L14.03 12H14Z",
+  trash:
+    "M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Z",
 } as const;
 

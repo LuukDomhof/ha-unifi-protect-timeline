@@ -6,15 +6,16 @@ A **single HACS Integration** (`custom_components/unifi_protect_timeline/`) that
 
 ## Included Lovelace Cards
 
-All five cards are bundled in `unifi-protect-timeline-card.js` and use native Home Assistant `<ha-form>` visual editors filtered to **UniFi Protect cameras** (with automatic fallback for `direct_nvr` setups):
+All six cards are bundled in `unifi-protect-timeline-card.js` and use native Home Assistant `<ha-form>` visual editors filtered to **UniFi Protect cameras** (with automatic fallback for `direct_nvr` setups):
 
 | Card | Type | Purpose |
 | --- | --- | --- |
-| **UniFi Protect Timeline Card** | `custom:unifi-protect-timeline-card` | All-in-one card with configurable/reorderable sections (`video`, `timeline`, `controls`, `events`), auto-hiding controls, timelapse scrubbing, digital zoom, and detections filmstrip/list. |
-| **UniFi Protect Camera** | `custom:unifi-protect-camera-card` | Blank-by-default minimal live viewer with zero polling when standalone, optional badges/controls/zoom, and native Home Assistant / Bubble Card actions (`tap_action`, `hold_action`, `double_tap_action`). |
-| **UniFi Protect Timeline Scrubber** | `custom:unifi-protect-scrubber-card` | Standalone center-locked timeline scrubber with multi-track detections, inline zoom & jump-to-time sheets, and collapse toggle synced via `sync_group`. |
-| **UniFi Protect Controls** | `custom:unifi-protect-controls-card` | Standalone 5-button playback transport dock and scrollable detection filter strip (`show_transport_dock`, `show_filter_chips`) synced via `sync_group`. |
-| **UniFi Protect Events** | `custom:unifi-protect-events-card` | Standalone Recent Detections filmstrip/list with overlapping event grouping, optional inline filters, and post-select `tap_action` (e.g., open a popup). |
+| **UniFi Protect Timeline Card** | `custom:unifi-protect-timeline-card` | All-in-one card with 5 reorderable sections (`video`, `timeline`, `controls`, `filters`, `events`), 8-zone modular overlays, floating zoom dropdown, timelapse scrubbing, digital zoom, and detections filmstrip/list. |
+| **UniFi Protect Camera** | `custom:unifi-protect-camera-card` | Blank-by-default minimal live viewer with zero polling when standalone, 8-zone configurable overlays, zoom, and native Home Assistant / Bubble Card actions (`tap_action`, `hold_action`, `double_tap_action`). |
+| **UniFi Protect Timeline Scrubber** | `custom:unifi-protect-scrubber-card` | Standalone center-locked timeline scrubber with multi-track detections, floating zoom dropdown, jump-to-time sheet, and collapse toggle synced via `sync_group`. |
+| **UniFi Protect Controls** | `custom:unifi-protect-controls-card` | Standalone 5-button playback transport dock synced via `sync_group`. |
+| **UniFi Protect Filters** | `custom:unifi-protect-filters-card` | Standalone detection filter chip strip synced via `sync_group` to filter Timeline Scrubber and Events cards together. |
+| **UniFi Protect Events** | `custom:unifi-protect-events-card` | Standalone Recent Detections filmstrip/list with overlapping event grouping, post-select `tap_action` (e.g., open a popup), and `sync_group` filtering. |
 
 ---
 
@@ -48,26 +49,34 @@ The integration/cards automatically probe `unifi_protect_timeline/status` over W
 
 ## Card Configuration Examples
 
-### Single-Camera Timeline (Idle vs. Active Control Sets)
+### Single-Camera Timeline (8-Zone Overlays & Reorderable Sections)
 
 ```yaml
 type: custom:unifi-protect-timeline-card
 camera: camera.front_door_high_resolution_channel
 mode: single
+sections:
+  - video
+  - timeline
+  - controls
+  - filters
+  - events
 default_zoom: 1h
 playback_quality: auto
 detections_view: strip
 group_overlapping_events: true
 timeline_collapsed: false
 timeline_height: 150
-inactive_controls: []
+inactive_controls: {}
 active_controls:
-  - live_badge
-  - audio
-  - fullscreen
-  - zoom
-  - speed
-  - download
+  bottom_left:
+    - live_badge
+  bottom_right:
+    - speed
+    - download
+    - audio
+    - zoom
+    - fullscreen
 enable_zoom: true
 ```
 
@@ -92,16 +101,20 @@ type: custom:unifi-protect-camera-card
 camera: camera.front_door_high_resolution_channel
 sync_group: front_door
 inactive_controls:
-  - last_event
+  bottom_left:
+    - last_event
 active_controls:
-  - camera_name
-  - live_badge
-  - last_event
-  - audio
-  - fullscreen
-  - zoom
-  - speed
-  - download
+  top_left:
+    - camera_name
+  bottom_left:
+    - live_badge
+    - last_event
+  bottom_right:
+    - speed
+    - download
+    - audio
+    - zoom
+    - fullscreen
 enable_zoom: true
 
 # Scrubber card
@@ -110,11 +123,13 @@ sync_group: front_door
 default_zoom: 1h
 timeline_height: 150
 
-# Controls card
+# Playback transport card
 type: custom:unifi-protect-controls-card
 sync_group: front_door
-show_transport_dock: true
-show_filter_chips: true
+
+# Detection filters card (filters both Scrubber & Events together)
+type: custom:unifi-protect-filters-card
+sync_group: front_door
 
 # Events feed card (jumps the video AND optionally opens a popup)
 type: custom:unifi-protect-events-card
@@ -137,16 +152,15 @@ tap_action:
 | `cameras` | `string[]` | `[]` | List of camera entity IDs for multi-camera mode or camera switcher. |
 | `mode` | `'single' \| 'multi'` | `'single'` | Single-camera lane or stacked multi-camera synchronized lanes. |
 | `sync_group` | `string` | — | Shared group name linking separate cards together (dynamic picker in visual editor). |
-| `sections` | `('video' \| 'timeline' \| 'controls' \| 'events')[]` | All 4 | Optional custom section ordering inside the main card. |
-| `show_video` / `show_timeline` / `show_controls` / `show_events` | `boolean` | `true` | Toggle individual sections in the main card. |
+| `sections` | `('video' \| 'timeline' \| 'controls' \| 'filters' \| 'events')[]` | All 5 | Reorderable sections inside the main card (drag or ↑/↓ + toggle in visual editor). |
 | `show_live_grid` | `boolean` | `false` | Optional compact multi-camera live grid above the timeline in multi mode. |
 | `aspect_ratio` | `'16:9' \| '4:3' \| '1:1' \| '21:9' \| 'auto'` | `'16:9'` | Viewer aspect ratio (`auto` fills HA Sections grid height). |
-| `inactive_controls` | `ViewerControl[]` | `[]` | Overlay items shown at rest (`camera_name`, `live_badge`, `last_event`, `audio`, `fullscreen`, `zoom`, `speed`, `download`). |
-| `active_controls` | `ViewerControl[]` | `[live_badge, audio, fullscreen, zoom, speed, download]` (`[]` on Camera card) | Overlay items shown on hover/tap (reverts after ~2.5s; when empty, `inactive_controls` stay static without flickering). Legacy `beta.8` control keys remain auto-migrated. |
+| `inactive_controls` | `OverlayZoneMap` | `{}` | Map of edge zones (`top_left`, `top_center`, `top_right`, `middle_left`, `middle_right`, `bottom_left`, `bottom_center`, `bottom_right`) to control lists shown at rest. |
+| `active_controls` | `OverlayZoneMap` | `{ bottom_left: [live_badge], bottom_right: [speed, download, audio, zoom, fullscreen] }` (`{}` on Camera card) | Map of edge zones shown on hover/tap (reverts after ~2.5s; when empty, `inactive_controls` stay static without flickering). |
 | `enable_zoom` | `boolean` | `true` | Enable inline pinch-to-zoom, double-tap zoom, and zoomed pan. Fullscreen always enables zoom; a configured `double_tap_action` overrides inline double-tap zoom (with a warning in the editor). |
-| `default_zoom` | `'24h' \| '6h' \| '1h' \| '15m' \| '5m'` | `'1h'` | Initial timeline time span. |
+| `default_zoom` | `'24h' \| '6h' \| '3h' \| '1h' \| '15m' \| '5m'` | `'1h'` | Initial timeline time span. |
 | `playback_quality` | `'auto' \| 'high' \| 'medium' \| 'low'` | `'auto'` | `'auto'` uses low/medium stream while scrubbing and high stream during playback. |
-| `visible_filters` | `string[]` | All core filters | Which detection filter chips appear in the controls bar. |
+| `visible_filters` | `string[]` | All core filters | Which detection filter chips appear in the filters bar. |
 | `detections_view` | `'strip' \| 'list'` | `'strip'` | Default layout for the Recent Detections section. |
 | `group_overlapping_events` | `boolean` | `true` | Group overlapping detections of different types into a single card/row. |
 | `timeline_collapsed` | `boolean` | `false` | Start with the timeline scrub bar collapsed. |

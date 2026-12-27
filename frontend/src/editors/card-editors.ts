@@ -1,19 +1,22 @@
+import { html } from "lit";
 import { customElement } from "lit/decorators.js";
 import {
   DEFAULT_CAMERA_ACTIVE_CONTROLS,
   DEFAULT_CAMERA_INACTIVE_CONTROLS,
   DEFAULT_VISIBLE_FILTERS,
+  UI_ICONS,
 } from "../constants";
 import type {
   CameraCardConfig,
   ControlsCardConfig,
   EventsCardConfig,
+  FiltersCardConfig,
+  OverlayZoneMap,
   ScrubberCardConfig,
 } from "../types";
 import {
   hasAction,
-  LEGACY_VIEWER_CONTROL_KEYS,
-  resolveViewerControlSets,
+  resolveOverlayControlZones,
 } from "../utils/ha-actions";
 import { buildSyncGroupSelector } from "../utils/sync-groups";
 import {
@@ -22,7 +25,6 @@ import {
   QUALITY_OPTIONS,
   SHARED_FILTER_OPTIONS,
   UptBaseEditor,
-  VIEWER_CONTROL_OPTIONS,
   VIEW_MODE_OPTIONS,
   ZOOM_OPTIONS,
   buildCameraSelector,
@@ -30,6 +32,7 @@ import {
   type HaFormSchema,
   type HaFormSelectorOption,
 } from "./ha-form-helper";
+import "./overlay-zones-editor";
 
 const DETECTIONS_VIEW_OPTIONS: HaFormSelectorOption[] = [
   { value: "strip", label: "Strip (Horizontal Filmstrip)" },
@@ -44,19 +47,14 @@ const SHARED_LABELS: Record<string, string> = {
   sync_group: "Sync group (optional)",
   aspect_ratio: "Aspect ratio",
   playback_quality: "Playback quality",
-  inactive_controls: "Controls when idle",
-  active_controls: "Controls on hover / tap",
   enable_zoom: "Enable pinch & double-tap zoom",
   show_live_grid: "Show multi-camera live grid",
   default_zoom: "Default zoom",
   timeline_height: "Timeline height (px)",
   timeline_collapsed: "Collapse timeline scrub bar by default",
-  show_transport_dock: "Show 5-button transport dock",
-  show_filter_chips: "Show detection filter chips",
   visible_filters: "Visible detection filter chips",
   detections_view: "Default detections layout",
   group_overlapping_events: "Group overlapping detections",
-  show_filters: "Show inline filter chips",
   max_height: "Max list height (px, 0 = unlimited)",
   max_events: "Max events shown (0 = unlimited)",
   tap_action: "Tap action",
@@ -73,10 +71,6 @@ const SHARED_HELPERS: Record<string, string> = {
     "Use Navigate with #popup-name to open a Bubble Card popup directly.",
   double_tap_action:
     "Overrides inline double-tap zoom on the card (double-tap zoom still works in fullscreen).",
-  inactive_controls:
-    "Shown when there is no input. Leave empty for a completely clean viewer.",
-  active_controls:
-    "Shown on hover or tap, then reverts after ~2.5s. Leave empty to keep idle controls static without flickering.",
 };
 
 @customElement("unifi-protect-camera-card-editor")
@@ -100,26 +94,7 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
     return [];
   }
 
-  protected override emitConfigValues(nextValues: Record<string, unknown>): void {
-    const patched: Record<string, unknown> = { ...nextValues };
-    patched.inactive_controls = Array.isArray(patched.inactive_controls)
-      ? patched.inactive_controls
-      : [];
-    patched.active_controls = Array.isArray(patched.active_controls)
-      ? patched.active_controls
-      : [];
-    for (const key of LEGACY_VIEWER_CONTROL_KEYS) {
-      patched[key] = undefined;
-    }
-    super.emitConfigValues(patched);
-  }
-
   protected getFormData(config: CameraCardConfig): Record<string, unknown> {
-    const controls = resolveViewerControlSets(config, {
-      inactive: DEFAULT_CAMERA_INACTIVE_CONTROLS,
-      active: DEFAULT_CAMERA_ACTIVE_CONTROLS,
-      legacyIsTimeline: false,
-    });
     return {
       camera: config.camera ?? "",
       cameras:
@@ -133,8 +108,6 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
       tap_action: config.tap_action,
       hold_action: config.hold_action,
       double_tap_action: config.double_tap_action,
-      inactive_controls: controls.inactive,
-      active_controls: controls.active,
       enable_zoom: config.enable_zoom !== false,
       sync_group: config.sync_group ?? "",
       playback_quality: config.playback_quality ?? "auto",
@@ -176,37 +149,10 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
       },
       {
         type: "expandable",
-        title: "Overlays & Controls",
-        icon: "mdi:television-play",
-        schema: [
-          {
-            name: "inactive_controls",
-            selector: {
-              select: {
-                multiple: true,
-                mode: "dropdown",
-                options: VIEWER_CONTROL_OPTIONS,
-              },
-            },
-          },
-          {
-            name: "active_controls",
-            selector: {
-              select: {
-                multiple: true,
-                mode: "dropdown",
-                options: VIEWER_CONTROL_OPTIONS,
-              },
-            },
-          },
-          { name: "enable_zoom", selector: { boolean: {} } },
-        ],
-      },
-      {
-        type: "expandable",
-        title: "Sync & Playback",
+        title: "Zoom, Sync & Playback",
         icon: "mdi:sync",
         schema: [
+          { name: "enable_zoom", selector: { boolean: {} } },
           { name: "sync_group", selector: buildSyncGroupSelector(syncGroups) },
           {
             name: "playback_quality",
@@ -217,6 +163,67 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
         ],
       },
     ];
+  }
+
+  protected override renderAfterForm() {
+    const controls = resolveOverlayControlZones(this._config, {
+      inactive: DEFAULT_CAMERA_INACTIVE_CONTROLS,
+      active: DEFAULT_CAMERA_ACTIVE_CONTROLS,
+    });
+
+    return html`
+      <div class="upt-panels">
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.cctv}></path>
+              </svg>
+              <span>Controls when idle</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .value=${controls.inactive}
+              emptyHint="No controls shown at rest — viewer stays completely clean."
+              @zones-changed=${(e: CustomEvent<{ zones: OverlayZoneMap }>) => {
+                this.emitConfigValues({ inactive_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.magnifyPlus}></path>
+              </svg>
+              <span>Controls on hover / tap</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .value=${controls.active}
+              emptyHint="No hover/tap zones — idle controls remain static without flickering."
+              @zones-changed=${(e: CustomEvent<{ zones: OverlayZoneMap }>) => {
+                this.emitConfigValues({ active_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+      </div>
+    `;
   }
 }
 
@@ -319,9 +326,6 @@ export class UnifiProtectControlsCardEditor extends UptBaseEditor<ControlsCardCo
       camera: config.camera ?? "",
       cameras: config.cameras ?? (config.camera ? [config.camera] : []),
       title: config.title ?? "",
-      show_transport_dock: config.show_transport_dock ?? true,
-      show_filter_chips: config.show_filter_chips ?? true,
-      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
     };
   }
 
@@ -343,24 +347,49 @@ export class UnifiProtectControlsCardEditor extends UptBaseEditor<ControlsCardCo
         ? { name: "camera", selector: buildCameraSelector(cameraStrategy, false) }
         : { name: "cameras", selector: buildCameraSelector(cameraStrategy, true) },
       { name: "title", selector: { text: {} } },
+    ];
+  }
+}
+
+@customElement("unifi-protect-filters-card-editor")
+export class UnifiProtectFiltersCardEditor extends UptBaseEditor<FiltersCardConfig> {
+  constructor() {
+    super("custom:unifi-protect-filters-card");
+  }
+
+  protected getLabel(name: string): string {
+    return SHARED_LABELS[name] ?? name;
+  }
+
+  protected getHelper(name: string): string | undefined {
+    return SHARED_HELPERS[name];
+  }
+
+  protected getFormData(config: FiltersCardConfig): Record<string, unknown> {
+    return {
+      sync_group: config.sync_group ?? "",
+      title: config.title ?? "",
+      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
+    };
+  }
+
+  protected getSchema(
+    _config: FiltersCardConfig,
+    _cameraStrategy: CameraPickerStrategy,
+    syncGroups: string[]
+  ): HaFormSchema[] {
+    return [
+      { name: "sync_group", selector: buildSyncGroupSelector(syncGroups) },
+      { name: "title", selector: { text: {} } },
       {
-        type: "expandable",
-        title: "Visible Controls",
-        icon: "mdi:tune-variant",
-        schema: [
-          { name: "show_transport_dock", selector: { boolean: {} } },
-          { name: "show_filter_chips", selector: { boolean: {} } },
-          {
-            name: "visible_filters",
-            selector: {
-              select: {
-                multiple: true,
-                mode: "dropdown",
-                options: SHARED_FILTER_OPTIONS,
-              },
-            },
+        name: "visible_filters",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: SHARED_FILTER_OPTIONS,
           },
-        ],
+        },
       },
     ];
   }
@@ -395,8 +424,6 @@ export class UnifiProtectEventsCardEditor extends UptBaseEditor<EventsCardConfig
       default_zoom: config.default_zoom ?? "6h",
       max_height: config.max_height ?? 360,
       max_events: config.max_events ?? 0,
-      show_filters: config.show_filters ?? true,
-      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
       tap_action: config.tap_action,
     };
   }
@@ -421,7 +448,7 @@ export class UnifiProtectEventsCardEditor extends UptBaseEditor<EventsCardConfig
       { name: "title", selector: { text: {} } },
       {
         type: "expandable",
-        title: "Display & Filters",
+        title: "Display Options",
         icon: "mdi:format-list-bulleted",
         schema: [
           {
@@ -451,17 +478,6 @@ export class UnifiProtectEventsCardEditor extends UptBaseEditor<EventsCardConfig
             name: "max_events",
             selector: {
               number: { min: 0, max: 500, step: 5, mode: "box" },
-            },
-          },
-          { name: "show_filters", selector: { boolean: {} } },
-          {
-            name: "visible_filters",
-            selector: {
-              select: {
-                multiple: true,
-                mode: "dropdown",
-                options: SHARED_FILTER_OPTIONS,
-              },
             },
           },
         ],

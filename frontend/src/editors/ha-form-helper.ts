@@ -198,6 +198,7 @@ export const SHARED_FILTER_OPTIONS: HaFormSelectorOption[] = [
 export const ZOOM_OPTIONS: HaFormSelectorOption[] = [
   { value: "24h", label: "24h" },
   { value: "6h", label: "6h" },
+  { value: "3h", label: "3h" },
   { value: "1h", label: "1h" },
   { value: "15m", label: "15m" },
   { value: "5m", label: "5m" },
@@ -236,23 +237,6 @@ export const VIEWER_CONTROL_OPTIONS: HaFormSelectorOption[] = [
 
 export const DOUBLE_TAP_ZOOM_WARNING =
   "Double-tap action is configured and will override inline double-tap zoom. Pinch-to-zoom still works on the card, and double-tap zoom remains available in fullscreen.";
-
-export const CONTROLS_VISIBILITY_OPTIONS: HaFormSelectorOption[] = [
-  { value: "auto", label: "Auto (Hover / Tap)" },
-  { value: "always", label: "Always visible" },
-  { value: "never", label: "Never" },
-];
-
-export const CONTROLS_STYLE_OPTIONS: HaFormSelectorOption[] = [
-  { value: "full", label: "Full toolbar" },
-  { value: "minimal", label: "Minimal corner icons" },
-  { value: "none", label: "None" },
-];
-
-export const IDLE_CONTROLS_OPTIONS: HaFormSelectorOption[] = [
-  { value: "none", label: "Hide all" },
-  { value: "minimal", label: "Minimal corner icons" },
-];
 
 export const UI_ACTION_TYPES: HaFormSelectorOption[] = [
   { value: "none", label: "No action" },
@@ -414,6 +398,71 @@ export abstract class UptBaseEditor<
       fill: #d97706;
       margin-top: 1px;
     }
+
+    .upt-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    details.upt-expand {
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25));
+      border-radius: 10px;
+      background: var(--card-background-color, transparent);
+      overflow: hidden;
+    }
+
+    details.upt-expand > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      user-select: none;
+      color: var(--primary-text-color, inherit);
+    }
+
+    details.upt-expand > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.upt-expand > summary:hover {
+      background: var(--secondary-background-color, rgba(127, 127, 127, 0.06));
+    }
+
+    .upt-expand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upt-expand-title svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--secondary-text-color, #6b7280);
+      flex-shrink: 0;
+    }
+
+    .upt-expand-chevron {
+      width: 20px;
+      height: 20px;
+      fill: var(--secondary-text-color, #6b7280);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    details.upt-expand[open] .upt-expand-chevron {
+      transform: rotate(180deg);
+    }
+
+    .upt-expand-body {
+      padding: 4px 14px 14px;
+    }
   `;
 
   constructor(defaultType: string) {
@@ -500,6 +549,12 @@ export abstract class UptBaseEditor<
   }
   protected getWarnings(_config: TConfig): string[] {
     return [];
+  }
+  protected get haFormReady(): boolean {
+    return this._haFormReady;
+  }
+  protected renderAfterForm(): TemplateResult | typeof nothing {
+    return nothing;
   }
 
   protected computeLabel = (schema: { name?: string }): string => {
@@ -933,6 +988,7 @@ export abstract class UptBaseEditor<
           .computeHelper=${this.computeHelper}
           @value-changed=${this.handleHaFormValueChanged}
         ></ha-form>
+        ${this.renderAfterForm()}
       `;
     }
 
@@ -946,6 +1002,7 @@ export abstract class UptBaseEditor<
           this.renderFallbackField(node, data, cameraStrategy)
         )}
       </div>
+      ${this.renderAfterForm()}
     `;
   }
 }

@@ -312,4 +312,48 @@ describe("TimelineStore (beta.7 playback engine)", () => {
     expect(session.state.scrubTrackUrl).toBeTruthy();
     unsub();
   });
+
+  it("steps zoom cleanly through the 6 discrete presets without jumping to 1h", () => {
+    const session = acquireSession("zoom_step_test");
+    session.zoom(24 * 60 * 60 * 1000);
+    expect(session.state.activeZoom).toBe("24h");
+
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("6h");
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("3h");
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("1h");
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("15m");
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("5m");
+    // Clamps at narrowest preset
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("5m");
+
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("15m");
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("1h");
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("3h");
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("6h");
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("24h");
+    // Clamps at widest preset
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("24h");
+
+    // Intermediate custom span (45m) steps cleanly to nearest narrower/wider preset
+    session.zoom(45 * 60 * 1000);
+    expect(session.state.activeZoom).toBeNull();
+    session.stepZoom("in");
+    expect(session.state.activeZoom).toBe("15m");
+
+    session.zoom(45 * 60 * 1000);
+    session.stepZoom("out");
+    expect(session.state.activeZoom).toBe("1h");
+  });
 });

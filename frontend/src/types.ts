@@ -1,4 +1,4 @@
-export type ZoomPreset = "24h" | "6h" | "1h" | "15m" | "5m";
+export type ZoomPreset = "24h" | "6h" | "3h" | "1h" | "15m" | "5m";
 
 export type ViewMode = "single" | "multi";
 
@@ -7,15 +7,6 @@ export type PlaybackQuality = "auto" | "high" | "medium" | "low";
 export type DataMode = "enhanced" | "basic";
 
 export type DetectionsView = "strip" | "list";
-
-/** @deprecated Replaced by inactive_controls and active_controls. */
-export type ControlsVisibility = "auto" | "always" | "never";
-
-/** @deprecated Replaced by inactive_controls and active_controls. */
-export type ControlSet = "full" | "minimal" | "none";
-
-/** @deprecated Replaced by inactive_controls and active_controls. */
-export type IdleControlSet = "none" | "minimal";
 
 export type ViewerControl =
   | "camera_name"
@@ -27,9 +18,26 @@ export type ViewerControl =
   | "speed"
   | "download";
 
+export type OverlayZone =
+  | "top_left"
+  | "top_center"
+  | "top_right"
+  | "middle_left"
+  | "middle_right"
+  | "bottom_left"
+  | "bottom_center"
+  | "bottom_right";
+
+export type OverlayZoneMap = Partial<Record<OverlayZone, ViewerControl[]>>;
+
 export type AspectRatio = "16:9" | "4:3" | "1:1" | "21:9" | "auto";
 
-export type CardSection = "video" | "timeline" | "controls" | "events";
+export type CardSection =
+  | "video"
+  | "timeline"
+  | "controls"
+  | "filters"
+  | "events";
 
 export type DetectionType =
   | "motion"
@@ -165,15 +173,8 @@ export interface CardConfig {
   group_overlapping_events?: boolean;
   timeline_collapsed?: boolean;
   timeline_height?: number;
-  inactive_controls?: ViewerControl[];
-  active_controls?: ViewerControl[];
-  controls_visibility?: ControlsVisibility;
-  controls_style?: ControlSet;
-  idle_controls?: IdleControlSet;
-  show_camera_name?: boolean;
-  show_live_badge?: boolean;
-  show_zoom_controls?: boolean;
-  show_last_event?: boolean;
+  inactive_controls?: OverlayZoneMap;
+  active_controls?: OverlayZoneMap;
   enable_zoom?: boolean;
   aspect_ratio?: AspectRatio;
   tap_action?: ActionConfig;
@@ -189,15 +190,8 @@ export interface CameraCardConfig {
   sync_group?: string;
   aspect_ratio?: AspectRatio;
   playback_quality?: PlaybackQuality;
-  inactive_controls?: ViewerControl[];
-  active_controls?: ViewerControl[];
-  controls_visibility?: ControlsVisibility;
-  controls_style?: ControlSet;
-  idle_controls?: IdleControlSet;
-  show_camera_name?: boolean;
-  show_live_badge?: boolean;
-  show_zoom_controls?: boolean;
-  show_last_event?: boolean;
+  inactive_controls?: OverlayZoneMap;
+  active_controls?: OverlayZoneMap;
   enable_zoom?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
@@ -224,9 +218,13 @@ export interface ControlsCardConfig {
   cameras?: string[];
   mode?: ViewMode;
   sync_group?: string;
+}
+
+export interface FiltersCardConfig {
+  type: string;
+  title?: string;
+  sync_group?: string;
   visible_filters?: DetectionType[];
-  show_transport_dock?: boolean;
-  show_filter_chips?: boolean;
 }
 
 export interface EventsCardConfig {
@@ -239,8 +237,6 @@ export interface EventsCardConfig {
   default_zoom?: ZoomPreset;
   detections_view?: DetectionsView;
   group_overlapping_events?: boolean;
-  visible_filters?: DetectionType[];
-  show_filters?: boolean;
   max_height?: number;
   max_events?: number;
   tap_action?: ActionConfig;

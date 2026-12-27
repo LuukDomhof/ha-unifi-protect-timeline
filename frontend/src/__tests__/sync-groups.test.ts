@@ -60,6 +60,10 @@ describe("sync group discovery", () => {
                       type: "custom:unifi-protect-scrubber-card",
                       sync_group: "backyard",
                     },
+                    {
+                      type: "custom:unifi-protect-filters-card",
+                      sync_group: "filters_group",
+                    },
                   ],
                 },
               ],
@@ -72,6 +76,7 @@ describe("sync group discovery", () => {
     expect(extractSyncGroupsFromConfig(config)).toEqual([
       "backyard",
       "driveway",
+      "filters_group",
       "front_door",
     ]);
   });

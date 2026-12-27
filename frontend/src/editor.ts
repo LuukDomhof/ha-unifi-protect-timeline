@@ -1,14 +1,18 @@
+import { html } from "lit";
 import { customElement } from "lit/decorators.js";
 import {
   DEFAULT_TIMELINE_ACTIVE_CONTROLS,
   DEFAULT_TIMELINE_INACTIVE_CONTROLS,
   DEFAULT_VISIBLE_FILTERS,
+  UI_ICONS,
 } from "./constants";
-import type { CardConfig } from "./types";
+import "./editors/overlay-zones-editor";
+import "./editors/sections-order-editor";
+import type { CardConfig, CardSection, OverlayZoneMap } from "./types";
 import {
   hasAction,
-  LEGACY_VIEWER_CONTROL_KEYS,
-  resolveViewerControlSets,
+  resolveCardSections,
+  resolveOverlayControlZones,
 } from "./utils/ha-actions";
 import { buildSyncGroupSelector } from "./utils/sync-groups";
 import {
@@ -17,7 +21,6 @@ import {
   QUALITY_OPTIONS,
   SHARED_FILTER_OPTIONS,
   UptBaseEditor,
-  VIEWER_CONTROL_OPTIONS,
   VIEW_MODE_OPTIONS,
   ZOOM_OPTIONS,
   buildCameraSelector,
@@ -36,18 +39,12 @@ const LABELS: Record<string, string> = {
   camera: "Camera",
   cameras: "Cameras",
   title: "Title (optional)",
-  show_video: "Show live / recorded viewer",
-  show_timeline: "Show timeline scrubber",
-  show_controls: "Show transport & filter bar",
-  show_events: "Show recent detections",
   show_live_grid: "Show multi-camera live grid",
   aspect_ratio: "Aspect ratio",
   timeline_height: "Timeline height (px)",
   timeline_collapsed: "Collapse timeline scrub bar by default",
   detections_view: "Default detections layout",
   group_overlapping_events: "Group overlapping detections in strip & list",
-  inactive_controls: "Controls when idle",
-  active_controls: "Controls on hover / tap",
   enable_zoom: "Enable pinch & double-tap zoom",
   default_zoom: "Default zoom",
   playback_quality: "Playback quality",
@@ -67,10 +64,6 @@ const HELPERS: Record<string, string> = {
     "Tip: Use Navigate with #popup-name to open a Bubble Card popup.",
   double_tap_action:
     "Overrides inline double-tap zoom on the card (double-tap zoom still works in fullscreen).",
-  inactive_controls:
-    "Shown when there is no input. Leave empty for a completely clean viewer.",
-  active_controls:
-    "Shown on hover or tap, then reverts after ~2.5s. Leave empty to keep idle controls static without flickering.",
 };
 
 @customElement("unifi-protect-timeline-card-editor")
@@ -99,39 +92,15 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     if (patched.detections_view === "strip" || patched.detections_view === "list") {
       patched.show_event_drawer = patched.detections_view === "list";
     }
-    if (typeof patched.show_events === "boolean") {
-      patched.show_filmstrip = patched.show_events;
-    }
-    patched.inactive_controls = Array.isArray(patched.inactive_controls)
-      ? patched.inactive_controls
-      : [];
-    patched.active_controls = Array.isArray(patched.active_controls)
-      ? patched.active_controls
-      : [];
-    for (const key of LEGACY_VIEWER_CONTROL_KEYS) {
-      patched[key] = undefined;
-    }
     super.emitConfigValues(patched);
   }
 
   protected getFormData(config: CardConfig): Record<string, unknown> {
-    const legacyList =
-      config.detections_view === "list" || Boolean(config.show_event_drawer);
-    const controls = resolveViewerControlSets(config, {
-      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
-      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-      legacyIsTimeline: true,
-    });
     return {
       mode: config.mode ?? "single",
       camera: config.camera ?? "",
       cameras: config.cameras ?? (config.camera ? [config.camera] : []),
       title: config.title ?? "",
-      show_video: config.show_video ?? true,
-      show_timeline: config.show_timeline ?? true,
-      show_controls: config.show_controls ?? true,
-      show_events:
-        config.show_events ?? (config.show_filmstrip !== false || legacyList),
       show_live_grid: Boolean(config.show_live_grid),
       aspect_ratio: config.aspect_ratio ?? "16:9",
       timeline_height: config.timeline_height ?? 150,
@@ -139,8 +108,6 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
       detections_view:
         config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
       group_overlapping_events: config.group_overlapping_events !== false,
-      inactive_controls: controls.inactive,
-      active_controls: controls.active,
       enable_zoom: config.enable_zoom !== false,
       default_zoom: config.default_zoom ?? "1h",
       playback_quality: config.playback_quality ?? "auto",
@@ -158,66 +125,6 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     syncGroups: string[]
   ): HaFormSchema[] {
     const mode = config.mode ?? "single";
-
-    const sectionSchema: HaFormSchema[] = [
-      { name: "show_video", selector: { boolean: {} } },
-      { name: "show_timeline", selector: { boolean: {} } },
-      { name: "show_controls", selector: { boolean: {} } },
-      { name: "show_events", selector: { boolean: {} } },
-      ...(mode === "multi"
-        ? [{ name: "show_live_grid", selector: { boolean: {} } }]
-        : []),
-      {
-        name: "aspect_ratio",
-        selector: {
-          select: { mode: "dropdown", options: ASPECT_RATIO_OPTIONS },
-        },
-      },
-      {
-        name: "timeline_height",
-        selector: {
-          number: {
-            min: 80,
-            max: 500,
-            step: 10,
-            mode: "slider",
-            unit_of_measurement: "px",
-          },
-        },
-      },
-      { name: "timeline_collapsed", selector: { boolean: {} } },
-      {
-        name: "detections_view",
-        selector: {
-          select: { mode: "dropdown", options: DETECTIONS_VIEW_OPTIONS },
-        },
-      },
-      { name: "group_overlapping_events", selector: { boolean: {} } },
-    ];
-
-    const overlaySchema: HaFormSchema[] = [
-      {
-        name: "inactive_controls",
-        selector: {
-          select: {
-            multiple: true,
-            mode: "dropdown",
-            options: VIEWER_CONTROL_OPTIONS,
-          },
-        },
-      },
-      {
-        name: "active_controls",
-        selector: {
-          select: {
-            multiple: true,
-            mode: "dropdown",
-            options: VIEWER_CONTROL_OPTIONS,
-          },
-        },
-      },
-      { name: "enable_zoom", selector: { boolean: {} } },
-    ];
 
     return [
       {
@@ -238,19 +145,44 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
       { name: "title", selector: { text: {} } },
       {
         type: "expandable",
-        title: "Sections & Layout",
+        title: "Layout & Display",
         icon: "mdi:view-dashboard-outline",
-        schema: sectionSchema,
+        schema: [
+          ...(mode === "multi"
+            ? [{ name: "show_live_grid", selector: { boolean: {} } }]
+            : []),
+          {
+            name: "aspect_ratio",
+            selector: {
+              select: { mode: "dropdown", options: ASPECT_RATIO_OPTIONS },
+            },
+          },
+          { name: "enable_zoom", selector: { boolean: {} } },
+          {
+            name: "timeline_height",
+            selector: {
+              number: {
+                min: 80,
+                max: 500,
+                step: 10,
+                mode: "slider",
+                unit_of_measurement: "px",
+              },
+            },
+          },
+          { name: "timeline_collapsed", selector: { boolean: {} } },
+          {
+            name: "detections_view",
+            selector: {
+              select: { mode: "dropdown", options: DETECTIONS_VIEW_OPTIONS },
+            },
+          },
+          { name: "group_overlapping_events", selector: { boolean: {} } },
+        ],
       },
       {
         type: "expandable",
-        title: "Viewer Overlays & Controls",
-        icon: "mdi:television-play",
-        schema: overlaySchema,
-      },
-      {
-        type: "expandable",
-        title: "Timeline & Playback",
+        title: "Timeline, Filters & Playback",
         icon: "mdi:timeline-clock-outline",
         schema: [
           {
@@ -295,5 +227,96 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
         ],
       },
     ];
+  }
+
+  protected override renderAfterForm() {
+    const sections = resolveCardSections(this._config);
+    const controls = resolveOverlayControlZones(this._config, {
+      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+    });
+
+    return html`
+      <div class="upt-panels">
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.formatList}></path>
+              </svg>
+              <span>Sections &amp; Order</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-sections-order-editor
+              .value=${sections}
+              @sections-changed=${(e: CustomEvent<{ sections: CardSection[] }>) => {
+                this.emitConfigValues({
+                  sections: e.detail.sections,
+                  show_video: undefined,
+                  show_timeline: undefined,
+                  show_controls: undefined,
+                  show_events: undefined,
+                  show_filmstrip: undefined,
+                });
+              }}
+            ></upt-sections-order-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.cctv}></path>
+              </svg>
+              <span>Controls when idle</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .value=${controls.inactive}
+              emptyHint="No controls shown at rest — viewer stays completely clean."
+              @zones-changed=${(e: CustomEvent<{ zones: OverlayZoneMap }>) => {
+                this.emitConfigValues({ inactive_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.magnifyPlus}></path>
+              </svg>
+              <span>Controls on hover / tap</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .value=${controls.active}
+              emptyHint="No hover/tap zones — idle controls remain static without flickering."
+              @zones-changed=${(e: CustomEvent<{ zones: OverlayZoneMap }>) => {
+                this.emitConfigValues({ active_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+      </div>
+    `;
   }
 }

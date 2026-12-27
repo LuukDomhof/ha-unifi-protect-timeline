@@ -205,3 +205,15 @@ export function formatCenterTimestamp(ms: number, nowMs: number = Date.now()): s
   return `${datePart} • ${timeStr}`;
 }
 
+export function formatZoomSpanLabel(spanMs: number): string {
+  const safeMs = Math.max(60_000, spanMs);
+  if (safeMs >= 60 * 60 * 1000) {
+    const hours = safeMs / (60 * 60 * 1000);
+    if (Math.abs(hours - Math.round(hours)) < 0.08) {
+      return `${Math.round(hours)}h`;
+    }
+    return `${Number(hours.toFixed(1))}h`;
+  }
+  return `${Math.max(1, Math.round(safeMs / 60_000))}m`;
+}
+

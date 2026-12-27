@@ -160,16 +160,11 @@
         group_overlapping_events: true,
         timeline_collapsed: false,
         timeline_height: 160,
-        inactive_controls: [],
-        active_controls: [
-          "live_badge",
-          "last_event",
-          "audio",
-          "fullscreen",
-          "zoom",
-          "speed",
-          "download",
-        ],
+        inactive_controls: {},
+        active_controls: {
+          bottom_left: ["live_badge", "last_event"],
+          bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+        },
         enable_zoom: true,
         aspect_ratio: "16:9",
       };
@@ -178,8 +173,8 @@
         type: "custom:unifi-protect-camera-card",
         camera: "camera.front_door_high",
         aspect_ratio: "16:9",
-        inactive_controls: [],
-        active_controls: [],
+        inactive_controls: {},
+        active_controls: {},
         enable_zoom: true,
         tap_action: {
           action: "navigate",
@@ -279,17 +274,14 @@
             "camera.backyard_high",
           ],
           sync_group: "demo",
-          inactive_controls: ["last_event"],
-          active_controls: [
-            "camera_name",
-            "live_badge",
-            "last_event",
-            "audio",
-            "fullscreen",
-            "zoom",
-            "speed",
-            "download",
-          ],
+          inactive_controls: {
+            bottom_left: ["last_event"],
+          },
+          active_controls: {
+            top_left: ["camera_name"],
+            bottom_left: ["live_badge", "last_event"],
+            bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+          },
           enable_zoom: true,
         });
 
@@ -310,7 +302,14 @@
           sync_group: "demo",
         });
 
-        left.append(camCard, scrubberCard, controlsCard);
+        const filtersCard = document.createElement("unifi-protect-filters-card");
+        filtersCard.hass = hass;
+        filtersCard.setConfig({
+          type: "custom:unifi-protect-filters-card",
+          sync_group: "demo",
+        });
+
+        left.append(camCard, scrubberCard, controlsCard, filtersCard);
 
         const eventsCard = document.createElement("unifi-protect-events-card");
         eventsCard.hass = hass;

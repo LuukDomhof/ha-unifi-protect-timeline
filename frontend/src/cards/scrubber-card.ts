@@ -27,6 +27,10 @@ export class UnifiProtectScrubberCard extends LitElement {
   static styles = [
     cardThemeStyles,
     css`
+      upt-timeline-canvas {
+        --upt-scrubber-radius: var(--upt-radius, 12px);
+      }
+
       .card-header {
         display: flex;
         align-items: center;
@@ -173,7 +177,7 @@ export class UnifiProtectScrubberCard extends LitElement {
           .playheadMs=${s?.playheadMs ?? Date.now()}
           .nowMs=${s?.nowMs ?? Date.now()}
           .isLive=${s?.isLive ?? true}
-          .activeZoom=${s?.activeZoom ?? "1h"}
+          .activeZoom=${s ? s.activeZoom : "1h"}
           .heightPx=${this.config.timeline_height ?? 150}
           .dataMode=${s?.dataMode ?? "enhanced"}
           .collapsed=${s?.timelineCollapsed ?? false}

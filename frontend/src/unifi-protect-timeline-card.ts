@@ -3,12 +3,15 @@ import { customElement, property, state } from "lit/decorators.js";
 import "./cards/camera-card";
 import "./cards/controls-card";
 import "./cards/events-card";
+import "./cards/filters-card";
 import "./cards/scrubber-card";
 import "./components/controls-bar";
 import "./components/event-drawer";
+import "./components/filter-bar";
 import "./components/timeline-canvas";
 import "./components/video-player";
 import {
+  DEFAULT_CARD_SECTIONS,
   DEFAULT_TIMELINE_ACTIVE_CONTROLS,
   DEFAULT_TIMELINE_INACTIVE_CONTROLS,
   DEFAULT_VISIBLE_FILTERS,
@@ -33,8 +36,9 @@ import {
   executeHaAction,
   findDefaultProtectCamera,
   hasAction,
+  overlayZonesHasControl,
   resolveCardSections,
-  resolveViewerControlSets,
+  resolveOverlayControlZones,
 } from "./utils/ha-actions";
 
 declare global {
@@ -62,6 +66,35 @@ export class UnifiProtectTimelineCard extends LitElement {
     css`
       .video-tap-surface {
         width: 100%;
+        overflow: hidden;
+      }
+
+      .section-first {
+        border-top-left-radius: var(--upt-radius, 12px);
+        border-top-right-radius: var(--upt-radius, 12px);
+        overflow: hidden;
+      }
+
+      .section-last {
+        border-bottom-left-radius: var(--upt-radius, 12px);
+        border-bottom-right-radius: var(--upt-radius, 12px);
+      }
+
+      .section-last:not(upt-timeline-canvas) {
+        overflow: hidden;
+      }
+
+      upt-timeline-canvas.section-first {
+        overflow: visible;
+        --upt-scrubber-radius: var(--upt-radius, 12px) var(--upt-radius, 12px) 0 0;
+      }
+
+      upt-timeline-canvas.section-last {
+        --upt-scrubber-radius: 0 0 var(--upt-radius, 12px) var(--upt-radius, 12px);
+      }
+
+      upt-timeline-canvas.section-first.section-last {
+        --upt-scrubber-radius: var(--upt-radius, 12px);
       }
 
       .video-tap-surface.clickable {
@@ -100,16 +133,18 @@ export class UnifiProtectTimelineCard extends LitElement {
       type: "custom:unifi-protect-timeline-card",
       camera: findDefaultProtectCamera(hass),
       mode: "single",
+      sections: [...DEFAULT_CARD_SECTIONS],
       default_zoom: "1h",
       playback_quality: "auto",
-      show_filmstrip: true,
       detections_view: "strip",
-      show_event_drawer: false,
       group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
-      inactive_controls: [...DEFAULT_TIMELINE_INACTIVE_CONTROLS],
-      active_controls: [...DEFAULT_TIMELINE_ACTIVE_CONTROLS],
+      inactive_controls: { ...DEFAULT_TIMELINE_INACTIVE_CONTROLS },
+      active_controls: {
+        bottom_left: [...(DEFAULT_TIMELINE_ACTIVE_CONTROLS.bottom_left ?? [])],
+        bottom_right: [...(DEFAULT_TIMELINE_ACTIVE_CONTROLS.bottom_right ?? [])],
+      },
       enable_zoom: true,
       aspect_ratio: "16:9",
     };
@@ -122,7 +157,6 @@ export class UnifiProtectTimelineCard extends LitElement {
       mode: "single",
       default_zoom: "1h",
       playback_quality: "auto",
-      show_filmstrip: true,
       detections_view: "strip",
       group_overlapping_events: true,
       timeline_collapsed: false,
@@ -145,6 +179,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       size += this.session?.state.timelineCollapsed ? 1 : 2;
     }
     if (sections.includes("controls")) size += 1;
+    if (sections.includes("filters")) size += 1;
     if (sections.includes("events")) {
       size += this.session?.state.drawerOpen ? 3 : 2;
     }
@@ -186,10 +221,9 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   private getResolvedControls() {
-    return resolveViewerControlSets(this.config, {
+    return resolveOverlayControlZones(this.config, {
       inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
       active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-      legacyIsTimeline: true,
     });
   }
 
@@ -197,12 +231,13 @@ export class UnifiProtectTimelineCard extends LitElement {
     const sections = resolveCardSections(this.config);
     const controls = this.getResolvedControls();
     const wantsLastEvent =
-      controls.inactive.includes("last_event") ||
-      controls.active.includes("last_event");
+      overlayZonesHasControl(controls.inactive, "last_event") ||
+      overlayZonesHasControl(controls.active, "last_event");
     const needsEvents =
       sections.includes("timeline") ||
       sections.includes("events") ||
       sections.includes("controls") ||
+      sections.includes("filters") ||
       wantsLastEvent;
     const needsScrubTrack =
       sections.includes("timeline") || sections.includes("video");
@@ -244,7 +279,7 @@ export class UnifiProtectTimelineCard extends LitElement {
     this.session = null;
   }
 
-  private renderSection(section: CardSection) {
+  private renderSection(section: CardSection, isFirst: boolean, isLast: boolean) {
     const s = this.session?.state;
     const activeCam = this.session?.getActiveCamera();
     const visibleFilters =
@@ -254,12 +289,15 @@ export class UnifiProtectTimelineCard extends LitElement {
     const filmstripEvents = this.session
       ? this.session.getDisplayEvents(this.config.group_overlapping_events !== false)
       : [];
+    const edgeClasses = `${isFirst ? "section-first" : ""} ${
+      isLast ? "section-last" : ""
+    }`.trim();
 
     if (section === "video") {
       const controls = this.getResolvedControls();
       const wantsLastEvent =
-        controls.inactive.includes("last_event") ||
-        controls.active.includes("last_event");
+        overlayZonesHasControl(controls.inactive, "last_event") ||
+        overlayZonesHasControl(controls.active, "last_event");
       const hasTap = hasAction(this.config.tap_action);
       const hasDoubleTap = hasAction(this.config.double_tap_action);
       const interactive =
@@ -273,7 +311,7 @@ export class UnifiProtectTimelineCard extends LitElement {
 
       return html`
         <div
-          class="video-tap-surface ${interactive && !this.isFullscreen
+          class="video-tap-surface ${edgeClasses} ${interactive && !this.isFullscreen
             ? "clickable"
             : ""}"
           @pointerdown=${this.gestureHandler.handlePointerDown}
@@ -314,7 +352,7 @@ export class UnifiProtectTimelineCard extends LitElement {
             .viewStart=${s?.viewStart ?? Date.now() - 1800_000}
             .viewEnd=${s?.viewEnd ?? Date.now() + 1800_000}
             .nowMs=${s?.nowMs ?? Date.now()}
-            .activeZoom=${s?.activeZoom ?? "1h"}
+            .activeZoom=${s ? s.activeZoom : "1h"}
             .inactiveControls=${controls.inactive}
             .activeControls=${controls.active}
             .enableZoom=${this.config.enable_zoom !== false}
@@ -361,6 +399,7 @@ export class UnifiProtectTimelineCard extends LitElement {
     if (section === "timeline") {
       return html`
         <upt-timeline-canvas
+          class=${edgeClasses}
           .cameras=${s?.cameras ?? []}
           .activeCameraId=${activeCam?.camera_id ?? ""}
           .mode=${this.config.mode ?? s?.mode ?? "single"}
@@ -372,7 +411,7 @@ export class UnifiProtectTimelineCard extends LitElement {
           .playheadMs=${s?.playheadMs ?? Date.now()}
           .nowMs=${s?.nowMs ?? Date.now()}
           .isLive=${s?.isLive ?? true}
-          .activeZoom=${s?.activeZoom ?? "1h"}
+          .activeZoom=${s ? s.activeZoom : "1h"}
           .heightPx=${this.config.timeline_height ?? 150}
           .dataMode=${s?.dataMode ?? "enhanced"}
           .collapsed=${s?.timelineCollapsed ?? false}
@@ -402,24 +441,34 @@ export class UnifiProtectTimelineCard extends LitElement {
     if (section === "controls") {
       return html`
         <upt-controls-bar
+          class=${edgeClasses}
           .isLive=${s?.isLive ?? true}
           .playing=${s?.playing ?? true}
-          .visibleFilters=${visibleFilters}
-          .activeFilters=${s?.activeFilters ?? ["all"]}
           @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>
             this.session?.skipSeconds(e.detail.deltaSeconds)}
           @toggle-play-pause=${() => this.session?.togglePlayPause()}
-          @filters-change=${(e: CustomEvent<{ filters: FilterValue[] }>) =>
-            this.session?.setFilters(e.detail.filters)}
           @step-event=${(e: CustomEvent<{ direction: "prev" | "next" }>) =>
             this.session?.stepEvent(e.detail.direction)}
         ></upt-controls-bar>
       `;
     }
 
+    if (section === "filters") {
+      return html`
+        <upt-filter-bar
+          class=${edgeClasses}
+          .visibleFilters=${visibleFilters}
+          .activeFilters=${s?.activeFilters ?? ["all"]}
+          @filters-change=${(e: CustomEvent<{ filters: FilterValue[] }>) =>
+            this.session?.setFilters(e.detail.filters)}
+        ></upt-filter-bar>
+      `;
+    }
+
     if (section === "events") {
       return html`
         <upt-event-drawer
+          class=${edgeClasses}
           .visible=${true}
           .listExpanded=${s?.drawerOpen ?? false}
           .events=${filmstripEvents}
@@ -439,10 +488,11 @@ export class UnifiProtectTimelineCard extends LitElement {
   protected render() {
     const s = this.session?.state;
     const sections = resolveCardSections(this.config);
+    const hasNotice = s?.dataMode === "basic";
 
     return html`
       <ha-card class="card-shell">
-        ${s?.dataMode === "basic"
+        ${hasNotice
           ? html`
               <div class="basic-notice">
                 <span class="basic-notice-left">
@@ -454,7 +504,13 @@ export class UnifiProtectTimelineCard extends LitElement {
               </div>
             `
           : nothing}
-        ${sections.map((section) => this.renderSection(section))}
+        ${sections.map((section, idx) =>
+          this.renderSection(
+            section,
+            !hasNotice && idx === 0,
+            idx === sections.length - 1
+          )
+        )}
       </ha-card>
     `;
   }
@@ -470,7 +526,7 @@ if (
     type: "unifi-protect-timeline-card",
     name: "UniFi Protect Timeline Card",
     description:
-      "Home Assistant-native UniFi Protect live view with a center-locked mobile scrubber, smart-detection filters, detections filmstrip, auto-hiding controls, and sync_group support.",
+      "Home Assistant-native UniFi Protect live view with reorderable sections, 8-zone modular overlays, floating zoom dropdown, filters, and sync_group support.",
     preview: true,
   });
 }

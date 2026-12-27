@@ -21,7 +21,8 @@ import {
   executeHaAction,
   findDefaultProtectCamera,
   hasAction,
-  resolveViewerControlSets,
+  overlayZonesHasControl,
+  resolveOverlayControlZones,
 } from "../utils/ha-actions";
 
 @customElement("unifi-protect-camera-card")
@@ -44,6 +45,7 @@ export class UnifiProtectCameraCard extends LitElement {
         height: 100%;
         padding: 0;
         background: #0a0c10;
+        overflow: hidden;
       }
 
       .camera-tap-surface {
@@ -86,8 +88,8 @@ export class UnifiProtectCameraCard extends LitElement {
       type: "custom:unifi-protect-camera-card",
       camera: findDefaultProtectCamera(hass),
       aspect_ratio: "16:9",
-      inactive_controls: [],
-      active_controls: [],
+      inactive_controls: {},
+      active_controls: {},
       enable_zoom: true,
     };
   }
@@ -138,16 +140,18 @@ export class UnifiProtectCameraCard extends LitElement {
   }
 
   private getResolvedControls() {
-    return resolveViewerControlSets(this.config, {
+    return resolveOverlayControlZones(this.config, {
       inactive: DEFAULT_CAMERA_INACTIVE_CONTROLS,
       active: DEFAULT_CAMERA_ACTIVE_CONTROLS,
-      legacyIsTimeline: false,
     });
   }
 
   private wantsLastEvent(): boolean {
     const { inactive, active } = this.getResolvedControls();
-    return inactive.includes("last_event") || active.includes("last_event");
+    return (
+      overlayZonesHasControl(inactive, "last_event") ||
+      overlayZonesHasControl(active, "last_event")
+    );
   }
 
   private getConfiguredEntityIds(): string[] {
@@ -331,7 +335,7 @@ export class UnifiProtectCameraCard extends LitElement {
             .viewStart=${s?.viewStart ?? Date.now() - 1800_000}
             .viewEnd=${s?.viewEnd ?? Date.now() + 1800_000}
             .nowMs=${s?.nowMs ?? Date.now()}
-            .activeZoom=${s?.activeZoom ?? "1h"}
+            .activeZoom=${s ? s.activeZoom : "1h"}
             .inactiveControls=${controls.inactive}
             .activeControls=${controls.active}
             .enableZoom=${this.config.enable_zoom !== false}

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.10] - 2026-12-27
+
+### Added
+- **8-Zone Modular Overlay Editor (`+ Add zone`)**: Upgraded `inactive_controls` and `active_controls` into 8 edge-zone maps (`top_left`, `top_center`, `top_right`, `middle_left`, `middle_right`, `bottom_left`, `bottom_center`, `bottom_right`) with smart directional popovers (down/up/left/right/center), automatic control-move deduplication across zones, and a zoom reset safeguard while zoomed in. Default Timeline active controls now sit cleanly along the bottom edge (`bottom_left: [live_badge]`, `bottom_right: [speed, download, audio, zoom, fullscreen]`).
+- **Dedicated Detection Filters Section & Card (`custom:unifi-protect-filters-card`)**: Separated detection filters from playback transport and events into a standalone `<upt-filter-bar>` component, an independent `filters` section on the Timeline card, and a dedicated `unifi-protect-filters-card` synced via `sync_group`. Removed duplicated filter toggles/bars from Controls and Events cards.
+- **Reorderable Sections & Order Editor**: Replaced separate section toggle booleans in the Timeline card editor with a drag-and-drop + ↑/↓ arrow + toggle-switch list controlling all 5 sections (`video`, `timeline`, `controls`, `filters`, `events`).
+- **Floating Timeline Zoom Dropdown (6 Presets)**: Replaced the horizontal inline zoom drawer with a floating popover right below the zoom button (`24h`, `6h`, `3h`, `1h`, `15m`, `5m`) with outside-click and `Escape` dismissal, plus card overflow handling so popovers never clip.
+
+### Fixed
+- **Collapsed Timeline Header**: Removed the duplicate left `Timeline ⌄` button when collapsed so only the centered timestamp, optional `LIVE` pill, and single right expand arrow appear (calendar & zoom remain hidden until expanded).
+- **Timeline Zoom `+`/`-` Preset Stepping**: Fixed `stepZoom` to step cleanly through the 6 discrete zoom presets instead of multiplying by `0.5`/`2` (which landed on unrecognized spans coerced to `"1h"`), and displayed accurate labels (e.g., `45m`, `2.5h`) for custom pinch/wheel zoom spans.
+
 ## [0.1.0-beta.9] - 2026-12-27
 
 ### Added

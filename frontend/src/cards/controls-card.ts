@@ -1,12 +1,10 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import "../components/controls-bar";
-import { DEFAULT_VISIBLE_FILTERS } from "../constants";
 import { acquireSession, type TimelineSession } from "../state/timeline-store";
 import { cardThemeStyles } from "../styles/theme";
 import type {
   ControlsCardConfig,
-  FilterValue,
   HomeAssistant,
   LovelaceGridOptions,
 } from "../types";
@@ -25,6 +23,10 @@ export class UnifiProtectControlsCard extends LitElement {
   static styles = [
     cardThemeStyles,
     css`
+      ha-card.controls-shell {
+        overflow: hidden;
+      }
+
       .card-header {
         display: flex;
         align-items: center;
@@ -48,19 +50,13 @@ export class UnifiProtectControlsCard extends LitElement {
   static getStubConfig(): ControlsCardConfig {
     return {
       type: "custom:unifi-protect-controls-card",
-      show_transport_dock: true,
-      show_filter_chips: true,
     };
   }
 
   setConfig(config: ControlsCardConfig): void {
     const prevSync = this.config.sync_group?.trim() ?? "";
     const nextSync = config.sync_group?.trim() ?? "";
-    this.config = {
-      show_transport_dock: true,
-      show_filter_chips: true,
-      ...config,
-    };
+    this.config = { ...config };
     if (this.session && prevSync !== nextSync) {
       this.detachSession();
     }
@@ -68,7 +64,7 @@ export class UnifiProtectControlsCard extends LitElement {
   }
 
   getCardSize(): number {
-    return 2;
+    return 1;
   }
 
   getGridOptions(): LovelaceGridOptions {
@@ -109,7 +105,7 @@ export class UnifiProtectControlsCard extends LitElement {
       hass: this.hass,
       entityIds: this.getConfiguredEntityIds(),
       mode: this.config.mode,
-      needsEvents: this.config.show_transport_dock !== false,
+      needsEvents: true,
       needsDataSource: true,
       needsScrubTrack: false,
     };
@@ -137,13 +133,9 @@ export class UnifiProtectControlsCard extends LitElement {
 
   protected render() {
     const s = this.session?.state;
-    const visibleFilters =
-      this.config.visible_filters && this.config.visible_filters.length > 0
-        ? this.config.visible_filters
-        : DEFAULT_VISIBLE_FILTERS;
 
     return html`
-      <ha-card class="card-shell">
+      <ha-card class="card-shell controls-shell">
         ${this.config.title
           ? html`
               <div class="card-header">
@@ -154,15 +146,9 @@ export class UnifiProtectControlsCard extends LitElement {
         <upt-controls-bar
           .isLive=${s?.isLive ?? true}
           .playing=${s?.playing ?? true}
-          .visibleFilters=${visibleFilters}
-          .activeFilters=${s?.activeFilters ?? ["all"]}
-          .showTransportDock=${this.config.show_transport_dock !== false}
-          .showFilterChips=${this.config.show_filter_chips !== false}
           @skip-seconds=${(e: CustomEvent<{ deltaSeconds: number }>) =>
             this.session?.skipSeconds(e.detail.deltaSeconds)}
           @toggle-play-pause=${() => this.session?.togglePlayPause()}
-          @filters-change=${(e: CustomEvent<{ filters: FilterValue[] }>) =>
-            this.session?.setFilters(e.detail.filters)}
           @step-event=${(e: CustomEvent<{ direction: "prev" | "next" }>) =>
             this.session?.stepEvent(e.detail.direction)}
         ></upt-controls-bar>
@@ -179,7 +165,7 @@ if (
     type: "unifi-protect-controls-card",
     name: "UniFi Protect Controls",
     description:
-      "Standalone 5-button playback transport dock and scrollable detection filter strip synced via sync_group.",
+      "Standalone 5-button playback transport dock synced via sync_group.",
     preview: true,
   });
 }

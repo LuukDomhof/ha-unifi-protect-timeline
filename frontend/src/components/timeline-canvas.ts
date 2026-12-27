@@ -24,6 +24,7 @@ import {
   formatCenterTimestamp,
   formatDuration,
   formatTimeFull,
+  formatZoomSpanLabel,
   generateTicks,
   parseLocalDateTimeInputs,
   ratioToTime,
@@ -96,10 +97,11 @@ export class UptTimelineCanvas extends LitElement {
       flex-direction: column;
       gap: 8px;
       background: var(--upt-bg, #ffffff);
+      border-radius: var(--upt-scrubber-radius, 0);
     }
 
     .scrubber-section.collapsed {
-      padding: 8px 12px 4px;
+      padding: 8px 12px;
       gap: 0;
     }
 
@@ -172,9 +174,9 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .scrubber-header {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
       position: relative;
     }
@@ -184,6 +186,74 @@ export class UptTimelineCanvas extends LitElement {
       display: flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+    }
+
+    .header-left {
+      justify-self: start;
+    }
+
+    .header-right {
+      justify-self: end;
+    }
+
+    .zoom-dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .zoom-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 112px;
+      background: var(--upt-bg, #1c1c1c);
+      color: var(--upt-text, #e1e1e1);
+      border: 1px solid var(--upt-card-border, rgba(127, 127, 127, 0.22));
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      padding: 4px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .zoom-option {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .zoom-option:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
+    }
+
+    .zoom-option.active {
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+      font-weight: 600;
+    }
+
+    .zoom-option svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
       flex-shrink: 0;
     }
 
@@ -197,6 +267,7 @@ export class UptTimelineCanvas extends LitElement {
       color: var(--upt-text, inherit);
       font-size: 13px;
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -227,6 +298,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .timestamp-pill {
+      justify-self: center;
       min-height: 34px;
       padding: 0 12px;
       border-radius: 999px;
@@ -615,8 +687,30 @@ export class UptTimelineCanvas extends LitElement {
     }
   `;
 
+  private boundWindowPointerDown = (e: PointerEvent): void => {
+    if (!this.zoomMenuOpen) return;
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    const insideZoom = path.some(
+      (node) =>
+        node instanceof HTMLElement &&
+        node.classList?.contains("zoom-dropdown-wrap")
+    );
+    if (!insideZoom) {
+      this.zoomMenuOpen = false;
+    }
+  };
+
+  private boundWindowKeyDown = (e: KeyboardEvent): void => {
+    if (e.key === "Escape" && (this.zoomMenuOpen || this.jumpSheetOpen)) {
+      this.zoomMenuOpen = false;
+      this.jumpSheetOpen = false;
+    }
+  };
+
   connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener("pointerdown", this.boundWindowPointerDown);
+    window.addEventListener("keydown", this.boundWindowKeyDown);
     this.resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0) {
@@ -647,6 +741,8 @@ export class UptTimelineCanvas extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener("pointerdown", this.boundWindowPointerDown);
+    window.removeEventListener("keydown", this.boundWindowKeyDown);
     this.resizeObserver?.disconnect();
     this.observedEl = undefined;
     this.resetGestureState();
@@ -986,6 +1082,8 @@ export class UptTimelineCanvas extends LitElement {
     const futureLeftPct = Math.max(0, Math.min(100, nowRatio * 100));
     const dateVal = toLocalDateInputValue(focusMs);
     const timeVal = toLocalTimeInputValue(focusMs);
+    const zoomLabel =
+      this.activeZoom ?? formatZoomSpanLabel(this.viewEnd - this.viewStart);
 
     return html`
       <div
@@ -1021,36 +1119,60 @@ export class UptTimelineCanvas extends LitElement {
                   </button>
                 `
               : isCollapsed
-                ? html`
-                    <button
-                      type="button"
-                      class="header-pill-btn"
-                      aria-expanded="false"
-                      aria-label="Expand timeline scrub bar"
-                      @click=${this.handleToggleCollapse}
-                    >
-                      <span>Timeline</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.chevronDown}></path>
-                      </svg>
-                    </button>
-                  `
+                ? nothing
                 : html`
-                    <button
-                      type="button"
-                      class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
-                      aria-expanded=${String(this.zoomMenuOpen)}
-                      aria-label="Timeline zoom range"
-                      @click=${() => {
-                        this.zoomMenuOpen = !this.zoomMenuOpen;
-                        if (this.zoomMenuOpen) this.jumpSheetOpen = false;
-                      }}
-                    >
-                      <span>${this.activeZoom ?? "Zoom"}</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.chevronDown}></path>
-                      </svg>
-                    </button>
+                    <div class="zoom-dropdown-wrap">
+                      <button
+                        type="button"
+                        class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
+                        aria-haspopup="listbox"
+                        aria-expanded=${String(this.zoomMenuOpen)}
+                        aria-label="Timeline zoom range"
+                        @click=${() => {
+                          this.zoomMenuOpen = !this.zoomMenuOpen;
+                          if (this.zoomMenuOpen) this.jumpSheetOpen = false;
+                        }}
+                      >
+                        <span>${zoomLabel}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d=${UI_ICONS.chevronDown}></path>
+                        </svg>
+                      </button>
+                      ${this.zoomMenuOpen
+                        ? html`
+                            <div
+                              class="zoom-popover"
+                              role="listbox"
+                              aria-label="Timeline zoom range"
+                            >
+                              ${ZOOM_ORDER.map((preset) => {
+                                const selected = this.activeZoom === preset;
+                                return html`
+                                  <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected=${String(selected)}
+                                    class="zoom-option ${selected ? "active" : ""}"
+                                    @click=${() => {
+                                      this.emit("select-zoom", { preset });
+                                      this.zoomMenuOpen = false;
+                                    }}
+                                  >
+                                    <span>${preset}</span>
+                                    ${selected
+                                      ? html`
+                                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d=${UI_ICONS.check}></path>
+                                          </svg>
+                                        `
+                                      : nothing}
+                                  </button>
+                                `;
+                              })}
+                            </div>
+                          `
+                        : nothing}
+                    </div>
                   `}
           </div>
 
@@ -1130,49 +1252,6 @@ export class UptTimelineCanvas extends LitElement {
               : nothing}
           </div>
         </div>
-
-        ${!this.compact && !isCollapsed && this.zoomMenuOpen
-          ? html`
-              <div class="inline-sheet">
-                <div class="sheet-row">
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Zoom out"
-                    @click=${() => this.emit("step-zoom", { direction: "out" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.zoomOut}></path>
-                    </svg>
-                  </button>
-                  ${ZOOM_ORDER.map(
-                    (preset) => html`
-                      <button
-                        type="button"
-                        class="sheet-btn ${this.activeZoom === preset ? "active" : ""}"
-                        @click=${() => {
-                          this.emit("select-zoom", { preset });
-                          this.zoomMenuOpen = false;
-                        }}
-                      >
-                        ${preset}
-                      </button>
-                    `
-                  )}
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Zoom in"
-                    @click=${() => this.emit("step-zoom", { direction: "in" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.zoomIn}></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            `
-          : nothing}
 
         ${!this.compact && !isCollapsed && this.jumpSheetOpen
           ? html`

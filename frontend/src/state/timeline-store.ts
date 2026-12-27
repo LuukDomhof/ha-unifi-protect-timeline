@@ -956,8 +956,21 @@ export class TimelineSession {
   }
 
   stepZoom(direction: "in" | "out"): void {
-    const factor = direction === "in" ? 0.5 : 2;
-    this.zoom(this._state.spanMs * factor);
+    const curSpan = this._state.spanMs;
+    if (direction === "in") {
+      const target = ZOOM_ORDER.find(
+        (preset) => ZOOM_PRESETS[preset] < curSpan - 2000
+      );
+      const nextPreset = target ?? ZOOM_ORDER[ZOOM_ORDER.length - 1];
+      this.zoom(ZOOM_PRESETS[nextPreset]);
+      return;
+    }
+
+    const target = [...ZOOM_ORDER]
+      .reverse()
+      .find((preset) => ZOOM_PRESETS[preset] > curSpan + 2000);
+    const nextPreset = target ?? ZOOM_ORDER[0];
+    this.zoom(ZOOM_PRESETS[nextPreset]);
   }
 
   scrubMove(playheadMs: number): void {
