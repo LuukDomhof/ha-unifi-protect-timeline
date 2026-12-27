@@ -43,7 +43,7 @@ The integration/cards automatically probe `unifi_protect_timeline/status` over W
 4. *(For Enhanced Mode)* Go to **Settings → Devices & services → Add integration → UniFi Protect Timeline** and complete the zero-config setup (reuses your existing Home Assistant `unifiprotect` integration, or optionally connects directly to an NVR).
 5. Hard-refresh your browser (`Ctrl+F5` / `Cmd+Shift+R`), edit a dashboard, click **Add Card**, and search for **UniFi Protect**.
 
-*(Standalone Basic Mode)*: Download `unifi-protect-timeline-card.js` from a GitHub Release, place it in `/config/www/`, and register it as a JavaScript Module dashboard resource.
+*(Standalone Basic Mode)*: Copy `custom_components/unifi_protect_timeline/www/unifi-protect-timeline-card.js` from the repository, place it in `/config/www/`, and register it as a JavaScript Module dashboard resource.
 
 ---
 

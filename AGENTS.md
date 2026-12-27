@@ -102,12 +102,11 @@ git push origin vX.Y.Z
 ```
 
 ### 4. Publish GitHub Release with Markdown Release Notes
-HACS reads the **GitHub Release** body as the changelog shown to users when updating. Always write clear Markdown release notes (grouped into **What's New**, **Fixes**, **Breaking Changes**, and **Upgrade Notes** if applicable) and attach the standalone built card JS as a release asset:
+HACS reads the **GitHub Release** body as the changelog shown to users when updating. Always write clear Markdown release notes (grouped into **What's New**, **Fixes**, **Breaking Changes**, and **Upgrade Notes** if applicable):
 
 ```powershell
 gh release create vX.Y.Z `
   -R LuukDomhof/ha-unifi-protect-timeline `
-  custom_components/unifi_protect_timeline/www/unifi-protect-timeline-card.js `
   --title "vX.Y.Z" `
   --notes @"
 ## What's New
@@ -138,7 +137,6 @@ When testing risky changes in Home Assistant via HACS before cutting a stable re
    git push origin vX.Y.Z-beta.1
    gh release create vX.Y.Z-beta.1 `
      -R LuukDomhof/ha-unifi-protect-timeline `
-     custom_components/unifi_protect_timeline/www/unifi-protect-timeline-card.js `
      --prerelease `
      --title "vX.Y.Z-beta.1" `
      --notes "Beta release for HACS testing. Enable **Show beta versions** in HACS to install."
