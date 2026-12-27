@@ -2,6 +2,8 @@ import type {
   AspectRatio,
   CardSection,
   DetectionType,
+  FullscreenControl,
+  FullscreenZoneMap,
   OverlayZone,
   OverlayZoneMap,
   ViewerControl,
@@ -38,6 +40,12 @@ export const ALL_VIEWER_CONTROLS: ViewerControl[] = [
   "download",
 ];
 
+export const ALL_FULLSCREEN_CONTROLS: FullscreenControl[] = [
+  ...ALL_VIEWER_CONTROLS,
+  "transport",
+  "timeline_toggle",
+];
+
 export const OVERLAY_ZONES: OverlayZone[] = [
   "top_left",
   "top_center",
@@ -67,6 +75,13 @@ export const DEFAULT_TIMELINE_ACTIVE_CONTROLS: OverlayZoneMap = {
 };
 export const DEFAULT_CAMERA_INACTIVE_CONTROLS: OverlayZoneMap = {};
 export const DEFAULT_CAMERA_ACTIVE_CONTROLS: OverlayZoneMap = {};
+export const DEFAULT_FULLSCREEN_CONTROLS: FullscreenZoneMap = {
+  top_left: ["camera_name"],
+  top_right: ["speed", "download", "audio", "fullscreen"],
+  bottom_left: ["live_badge"],
+  bottom_center: ["transport", "timeline_toggle"],
+  bottom_right: ["zoom"],
+};
 
 export const ASPECT_RATIOS: AspectRatio[] = [
   "16:9",

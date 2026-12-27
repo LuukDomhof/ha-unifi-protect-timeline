@@ -8,16 +8,23 @@ import {
 } from "./constants";
 import "./editors/overlay-zones-editor";
 import "./editors/sections-order-editor";
-import type { CardConfig, CardSection, OverlayZoneMap } from "./types";
+import type {
+  CardConfig,
+  CardSection,
+  FullscreenZoneMap,
+  OverlayZoneMap,
+} from "./types";
 import {
   hasAction,
   resolveCardSections,
+  resolveFullscreenControlZones,
   resolveOverlayControlZones,
 } from "./utils/ha-actions";
 import { buildSyncGroupSelector } from "./utils/sync-groups";
 import {
   ASPECT_RATIO_OPTIONS,
   DOUBLE_TAP_ZOOM_WARNING,
+  FULLSCREEN_CONTROL_OPTIONS,
   QUALITY_OPTIONS,
   SHARED_FILTER_OPTIONS,
   UptBaseEditor,
@@ -32,6 +39,13 @@ import {
 const DETECTIONS_VIEW_OPTIONS: HaFormSelectorOption[] = [
   { value: "strip", label: "Strip (Horizontal Filmstrip)" },
   { value: "list", label: "List (Vertical Drawer)" },
+];
+
+const CONFIGURABLE_SECTIONS: CardSection[] = [
+  "video",
+  "timeline",
+  "filters",
+  "events",
 ];
 
 const LABELS: Record<string, string> = {
@@ -101,28 +115,13 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
       camera: config.camera ?? "",
       cameras: config.cameras ?? (config.camera ? [config.camera] : []),
       title: config.title ?? "",
-      show_live_grid: Boolean(config.show_live_grid),
-      aspect_ratio: config.aspect_ratio ?? "16:9",
-      timeline_height: config.timeline_height ?? 150,
-      timeline_collapsed: Boolean(config.timeline_collapsed),
-      detections_view:
-        config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
-      group_overlapping_events: config.group_overlapping_events !== false,
-      enable_zoom: config.enable_zoom !== false,
-      default_zoom: config.default_zoom ?? "1h",
-      playback_quality: config.playback_quality ?? "auto",
-      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
-      sync_group: config.sync_group ?? "",
-      tap_action: config.tap_action,
-      hold_action: config.hold_action,
-      double_tap_action: config.double_tap_action,
     };
   }
 
   protected getSchema(
     config: CardConfig,
     cameraStrategy: CameraPickerStrategy,
-    syncGroups: string[]
+    _syncGroups: string[]
   ): HaFormSchema[] {
     const mode = config.mode ?? "single";
 
@@ -143,102 +142,118 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
             selector: buildCameraSelector(cameraStrategy, true),
           },
       { name: "title", selector: { text: {} } },
-      {
-        type: "expandable",
-        title: "Layout & Display",
-        icon: "mdi:view-dashboard-outline",
-        schema: [
-          ...(mode === "multi"
-            ? [{ name: "show_live_grid", selector: { boolean: {} } }]
-            : []),
-          {
-            name: "aspect_ratio",
-            selector: {
-              select: { mode: "dropdown", options: ASPECT_RATIO_OPTIONS },
-            },
-          },
-          { name: "enable_zoom", selector: { boolean: {} } },
-          {
-            name: "timeline_height",
-            selector: {
-              number: {
-                min: 80,
-                max: 500,
-                step: 10,
-                mode: "slider",
-                unit_of_measurement: "px",
-              },
-            },
-          },
-          { name: "timeline_collapsed", selector: { boolean: {} } },
-          {
-            name: "detections_view",
-            selector: {
-              select: { mode: "dropdown", options: DETECTIONS_VIEW_OPTIONS },
-            },
-          },
-          { name: "group_overlapping_events", selector: { boolean: {} } },
-        ],
-      },
-      {
-        type: "expandable",
-        title: "Timeline, Filters & Playback",
-        icon: "mdi:timeline-clock-outline",
-        schema: [
-          {
-            type: "grid",
-            name: "",
-            schema: [
-              {
-                name: "default_zoom",
-                selector: {
-                  select: { mode: "dropdown", options: ZOOM_OPTIONS },
-                },
-              },
-              {
-                name: "playback_quality",
-                selector: {
-                  select: { mode: "dropdown", options: QUALITY_OPTIONS },
-                },
-              },
-            ],
-          },
-          {
-            name: "visible_filters",
-            selector: {
-              select: {
-                multiple: true,
-                mode: "dropdown",
-                options: SHARED_FILTER_OPTIONS,
-              },
-            },
-          },
-        ],
-      },
-      {
-        type: "expandable",
-        title: "Interactions & Sync",
-        icon: "mdi:gesture-tap",
-        schema: [
-          { name: "sync_group", selector: buildSyncGroupSelector(syncGroups) },
-          { name: "tap_action", selector: { ui_action: {} } },
-          { name: "hold_action", selector: { ui_action: {} } },
-          { name: "double_tap_action", selector: { ui_action: {} } },
-        ],
-      },
     ];
   }
 
   protected override renderAfterForm() {
-    const sections = resolveCardSections(this._config);
-    const controls = resolveOverlayControlZones(this._config, {
+    const config = this._config;
+    const mode = config.mode ?? "single";
+    const sections = resolveCardSections(config);
+    const controls = resolveOverlayControlZones(config, {
       inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
       active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
     });
+    const fullscreenControls = resolveFullscreenControlZones(config);
+
+    const videoSchema: HaFormSchema[] = [
+      ...(mode === "multi"
+        ? [{ name: "show_live_grid", selector: { boolean: {} } }]
+        : []),
+      {
+        name: "aspect_ratio",
+        selector: {
+          select: { mode: "dropdown", options: ASPECT_RATIO_OPTIONS },
+        },
+      },
+      { name: "enable_zoom", selector: { boolean: {} } },
+      { name: "tap_action", selector: { ui_action: {} } },
+      { name: "hold_action", selector: { ui_action: {} } },
+      { name: "double_tap_action", selector: { ui_action: {} } },
+    ];
+    const videoData: Record<string, unknown> = {
+      show_live_grid: Boolean(config.show_live_grid),
+      aspect_ratio: config.aspect_ratio ?? "16:9",
+      enable_zoom: config.enable_zoom !== false,
+      tap_action: config.tap_action,
+      hold_action: config.hold_action,
+      double_tap_action: config.double_tap_action,
+    };
+
+    const timelineSchema: HaFormSchema[] = [
+      { name: "timeline_collapsed", selector: { boolean: {} } },
+      {
+        name: "default_zoom",
+        selector: {
+          select: { mode: "dropdown", options: ZOOM_OPTIONS },
+        },
+      },
+      {
+        name: "timeline_height",
+        selector: {
+          number: {
+            min: 80,
+            max: 500,
+            step: 10,
+            mode: "slider",
+            unit_of_measurement: "px",
+          },
+        },
+      },
+    ];
+    const timelineData: Record<string, unknown> = {
+      timeline_collapsed: Boolean(config.timeline_collapsed),
+      default_zoom: config.default_zoom ?? "1h",
+      timeline_height: config.timeline_height ?? 150,
+    };
+
+    const filtersSchema: HaFormSchema[] = [
+      {
+        name: "visible_filters",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: SHARED_FILTER_OPTIONS,
+          },
+        },
+      },
+    ];
+    const filtersData: Record<string, unknown> = {
+      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
+    };
+
+    const eventsSchema: HaFormSchema[] = [
+      {
+        name: "detections_view",
+        selector: {
+          select: { mode: "dropdown", options: DETECTIONS_VIEW_OPTIONS },
+        },
+      },
+      { name: "group_overlapping_events", selector: { boolean: {} } },
+    ];
+    const eventsData: Record<string, unknown> = {
+      detections_view:
+        config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
+      group_overlapping_events: config.group_overlapping_events !== false,
+    };
+
+    const syncSchema: HaFormSchema[] = [
+      { name: "sync_group", selector: buildSyncGroupSelector(this._syncGroups) },
+      {
+        name: "playback_quality",
+        selector: {
+          select: { mode: "dropdown", options: QUALITY_OPTIONS },
+        },
+      },
+    ];
+    const syncData: Record<string, unknown> = {
+      sync_group: config.sync_group ?? "",
+      playback_quality: config.playback_quality ?? "auto",
+    };
 
     return html`
       <div class="upt-panels">
-        <details class="upt-expand">
+        <details class="upt-expand" open>
           <summary>
             <span class="upt-expand-title">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -253,6 +268,7 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
           <div class="upt-expand-body">
             <upt-sections-order-editor
               .value=${sections}
+              .configurableSections=${CONFIGURABLE_SECTIONS}
               @sections-changed=${(e: CustomEvent<{ sections: CardSection[] }>) => {
                 this.emitConfigValues({
                   sections: e.detail.sections,
@@ -263,7 +279,20 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
                   show_filmstrip: undefined,
                 });
               }}
-            ></upt-sections-order-editor>
+            >
+              <div slot="settings-video">
+                ${this.renderSubForm(videoSchema, videoData)}
+              </div>
+              <div slot="settings-timeline">
+                ${this.renderSubForm(timelineSchema, timelineData)}
+              </div>
+              <div slot="settings-filters">
+                ${this.renderSubForm(filtersSchema, filtersData)}
+              </div>
+              <div slot="settings-events">
+                ${this.renderSubForm(eventsSchema, eventsData)}
+              </div>
+            </upt-sections-order-editor>
           </div>
         </details>
 
@@ -314,6 +343,50 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
                 this.emitConfigValues({ active_controls: e.detail.zones });
               }}
             ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.fullscreen}></path>
+              </svg>
+              <span>Controls in fullscreen</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .controlOptions=${FULLSCREEN_CONTROL_OPTIONS}
+              .value=${fullscreenControls}
+              emptyHint="No custom fullscreen zones — only the Exit Fullscreen safety button will appear."
+              hint="Exit Fullscreen is always kept available as a safety hatch if omitted."
+              @zones-changed=${(e: CustomEvent<{ zones: FullscreenZoneMap }>) => {
+                this.emitConfigValues({ fullscreen_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.timeline}></path>
+              </svg>
+              <span>Playback &amp; Sync</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            ${this.renderSubForm(syncSchema, syncData)}
           </div>
         </details>
       </div>

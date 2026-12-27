@@ -5,22 +5,23 @@ import {
   OVERLAY_ZONE_LABELS,
   UI_ICONS,
 } from "../constants";
-import type {
-  HomeAssistant,
-  OverlayZone,
-  OverlayZoneMap,
-  ViewerControl,
-} from "../types";
+import type { HomeAssistant, OverlayZone, OverlayZoneMap } from "../types";
 import { removeOverlayZone, setZoneControls } from "../utils/ha-actions";
-import { VIEWER_CONTROL_OPTIONS } from "./ha-form-helper";
+import {
+  VIEWER_CONTROL_OPTIONS,
+  type HaFormSelectorOption,
+} from "./ha-form-helper";
 
 @customElement("upt-overlay-zones-editor")
 export class UptOverlayZonesEditor extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistant;
   @property({ type: Boolean }) haFormReady = false;
-  @property({ attribute: false }) value: OverlayZoneMap = {};
+  @property({ attribute: false }) value: OverlayZoneMap<string> = {};
+  @property({ attribute: false }) controlOptions: HaFormSelectorOption[] =
+    VIEWER_CONTROL_OPTIONS;
   @property({ type: String }) emptyHint =
     "No controls configured — viewer stays clean.";
+  @property({ type: String }) hint = "";
 
   @state() private addedZones: OverlayZone[] = [];
 
@@ -33,6 +34,12 @@ export class UptOverlayZonesEditor extends LitElement {
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .panel-hint {
+      font-size: 11px;
+      color: var(--secondary-text-color, #6b7280);
+      line-height: 1.4;
     }
 
     .empty-hint {
@@ -129,6 +136,10 @@ export class UptOverlayZonesEditor extends LitElement {
     }
   `;
 
+  private get allowedSet(): ReadonlySet<string> {
+    return new Set(this.controlOptions.map((o) => o.value));
+  }
+
   protected willUpdate(changed: Map<string, unknown>): void {
     if (changed.has("value")) {
       const valueKeys = OVERLAY_ZONES.filter(
@@ -139,7 +150,7 @@ export class UptOverlayZonesEditor extends LitElement {
     }
   }
 
-  private emitZones(next: OverlayZoneMap): void {
+  private emitZones(next: OverlayZoneMap<string>): void {
     this.dispatchEvent(
       new CustomEvent("zones-changed", {
         detail: { zones: next },
@@ -163,11 +174,16 @@ export class UptOverlayZonesEditor extends LitElement {
 
   private handleRemoveZone(zone: OverlayZone): void {
     this.addedZones = this.addedZones.filter((z) => z !== zone);
-    this.emitZones(removeOverlayZone(this.value ?? {}, zone));
+    this.emitZones(removeOverlayZone(this.value ?? {}, zone, this.allowedSet));
   }
 
-  private handleZoneControlsChange(zone: OverlayZone, controls: ViewerControl[]): void {
-    const next = setZoneControls(this.value ?? {}, zone, controls);
+  private handleZoneControlsChange(zone: OverlayZone, controls: string[]): void {
+    const next = setZoneControls(
+      this.value ?? {},
+      zone,
+      controls,
+      this.allowedSet
+    );
     this.emitZones(next);
   }
 
@@ -186,7 +202,7 @@ export class UptOverlayZonesEditor extends LitElement {
           select: {
             multiple: true,
             mode: "dropdown",
-            options: VIEWER_CONTROL_OPTIONS,
+            options: this.controlOptions,
           },
         },
       },
@@ -194,6 +210,7 @@ export class UptOverlayZonesEditor extends LitElement {
 
     return html`
       <div class="zones-wrap">
+        ${this.hint ? html`<div class="panel-hint">${this.hint}</div>` : nothing}
         ${visibleZones.length === 0
           ? html`<div class="empty-hint">${this.emptyHint}</div>`
           : visibleZones.map((zone) => {
@@ -222,8 +239,9 @@ export class UptOverlayZonesEditor extends LitElement {
                           .schema=${schema}
                           .computeLabel=${this.computeLabel}
                           @value-changed=${(
-                            e: CustomEvent<{ value?: { controls?: ViewerControl[] } }>
+                            e: CustomEvent<{ value?: { controls?: string[] } }>
                           ) => {
+                            e.stopPropagation();
                             const next = Array.isArray(e.detail?.value?.controls)
                               ? e.detail.value.controls
                               : [];
@@ -233,21 +251,19 @@ export class UptOverlayZonesEditor extends LitElement {
                       `
                     : html`
                         <div class="check-grid">
-                          ${VIEWER_CONTROL_OPTIONS.map((opt) => {
-                            const checked = current.includes(
-                              opt.value as ViewerControl
-                            );
+                          ${this.controlOptions.map((opt) => {
+                            const checked = current.includes(opt.value);
                             return html`
                               <label class="check-item">
                                 <input
                                   type="checkbox"
                                   .checked=${checked}
                                   @change=${(e: Event) => {
-                                    const set = new Set<ViewerControl>(current);
+                                    const set = new Set<string>(current);
                                     if ((e.target as HTMLInputElement).checked) {
-                                      set.add(opt.value as ViewerControl);
+                                      set.add(opt.value);
                                     } else {
-                                      set.delete(opt.value as ViewerControl);
+                                      set.delete(opt.value);
                                     }
                                     this.handleZoneControlsChange(
                                       zone,

@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { DEFAULT_CARD_SECTIONS, UI_ICONS } from "../constants";
 import type { CardSection } from "../types";
@@ -42,8 +42,10 @@ export class UptSectionsOrderEditor extends LitElement {
   @property({ attribute: false }) value: CardSection[] = [
     ...DEFAULT_CARD_SECTIONS,
   ];
+  @property({ attribute: false }) configurableSections: CardSection[] = [];
 
   @state() private orderedAll: CardSection[] = [...DEFAULT_CARD_SECTIONS];
+  @state() private expandedSections: CardSection[] = [];
   @state() private draggedSection: CardSection | null = null;
   @state() private dragOverSection: CardSection | null = null;
 
@@ -64,29 +66,38 @@ export class UptSectionsOrderEditor extends LitElement {
       margin-bottom: 6px;
     }
 
-    .row {
+    .section-item {
+      border-radius: 10px;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.22));
+      background: var(--card-background-color, rgba(127, 127, 127, 0.04));
+      overflow: visible;
+      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .section-item.dragging {
+      opacity: 0.4;
+    }
+
+    .section-item.drag-over {
+      border-color: var(--primary-color, #03a9f4);
+      background: color-mix(in srgb, var(--primary-color, #03a9f4) 10%, transparent);
+    }
+
+    .row-header {
       display: grid;
-      grid-template-columns: auto auto 1fr auto auto;
+      grid-template-columns: auto auto 1fr auto;
       align-items: center;
       gap: 8px;
       padding: 8px 10px;
       border-radius: 10px;
-      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.22));
-      background: var(--card-background-color, rgba(127, 127, 127, 0.04));
-      transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
-    .row.disabled {
+    .section-item.disabled .row-header {
       opacity: 0.6;
     }
 
-    .row.dragging {
-      opacity: 0.4;
-    }
-
-    .row.drag-over {
-      border-color: var(--primary-color, #03a9f4);
-      background: color-mix(in srgb, var(--primary-color, #03a9f4) 10%, transparent);
+    .section-item.expanded .row-header {
+      border-radius: 10px 10px 0 0;
     }
 
     .drag-handle {
@@ -106,7 +117,8 @@ export class UptSectionsOrderEditor extends LitElement {
 
     .drag-handle svg,
     .sec-icon svg,
-    .move-btn svg {
+    .move-btn svg,
+    .expand-btn svg {
       width: 18px;
       height: 18px;
       fill: currentColor;
@@ -130,6 +142,10 @@ export class UptSectionsOrderEditor extends LitElement {
       gap: 1px;
     }
 
+    .text.clickable {
+      cursor: pointer;
+    }
+
     .label {
       font-size: 13px;
       font-weight: 600;
@@ -144,13 +160,21 @@ export class UptSectionsOrderEditor extends LitElement {
       white-space: nowrap;
     }
 
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .move-group {
       display: inline-flex;
       align-items: center;
       gap: 2px;
     }
 
-    .move-btn {
+    .move-btn,
+    .expand-btn {
       width: 28px;
       height: 28px;
       border-radius: 8px;
@@ -164,7 +188,16 @@ export class UptSectionsOrderEditor extends LitElement {
       cursor: pointer;
     }
 
-    .move-btn:hover:not(:disabled) {
+    .expand-btn svg {
+      transition: transform 0.15s ease;
+    }
+
+    .expand-btn.open svg {
+      transform: rotate(180deg);
+    }
+
+    .move-btn:hover:not(:disabled),
+    .expand-btn:hover {
       background: rgba(127, 127, 127, 0.14);
       color: var(--primary-text-color, inherit);
     }
@@ -218,6 +251,13 @@ export class UptSectionsOrderEditor extends LitElement {
     .switch input:checked ~ .thumb {
       transform: translateX(16px);
     }
+
+    .settings-drawer {
+      padding: 12px;
+      border-top: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+      background: var(--secondary-background-color, rgba(127, 127, 127, 0.04));
+      border-radius: 0 0 10px 10px;
+    }
   `;
 
   protected willUpdate(changed: Map<string, unknown>): void {
@@ -261,6 +301,14 @@ export class UptSectionsOrderEditor extends LitElement {
     this.emitFromOrder(this.orderedAll, enabled);
   }
 
+  private toggleExpanded(section: CardSection): void {
+    if (this.expandedSections.includes(section)) {
+      this.expandedSections = this.expandedSections.filter((s) => s !== section);
+    } else {
+      this.expandedSections = [...this.expandedSections, section];
+    }
+  }
+
   private moveSection(section: CardSection, delta: -1 | 1): void {
     const idx = this.orderedAll.indexOf(section);
     const targetIdx = idx + delta;
@@ -277,6 +325,11 @@ export class UptSectionsOrderEditor extends LitElement {
   }
 
   private handleDragStart(section: CardSection, e: DragEvent): void {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, input, label, select, textarea")) {
+      e.preventDefault();
+      return;
+    }
     this.draggedSection = section;
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = "move";
@@ -316,75 +369,113 @@ export class UptSectionsOrderEditor extends LitElement {
 
     return html`
       <div class="hint">
-        Drag rows or use arrows to reorder card sections. Toggle switches to show or hide each section independently.
+        Drag rows or use arrows to reorder card sections. Toggle switches to show or hide each section, and expand rows with settings to customize them.
       </div>
       <div class="list" role="list">
         ${this.orderedAll.map((section, idx) => {
           const meta = SECTION_META[section];
           const enabled = enabledSet.has(section);
+          const isConfigurable = this.configurableSections.includes(section);
+          const isExpanded =
+            isConfigurable && this.expandedSections.includes(section);
           return html`
             <div
-              class="row ${enabled ? "" : "disabled"} ${this.draggedSection ===
-              section
+              class="section-item ${enabled ? "" : "disabled"} ${isExpanded
+                ? "expanded"
+                : ""} ${this.draggedSection === section
                 ? "dragging"
                 : ""} ${this.dragOverSection === section ? "drag-over" : ""}"
               role="listitem"
-              draggable="true"
-              @dragstart=${(e: DragEvent) => this.handleDragStart(section, e)}
               @dragover=${(e: DragEvent) => this.handleDragOver(section, e)}
               @drop=${(e: DragEvent) => this.handleDrop(section, e)}
               @dragend=${this.handleDragEnd}
             >
-              <span class="drag-handle" title="Drag to reorder" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d=${UI_ICONS.drag}></path></svg>
-              </span>
-              <span class="sec-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d=${meta.iconPath}></path></svg>
-              </span>
-              <div class="text">
-                <span class="label">${meta.label}</span>
-                <span class="desc">${meta.description}</span>
-              </div>
-              <div class="move-group">
-                <button
-                  type="button"
-                  class="move-btn"
-                  ?disabled=${idx === 0}
-                  aria-label=${`Move ${meta.label} up`}
-                  title="Move up"
-                  @click=${() => this.moveSection(section, -1)}
+              <div
+                class="row-header"
+                draggable="true"
+                @dragstart=${(e: DragEvent) => this.handleDragStart(section, e)}
+              >
+                <span class="drag-handle" title="Drag to reorder" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d=${UI_ICONS.drag}></path></svg>
+                </span>
+                <span class="sec-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d=${meta.iconPath}></path></svg>
+                </span>
+                <div
+                  class="text ${isConfigurable ? "clickable" : ""}"
+                  @click=${() => {
+                    if (isConfigurable) this.toggleExpanded(section);
+                  }}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${UI_ICONS.arrowUp}></path>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="move-btn"
-                  ?disabled=${idx === this.orderedAll.length - 1}
-                  aria-label=${`Move ${meta.label} down`}
-                  title="Move down"
-                  @click=${() => this.moveSection(section, 1)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${UI_ICONS.arrowDown}></path>
-                  </svg>
-                </button>
+                  <span class="label">${meta.label}</span>
+                  <span class="desc">${meta.description}</span>
+                </div>
+                <div class="row-actions">
+                  ${isConfigurable
+                    ? html`
+                        <button
+                          type="button"
+                          class="expand-btn ${isExpanded ? "open" : ""}"
+                          aria-expanded=${String(isExpanded)}
+                          aria-label=${`${isExpanded ? "Hide" : "Show"} ${meta.label} settings`}
+                          title=${isExpanded ? "Hide settings" : "Section settings"}
+                          @click=${() => this.toggleExpanded(section)}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d=${UI_ICONS.chevronDown}></path>
+                          </svg>
+                        </button>
+                      `
+                    : nothing}
+                  <div class="move-group">
+                    <button
+                      type="button"
+                      class="move-btn"
+                      ?disabled=${idx === 0}
+                      aria-label=${`Move ${meta.label} up`}
+                      title="Move up"
+                      @click=${() => this.moveSection(section, -1)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.arrowUp}></path>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="move-btn"
+                      ?disabled=${idx === this.orderedAll.length - 1}
+                      aria-label=${`Move ${meta.label} down`}
+                      title="Move down"
+                      @click=${() => this.moveSection(section, 1)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${UI_ICONS.arrowDown}></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <label class="switch" title=${enabled ? "Hide section" : "Show section"}>
+                    <input
+                      type="checkbox"
+                      .checked=${enabled}
+                      aria-label=${`Toggle ${meta.label}`}
+                      @change=${(e: Event) =>
+                        this.toggleSection(
+                          section,
+                          (e.target as HTMLInputElement).checked
+                        )}
+                    />
+                    <span class="track"></span>
+                    <span class="thumb"></span>
+                  </label>
+                </div>
               </div>
-              <label class="switch" title=${enabled ? "Hide section" : "Show section"}>
-                <input
-                  type="checkbox"
-                  .checked=${enabled}
-                  aria-label=${`Toggle ${meta.label}`}
-                  @change=${(e: Event) =>
-                    this.toggleSection(
-                      section,
-                      (e.target as HTMLInputElement).checked
-                    )}
-                />
-                <span class="track"></span>
-                <span class="thumb"></span>
-              </label>
+              ${isExpanded
+                ? html`
+                    <div class="settings-drawer">
+                      <slot name=${`settings-${section}`}></slot>
+                    </div>
+                  `
+                : nothing}
             </div>
           `;
         })}

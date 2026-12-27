@@ -11,17 +11,20 @@ import type {
   ControlsCardConfig,
   EventsCardConfig,
   FiltersCardConfig,
+  FullscreenZoneMap,
   OverlayZoneMap,
   ScrubberCardConfig,
 } from "../types";
 import {
   hasAction,
+  resolveFullscreenControlZones,
   resolveOverlayControlZones,
 } from "../utils/ha-actions";
 import { buildSyncGroupSelector } from "../utils/sync-groups";
 import {
   ASPECT_RATIO_OPTIONS,
   DOUBLE_TAP_ZOOM_WARNING,
+  FULLSCREEN_CONTROL_OPTIONS,
   QUALITY_OPTIONS,
   SHARED_FILTER_OPTIONS,
   UptBaseEditor,
@@ -170,6 +173,7 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
       inactive: DEFAULT_CAMERA_INACTIVE_CONTROLS,
       active: DEFAULT_CAMERA_ACTIVE_CONTROLS,
     });
+    const fullscreenControls = resolveFullscreenControlZones(this._config);
 
     return html`
       <div class="upt-panels">
@@ -218,6 +222,33 @@ export class UnifiProtectCameraCardEditor extends UptBaseEditor<CameraCardConfig
               emptyHint="No hover/tap zones — idle controls remain static without flickering."
               @zones-changed=${(e: CustomEvent<{ zones: OverlayZoneMap }>) => {
                 this.emitConfigValues({ active_controls: e.detail.zones });
+              }}
+            ></upt-overlay-zones-editor>
+          </div>
+        </details>
+
+        <details class="upt-expand">
+          <summary>
+            <span class="upt-expand-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.fullscreen}></path>
+              </svg>
+              <span>Controls in fullscreen</span>
+            </span>
+            <svg class="upt-expand-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d=${UI_ICONS.chevronDown}></path>
+            </svg>
+          </summary>
+          <div class="upt-expand-body">
+            <upt-overlay-zones-editor
+              .hass=${this.hass}
+              .haFormReady=${this.haFormReady}
+              .controlOptions=${FULLSCREEN_CONTROL_OPTIONS}
+              .value=${fullscreenControls}
+              emptyHint="No custom fullscreen zones — only the Exit Fullscreen safety button will appear."
+              hint="Exit Fullscreen is always kept available as a safety hatch if omitted."
+              @zones-changed=${(e: CustomEvent<{ zones: FullscreenZoneMap }>) => {
+                this.emitConfigValues({ fullscreen_controls: e.detail.zones });
               }}
             ></upt-overlay-zones-editor>
           </div>

@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ALL_FULLSCREEN_CONTROLS,
+  DEFAULT_FULLSCREEN_CONTROLS,
+} from "../constants";
+import {
   buildCameraSelector,
   detectProtectCameraPicker,
 } from "../editors/ha-form-helper";
-import type { HomeAssistant, ProtectCamera } from "../types";
+import type {
+  FullscreenControl,
+  HomeAssistant,
+  ProtectCamera,
+} from "../types";
 import {
   GestureHandler,
   findDefaultProtectCamera,
@@ -15,7 +23,9 @@ import {
   overlayZonesHasControl,
   removeOverlayZone,
   resolveCardSections,
+  resolveFullscreenControlZones,
   resolveOverlayControlZones,
+  sanitizeFullscreenOverlayZones,
   sanitizeOverlayZones,
   setZoneControls,
 } from "../utils/ha-actions";
@@ -208,6 +218,63 @@ describe("ui helpers", () => {
     expect(overlayZonesHasControl(moved, "zoom")).toBe(true);
     expect(overlayZonesHasControl(moved, "speed")).toBe(false);
     expect(overlayZonesCount(moved)).toBe(4);
+  });
+
+  it("sanitizes, resolves, moves, and removes 8-zone fullscreen controls including transport and timeline_toggle", () => {
+    const allowed = new Set<FullscreenControl>(ALL_FULLSCREEN_CONTROLS);
+
+    expect(
+      sanitizeFullscreenOverlayZones({
+        top_left: ["camera_name", "invalid_ctrl" as never],
+        bottom_center: ["transport", "timeline_toggle", "camera_name"],
+        middle_right: ["timeline_toggle", "audio", "audio"],
+        top_center: [],
+      })
+    ).toEqual({
+      top_left: ["camera_name"],
+      middle_right: ["timeline_toggle", "audio"],
+      bottom_center: ["transport"],
+    });
+
+    // Defaults when undefined
+    expect(resolveFullscreenControlZones({})).toEqual(
+      DEFAULT_FULLSCREEN_CONTROLS
+    );
+
+    // Explicit empty {} is preserved (not overwritten with defaults)
+    expect(resolveFullscreenControlZones({ fullscreen_controls: {} })).toEqual(
+      {}
+    );
+
+    const moved = setZoneControls<FullscreenControl>(
+      {
+        bottom_center: ["transport", "timeline_toggle"],
+        top_right: ["audio", "fullscreen"],
+      },
+      "middle_left",
+      ["transport", "audio"],
+      allowed
+    );
+    expect(moved).toEqual({
+      top_right: ["fullscreen"],
+      middle_left: ["transport", "audio"],
+      bottom_center: ["timeline_toggle"],
+    });
+    expect(overlayZonesHasControl(moved, "transport")).toBe(true);
+    expect(overlayZonesHasControl(moved, "timeline_toggle")).toBe(true);
+    expect(overlayZonesHasControl(moved, "zoom")).toBe(false);
+
+    const removed = removeOverlayZone<FullscreenControl>(
+      moved,
+      "bottom_center",
+      allowed
+    );
+    expect(removed).toEqual({
+      top_right: ["fullscreen"],
+      middle_left: ["transport", "audio"],
+    });
+    expect(overlayZonesHasControl(removed, "timeline_toggle")).toBe(false);
+    expect(overlayZonesHasControl(removed, "transport")).toBe(true);
   });
 
   it("handles zone swap semantics cleanly", () => {

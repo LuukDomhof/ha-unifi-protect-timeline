@@ -235,6 +235,12 @@ export const VIEWER_CONTROL_OPTIONS: HaFormSelectorOption[] = [
   { value: "download", label: "Download clip" },
 ];
 
+export const FULLSCREEN_CONTROL_OPTIONS: HaFormSelectorOption[] = [
+  ...VIEWER_CONTROL_OPTIONS,
+  { value: "transport", label: "Playback transport dock" },
+  { value: "timeline_toggle", label: "Timeline toggle button" },
+];
+
 export const DOUBLE_TAP_ZOOM_WARNING =
   "Double-tap action is configured and will override inline double-tap zoom. Pinch-to-zoom still works on the card, and double-tap zoom remains available in fullscreen.";
 
@@ -410,7 +416,7 @@ export abstract class UptBaseEditor<
       border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25));
       border-radius: 10px;
       background: var(--card-background-color, transparent);
-      overflow: hidden;
+      overflow: visible;
     }
 
     details.upt-expand > summary {
@@ -421,10 +427,15 @@ export abstract class UptBaseEditor<
       justify-content: space-between;
       gap: 10px;
       padding: 12px 14px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 500;
       user-select: none;
       color: var(--primary-text-color, inherit);
+    }
+
+    details.upt-expand[open] > summary {
+      border-radius: 10px 10px 0 0;
     }
 
     details.upt-expand > summary::-webkit-details-marker {
@@ -557,6 +568,33 @@ export abstract class UptBaseEditor<
     return nothing;
   }
 
+  protected renderSubForm(
+    schema: HaFormSchema[],
+    data: Record<string, unknown>,
+    cameraStrategy?: CameraPickerStrategy
+  ): TemplateResult {
+    if (this._haFormReady) {
+      return html`
+        <ha-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${schema}
+          .computeLabel=${this.computeLabel}
+          .computeHelper=${this.computeHelper}
+          @value-changed=${this.handleHaFormValueChanged}
+        ></ha-form>
+      `;
+    }
+    const strategy =
+      cameraStrategy ??
+      detectProtectCameraPicker(this.hass, this._protectCameras);
+    return html`
+      <div class="fallback-form">
+        ${schema.map((node) => this.renderFallbackField(node, data, strategy))}
+      </div>
+    `;
+  }
+
   protected computeLabel = (schema: { name?: string }): string => {
     return schema.name ? this.getLabel(schema.name) : "";
   };
@@ -605,6 +643,7 @@ export abstract class UptBaseEditor<
   }
 
   private handleHaFormValueChanged = (e: CustomEvent<{ value: Record<string, unknown> }>): void => {
+    e.stopPropagation();
     if (!e.detail || typeof e.detail.value !== "object") return;
     this.emitConfigValues(e.detail.value);
   };

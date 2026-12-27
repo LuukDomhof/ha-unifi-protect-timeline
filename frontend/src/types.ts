@@ -18,6 +18,11 @@ export type ViewerControl =
   | "speed"
   | "download";
 
+export type FullscreenControl =
+  | ViewerControl
+  | "transport"
+  | "timeline_toggle";
+
 export type OverlayZone =
   | "top_left"
   | "top_center"
@@ -28,7 +33,11 @@ export type OverlayZone =
   | "bottom_center"
   | "bottom_right";
 
-export type OverlayZoneMap = Partial<Record<OverlayZone, ViewerControl[]>>;
+export type OverlayZoneMap<TControl extends string = ViewerControl> = Partial<
+  Record<OverlayZone, TControl[]>
+>;
+
+export type FullscreenZoneMap = OverlayZoneMap<FullscreenControl>;
 
 export type AspectRatio = "16:9" | "4:3" | "1:1" | "21:9" | "auto";
 
@@ -175,6 +184,7 @@ export interface CardConfig {
   timeline_height?: number;
   inactive_controls?: OverlayZoneMap;
   active_controls?: OverlayZoneMap;
+  fullscreen_controls?: FullscreenZoneMap;
   enable_zoom?: boolean;
   aspect_ratio?: AspectRatio;
   tap_action?: ActionConfig;
@@ -192,6 +202,7 @@ export interface CameraCardConfig {
   playback_quality?: PlaybackQuality;
   inactive_controls?: OverlayZoneMap;
   active_controls?: OverlayZoneMap;
+  fullscreen_controls?: FullscreenZoneMap;
   enable_zoom?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;

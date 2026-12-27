@@ -92,7 +92,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .scrubber-section {
-      padding: 10px 12px 6px;
+      padding: 8px 12px 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -113,6 +113,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .scrubber-section.compact .header-pill-btn {
+      height: 30px;
       min-height: 30px;
       min-width: 30px;
       padding: 0 8px;
@@ -131,6 +132,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .scrubber-section.compact .timestamp-pill {
+      height: 30px;
       min-height: 30px;
       background: rgba(15, 18, 24, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -140,6 +142,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .scrubber-section.compact .live-jump-chip {
+      height: 30px;
       min-height: 30px;
       background: rgba(239, 68, 68, 0.24);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -258,6 +261,7 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .header-pill-btn {
+      height: 36px;
       min-height: 36px;
       min-width: 36px;
       padding: 0 10px;
@@ -272,6 +276,7 @@ export class UptTimelineCanvas extends LitElement {
       align-items: center;
       justify-content: center;
       gap: 4px;
+      box-sizing: border-box;
       cursor: pointer;
       transition: background 0.15s ease;
     }
@@ -299,18 +304,22 @@ export class UptTimelineCanvas extends LitElement {
 
     .timestamp-pill {
       justify-self: center;
-      min-height: 34px;
+      height: 36px;
+      min-height: 36px;
       padding: 0 12px;
+      margin: 0;
       border-radius: 999px;
       border: none;
       background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
       color: var(--upt-primary, #03a9f4);
       font-size: 12px;
       font-weight: 600;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-sizing: border-box;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -322,7 +331,8 @@ export class UptTimelineCanvas extends LitElement {
     }
 
     .live-jump-chip {
-      min-height: 34px;
+      height: 36px;
+      min-height: 36px;
       padding: 0 10px;
       border-radius: 999px;
       border: none;
@@ -330,10 +340,12 @@ export class UptTimelineCanvas extends LitElement {
       color: var(--upt-danger, #ef4444);
       font-size: 11px;
       font-weight: 700;
+      line-height: 1;
       letter-spacing: 0.03em;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      box-sizing: border-box;
       flex-shrink: 0;
       cursor: pointer;
     }

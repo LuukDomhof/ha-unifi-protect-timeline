@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.11] - 2026-12-27
+
+### Added
+- **Inline Expandable Section Settings (`Sections & Order`)**: Moved section-specific options directly inside expandable rows for **Viewer**, **Timeline Scrubber**, **Detection Filters**, and **Recent Detections** in the Timeline card editor, while keeping viewer overlay editors and **Playback & Sync** as clean top-level panels below. Drag-and-drop now ignores sliders/inputs/buttons inside expanded rows.
+- **8-Zone Customizable Fullscreen Controls (`fullscreen_controls`)**: Added a third **Controls in fullscreen** 8-zone editor panel to both Timeline and Camera card editors, supporting all viewer controls plus `transport` (5-button playback dock, vertical in middle-left/right zones) and `timeline_toggle` (compact timeline drawer). Exit Fullscreen and zoomed-in reset controls remain safeguarded automatically.
+
+### Fixed
+- **Timeline Timestamp Pill Vertical Jump**: Matched scrubber header top padding (`8px`) across expanded and collapsed states and normalized `.header-pill-btn`, `.timestamp-pill`, and `.live-jump-chip` heights (`36px`, `30px` compact) so the date/time pill never shifts when toggling the timeline.
+- **Uniform Viewer Overlay Button Sizing**: Unified all overlay controls (`camera_name`, `live_badge`, `last_event`, `audio`, `fullscreen`, `zoom`, `speed`, `download`, and fullscreen transport buttons) around shared `--upt-ctrl-size`/`--upt-ctrl-icon`/`--upt-ctrl-font` tokens (`36px` inline, `40px` fullscreen, `30px` narrow `≤380px` tiles) and removed resting `opacity: 0.72` on the zoom button.
+- **Editor Dropdown Clipping**: Switched expandable editor panels from `overflow: hidden` to `overflow: visible` and stopped nested sub-form `value-changed` events from double-bubbling.
+
 ## [0.1.0-beta.10] - 2026-12-27
 
 ### Added

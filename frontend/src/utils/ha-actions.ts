@@ -1,12 +1,16 @@
 import {
+  ALL_FULLSCREEN_CONTROLS,
   ALL_VIEWER_CONTROLS,
   DEFAULT_CARD_SECTIONS,
+  DEFAULT_FULLSCREEN_CONTROLS,
   OVERLAY_ZONES,
 } from "../constants";
 import type {
   ActionConfig,
   CardConfig,
   CardSection,
+  FullscreenControl,
+  FullscreenZoneMap,
   HomeAssistant,
   OverlayZone,
   OverlayZoneMap,
@@ -21,6 +25,9 @@ export interface CardActionSet {
 
 const VALID_SECTIONS = new Set<CardSection>(DEFAULT_CARD_SECTIONS);
 const VALID_VIEWER_CONTROLS = new Set<ViewerControl>(ALL_VIEWER_CONTROLS);
+const VALID_FULLSCREEN_CONTROLS = new Set<FullscreenControl>(
+  ALL_FULLSCREEN_CONTROLS
+);
 const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, .no-card-action";
 
 export function hasAction(config?: ActionConfig): boolean {
@@ -130,18 +137,53 @@ export function resolveCardSections(
   });
 }
 
-export function sanitizeViewerControls(values: unknown): ViewerControl[] {
+function sanitizeControlsList<T extends string>(
+  values: unknown,
+  allowed: ReadonlySet<T>
+): T[] {
   if (!Array.isArray(values)) return [];
-  const seen = new Set<ViewerControl>();
-  const out: ViewerControl[] = [];
+  const seen = new Set<T>();
+  const out: T[] = [];
   for (const raw of values) {
     if (
       typeof raw === "string" &&
-      VALID_VIEWER_CONTROLS.has(raw as ViewerControl) &&
-      !seen.has(raw as ViewerControl)
+      allowed.has(raw as T) &&
+      !seen.has(raw as T)
     ) {
-      seen.add(raw as ViewerControl);
-      out.push(raw as ViewerControl);
+      seen.add(raw as T);
+      out.push(raw as T);
+    }
+  }
+  return out;
+}
+
+export function sanitizeViewerControls(values: unknown): ViewerControl[] {
+  return sanitizeControlsList(values, VALID_VIEWER_CONTROLS);
+}
+
+export function sanitizeFullscreenControls(
+  values: unknown
+): FullscreenControl[] {
+  return sanitizeControlsList(values, VALID_FULLSCREEN_CONTROLS);
+}
+
+function sanitizeZonesWithSet<T extends string>(
+  raw: unknown,
+  allowed: ReadonlySet<T>
+): OverlayZoneMap<T> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+
+  const record = raw as Record<string, unknown>;
+  const used = new Set<T>();
+  const out: OverlayZoneMap<T> = {};
+  for (const zone of OVERLAY_ZONES) {
+    const items = sanitizeControlsList(record[zone], allowed).filter((ctrl) => {
+      if (used.has(ctrl)) return false;
+      used.add(ctrl);
+      return true;
+    });
+    if (items.length > 0) {
+      out[zone] = items;
     }
   }
   return out;
@@ -176,32 +218,25 @@ export function sanitizeOverlayZones(raw: unknown): OverlayZoneMap {
     return out;
   }
 
-  if (typeof raw !== "object") return {};
-
-  const record = raw as Record<string, unknown>;
-  const used = new Set<ViewerControl>();
-  const out: OverlayZoneMap = {};
-  for (const zone of OVERLAY_ZONES) {
-    const items = sanitizeViewerControls(record[zone]).filter((ctrl) => {
-      if (used.has(ctrl)) return false;
-      used.add(ctrl);
-      return true;
-    });
-    if (items.length > 0) {
-      out[zone] = items;
-    }
-  }
-  return out;
+  return sanitizeZonesWithSet(raw, VALID_VIEWER_CONTROLS);
 }
 
-export function setZoneControls(
-  map: OverlayZoneMap,
+/**
+ * Normalize an 8-zone fullscreen control map (supporting transport & timeline_toggle).
+ */
+export function sanitizeFullscreenOverlayZones(raw: unknown): FullscreenZoneMap {
+  return sanitizeZonesWithSet(raw, VALID_FULLSCREEN_CONTROLS);
+}
+
+export function setZoneControls<T extends string = ViewerControl>(
+  map: OverlayZoneMap<T>,
   zone: OverlayZone,
-  controls: ViewerControl[]
-): OverlayZoneMap {
-  const nextControls = sanitizeViewerControls(controls);
+  controls: T[],
+  allowed: ReadonlySet<T> = VALID_VIEWER_CONTROLS as unknown as ReadonlySet<T>
+): OverlayZoneMap<T> {
+  const nextControls = sanitizeControlsList(controls, allowed);
   const movedSet = new Set(nextControls);
-  const out: OverlayZoneMap = {};
+  const out: OverlayZoneMap<T> = {};
 
   for (const z of OVERLAY_ZONES) {
     if (z === zone) {
@@ -210,7 +245,7 @@ export function setZoneControls(
       }
       continue;
     }
-    const existing = sanitizeViewerControls(map[z]).filter(
+    const existing = sanitizeControlsList(map[z], allowed).filter(
       (ctrl) => !movedSet.has(ctrl)
     );
     if (existing.length > 0) {
@@ -220,14 +255,15 @@ export function setZoneControls(
   return out;
 }
 
-export function removeOverlayZone(
-  map: OverlayZoneMap,
-  zone: OverlayZone
-): OverlayZoneMap {
-  const out: OverlayZoneMap = {};
+export function removeOverlayZone<T extends string = ViewerControl>(
+  map: OverlayZoneMap<T>,
+  zone: OverlayZone,
+  allowed: ReadonlySet<T> = VALID_VIEWER_CONTROLS as unknown as ReadonlySet<T>
+): OverlayZoneMap<T> {
+  const out: OverlayZoneMap<T> = {};
   for (const z of OVERLAY_ZONES) {
     if (z === zone) continue;
-    const existing = sanitizeViewerControls(map[z]);
+    const existing = sanitizeControlsList(map[z], allowed);
     if (existing.length > 0) {
       out[z] = existing;
     }
@@ -251,9 +287,19 @@ export function resolveOverlayControlZones(
   };
 }
 
-export function overlayZonesHasControl(
-  zones: OverlayZoneMap,
-  control: ViewerControl
+export function resolveFullscreenControlZones(
+  config: { fullscreen_controls?: unknown },
+  defaultMap: FullscreenZoneMap = DEFAULT_FULLSCREEN_CONTROLS
+): FullscreenZoneMap {
+  if (config.fullscreen_controls !== undefined) {
+    return sanitizeFullscreenOverlayZones(config.fullscreen_controls);
+  }
+  return sanitizeFullscreenOverlayZones(defaultMap);
+}
+
+export function overlayZonesHasControl<T extends string = ViewerControl>(
+  zones: OverlayZoneMap<T>,
+  control: T
 ): boolean {
   for (const z of OVERLAY_ZONES) {
     if (zones[z]?.includes(control)) return true;
@@ -261,7 +307,9 @@ export function overlayZonesHasControl(
   return false;
 }
 
-export function overlayZonesCount(zones: OverlayZoneMap): number {
+export function overlayZonesCount<T extends string = ViewerControl>(
+  zones: OverlayZoneMap<T>
+): number {
   let count = 0;
   for (const z of OVERLAY_ZONES) {
     count += zones[z]?.length ?? 0;

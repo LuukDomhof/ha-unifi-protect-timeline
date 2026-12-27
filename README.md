@@ -152,11 +152,12 @@ tap_action:
 | `cameras` | `string[]` | `[]` | List of camera entity IDs for multi-camera mode or camera switcher. |
 | `mode` | `'single' \| 'multi'` | `'single'` | Single-camera lane or stacked multi-camera synchronized lanes. |
 | `sync_group` | `string` | — | Shared group name linking separate cards together (dynamic picker in visual editor). |
-| `sections` | `('video' \| 'timeline' \| 'controls' \| 'filters' \| 'events')[]` | All 5 | Reorderable sections inside the main card (drag or ↑/↓ + toggle in visual editor). |
+| `sections` | `('video' \| 'timeline' \| 'controls' \| 'filters' \| 'events')[]` | All 5 | Reorderable sections inside the main card (drag or ↑/↓, toggle, and expand each section's settings inline in the visual editor). |
 | `show_live_grid` | `boolean` | `false` | Optional compact multi-camera live grid above the timeline in multi mode. |
 | `aspect_ratio` | `'16:9' \| '4:3' \| '1:1' \| '21:9' \| 'auto'` | `'16:9'` | Viewer aspect ratio (`auto` fills HA Sections grid height). |
 | `inactive_controls` | `OverlayZoneMap` | `{}` | Map of edge zones (`top_left`, `top_center`, `top_right`, `middle_left`, `middle_right`, `bottom_left`, `bottom_center`, `bottom_right`) to control lists shown at rest. |
 | `active_controls` | `OverlayZoneMap` | `{ bottom_left: [live_badge], bottom_right: [speed, download, audio, zoom, fullscreen] }` (`{}` on Camera card) | Map of edge zones shown on hover/tap (reverts after ~2.5s; when empty, `inactive_controls` stay static without flickering). |
+| `fullscreen_controls` | `FullscreenZoneMap` | `{ top_left: [camera_name], top_right: [speed, download, audio, fullscreen], bottom_left: [live_badge], bottom_center: [transport, timeline_toggle], bottom_right: [zoom] }` | Map of 8 edge zones shown in fullscreen mode. Supports all viewer controls plus `transport` (5-button playback dock) and `timeline_toggle` (compact timeline drawer). Exit Fullscreen is always kept as a safety hatch if omitted. |
 | `enable_zoom` | `boolean` | `true` | Enable inline pinch-to-zoom, double-tap zoom, and zoomed pan. Fullscreen always enables zoom; a configured `double_tap_action` overrides inline double-tap zoom (with a warning in the editor). |
 | `default_zoom` | `'24h' \| '6h' \| '3h' \| '1h' \| '15m' \| '5m'` | `'1h'` | Initial timeline time span. |
 | `playback_quality` | `'auto' \| 'high' \| 'medium' \| 'low'` | `'auto'` | `'auto'` uses low/medium stream while scrubbing and high stream during playback. |

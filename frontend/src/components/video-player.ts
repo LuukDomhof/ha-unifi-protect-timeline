@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import {
+  DEFAULT_FULLSCREEN_CONTROLS,
   DEFAULT_TIMELINE_ACTIVE_CONTROLS,
   DETECTION_META,
   PLAYBACK_SPEEDS,
@@ -10,12 +11,13 @@ import type {
   AspectRatio,
   DataMode,
   FilterValue,
+  FullscreenControl,
+  FullscreenZoneMap,
   HomeAssistant,
   OverlayZone,
   OverlayZoneMap,
   ProtectCamera,
   TimelineEvent,
-  ViewerControl,
   ViewMode,
   ZoomPreset,
 } from "../types";
@@ -26,6 +28,7 @@ import {
   getDisplayedOverlayZones,
   hasInteractiveZoneSwap,
   overlayZonesHasControl,
+  sanitizeFullscreenOverlayZones,
 } from "../utils/ha-actions";
 import { formatTimeFull } from "../utils/time";
 
@@ -73,6 +76,9 @@ export class UptVideoPlayer extends LitElement {
   @property({ attribute: false }) inactiveControls: OverlayZoneMap = {};
   @property({ attribute: false }) activeControls: OverlayZoneMap = {
     ...DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  };
+  @property({ attribute: false }) fullscreenControls: FullscreenZoneMap = {
+    ...DEFAULT_FULLSCREEN_CONTROLS,
   };
   @property({ attribute: false }) lastEvent: TimelineEvent | null = null;
   @property({ type: Boolean }) enableZoom = true;
@@ -299,6 +305,9 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .player-root {
+      --upt-ctrl-size: 36px;
+      --upt-ctrl-icon: 18px;
+      --upt-ctrl-font: 12px;
       position: relative;
       background: #0a0c10;
       aspect-ratio: 16 / 9;
@@ -315,6 +324,9 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .player-root.is-fullscreen {
+      --upt-ctrl-size: 40px;
+      --upt-ctrl-icon: 20px;
+      --upt-ctrl-font: 13px;
       aspect-ratio: auto;
       width: 100%;
       height: 100%;
@@ -471,22 +483,10 @@ export class UptVideoPlayer extends LitElement {
       font-weight: 600;
     }
 
-    .top-overlay {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      pointer-events: none;
-      z-index: 5;
-      gap: 8px;
-      transition: opacity 0.2s ease;
-    }
-
-    .player-root.is-fullscreen.hud-hidden .top-overlay,
-    .player-root.is-fullscreen.hud-hidden .fs-hud {
+    .player-root.is-fullscreen.hud-hidden .overlay-row,
+    .player-root.is-fullscreen.hud-hidden .slot-middle_left,
+    .player-root.is-fullscreen.hud-hidden .slot-middle_right,
+    .player-root.is-fullscreen.hud-hidden .fs-bottom-stack {
       opacity: 0;
       pointer-events: none;
     }
@@ -499,15 +499,16 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .glass-pill {
-      min-height: 40px;
-      padding: 0 12px;
+      height: var(--upt-ctrl-size);
+      min-height: var(--upt-ctrl-size);
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(15, 18, 24, 0.62);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #ffffff;
-      font-size: 13px;
+      font-size: var(--upt-ctrl-font);
       font-weight: 500;
       display: inline-flex;
       align-items: center;
@@ -544,8 +545,8 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .glass-pill svg {
-      width: 18px;
-      height: 18px;
+      width: var(--upt-ctrl-icon);
+      height: var(--upt-ctrl-icon);
       fill: currentColor;
       flex-shrink: 0;
       opacity: 0.88;
@@ -621,8 +622,8 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: var(--upt-ctrl-size);
+      height: var(--upt-ctrl-size);
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(15, 18, 24, 0.62);
@@ -633,6 +634,7 @@ export class UptVideoPlayer extends LitElement {
       align-items: center;
       justify-content: center;
       padding: 0;
+      box-sizing: border-box;
       text-decoration: none;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
@@ -642,32 +644,39 @@ export class UptVideoPlayer extends LitElement {
       background: rgba(15, 18, 24, 0.82);
     }
 
+    .icon-btn.active {
+      border-color: var(--upt-primary, #41bdf5);
+      background: color-mix(in srgb, var(--upt-primary, #41bdf5) 26%, rgba(15, 18, 24, 0.82));
+      color: #ffffff;
+    }
+
     .icon-btn:active {
       transform: scale(0.95);
     }
 
     .icon-btn svg {
-      width: 20px;
-      height: 20px;
+      width: var(--upt-ctrl-icon);
+      height: var(--upt-ctrl-icon);
       fill: currentColor;
     }
 
     .speed-btn {
-      min-width: 42px;
-      height: 40px;
-      padding: 0 11px;
+      min-width: var(--upt-ctrl-size);
+      height: var(--upt-ctrl-size);
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(15, 18, 24, 0.62);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #ffffff;
-      font-size: 12px;
+      font-size: var(--upt-ctrl-font);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-sizing: border-box;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
@@ -814,22 +823,10 @@ export class UptVideoPlayer extends LitElement {
       cursor: pointer;
     }
 
-    .bottom-badge-row {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 4;
-    }
-
     .status-pill {
       pointer-events: auto;
-      min-height: 32px;
+      height: var(--upt-ctrl-size);
+      min-height: var(--upt-ctrl-size);
       padding: 0 11px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -843,6 +840,7 @@ export class UptVideoPlayer extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      box-sizing: border-box;
     }
 
     button.status-pill {
@@ -879,8 +877,8 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .zoom-trigger-btn {
-      width: 34px;
-      height: 34px;
+      width: var(--upt-ctrl-size);
+      height: var(--upt-ctrl-size);
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(15, 18, 24, 0.62);
@@ -891,26 +889,25 @@ export class UptVideoPlayer extends LitElement {
       align-items: center;
       justify-content: center;
       padding: 0;
+      box-sizing: border-box;
       cursor: pointer;
-      opacity: 0.72;
-      transition: opacity 0.15s ease, background 0.15s ease;
+      opacity: 1;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .player-root:hover .zoom-trigger-btn,
     .zoom-trigger-btn:hover,
     .zoom-trigger-btn:focus-visible {
-      opacity: 1;
       background: rgba(15, 18, 24, 0.84);
     }
 
     .zoom-trigger-btn svg {
-      width: 18px;
-      height: 18px;
+      width: var(--upt-ctrl-icon);
+      height: var(--upt-ctrl-icon);
       fill: currentColor;
     }
 
     .zoom-pill {
-      height: 34px;
+      height: var(--upt-ctrl-size);
       padding: 0 4px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -921,12 +918,13 @@ export class UptVideoPlayer extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 2px;
+      box-sizing: border-box;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     .zoom-pill-btn {
-      width: 28px;
-      height: 28px;
+      width: calc(var(--upt-ctrl-size) - 8px);
+      height: calc(var(--upt-ctrl-size) - 8px);
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -963,7 +961,7 @@ export class UptVideoPlayer extends LitElement {
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      min-height: 28px;
+      min-height: calc(var(--upt-ctrl-size) - 8px);
       border-radius: 999px;
     }
 
@@ -971,24 +969,27 @@ export class UptVideoPlayer extends LitElement {
       background: rgba(255, 255, 255, 0.12);
     }
 
-    /* Fullscreen Bottom HUD */
-    .fs-hud {
+    /* Fullscreen Bottom Stack */
+    .fs-bottom-stack {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 6;
-      padding: 28px 16px max(14px, env(safe-area-inset-bottom));
+      padding: 28px max(12px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
       background: linear-gradient(
         to top,
         rgba(6, 9, 14, 0.88) 0%,
-        rgba(6, 9, 14, 0.56) 65%,
+        rgba(6, 9, 14, 0.52) 65%,
         transparent 100%
       );
       display: flex;
       flex-direction: column;
       gap: 10px;
       box-sizing: border-box;
+      pointer-events: none;
       transition: opacity 0.2s ease;
     }
 
@@ -996,30 +997,23 @@ export class UptVideoPlayer extends LitElement {
       width: 100%;
       max-width: 960px;
       margin: 0 auto;
-    }
-
-    .fs-bar-row {
-      width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      pointer-events: auto;
     }
 
     .fs-transport {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      flex: 1 1 auto;
       justify-content: center;
     }
 
+    .fs-transport.vertical {
+      flex-direction: column;
+    }
+
     .fs-btn {
-      min-width: 42px;
-      height: 42px;
+      min-width: var(--upt-ctrl-size);
+      height: var(--upt-ctrl-size);
       padding: 0 10px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1027,12 +1021,13 @@ export class UptVideoPlayer extends LitElement {
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #ffffff;
-      font-size: 13px;
+      font-size: var(--upt-ctrl-font);
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-sizing: border-box;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
@@ -1051,11 +1046,16 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .fs-btn.primary {
-      min-width: 106px;
+      min-width: 96px;
       background: var(--upt-primary, #03a9f4);
       border-color: var(--upt-primary, #03a9f4);
       color: var(--upt-primary-text, #ffffff);
-      padding: 0 16px;
+      padding: 0 14px;
+    }
+
+    .fs-transport.vertical .fs-btn.primary {
+      min-width: var(--upt-ctrl-size);
+      padding: 0 10px;
     }
 
     .fs-btn.primary.is-live {
@@ -1071,8 +1071,8 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .fs-btn svg {
-      width: 20px;
-      height: 20px;
+      width: var(--upt-ctrl-icon);
+      height: var(--upt-ctrl-icon);
       fill: currentColor;
       flex-shrink: 0;
     }
@@ -1203,9 +1203,24 @@ export class UptVideoPlayer extends LitElement {
       align-items: flex-start;
     }
 
+    .player-root.is-fullscreen .fs-top-row {
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+    }
+
     .overlay-bottom {
       bottom: 10px;
       align-items: flex-end;
+    }
+
+    .fs-bottom-row {
+      position: relative;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      align-items: center;
+      pointer-events: none;
     }
 
     .overlay-slot {
@@ -1247,6 +1262,11 @@ export class UptVideoPlayer extends LitElement {
       flex-direction: column;
       align-items: flex-start;
       z-index: 5;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-root.is-fullscreen .slot-middle_left {
+      left: max(12px, env(safe-area-inset-left));
     }
 
     .slot-middle_right {
@@ -1257,6 +1277,11 @@ export class UptVideoPlayer extends LitElement {
       flex-direction: column;
       align-items: flex-end;
       z-index: 5;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-root.is-fullscreen .slot-middle_right {
+      right: max(12px, env(safe-area-inset-right));
     }
 
     .control-anchor {
@@ -1319,8 +1344,9 @@ export class UptVideoPlayer extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 28px;
-      padding: 4px 10px;
+      height: var(--upt-ctrl-size);
+      min-height: var(--upt-ctrl-size);
+      padding: 0 10px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(15, 18, 24, 0.68);
@@ -1341,12 +1367,27 @@ export class UptVideoPlayer extends LitElement {
       flex-shrink: 0;
     }
 
+    @container (max-width: 640px) {
+      .player-root.is-fullscreen .fs-bottom-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .player-root.is-fullscreen .fs-bottom-row .slot-bottom_center {
+        order: -1;
+        flex: 1 0 100%;
+        justify-content: center;
+      }
+    }
+
     @container (max-width: 380px) {
-      .top-overlay {
-        top: 6px;
-        left: 6px;
-        right: 6px;
-        gap: 6px;
+      .player-root {
+        --upt-ctrl-size: 30px;
+        --upt-ctrl-icon: 16px;
+        --upt-ctrl-font: 11px;
       }
 
       .overlay-row {
@@ -1376,47 +1417,21 @@ export class UptVideoPlayer extends LitElement {
       }
 
       .glass-pill {
-        min-height: 32px;
         padding: 0 9px;
-        font-size: 12px;
-      }
-
-      .icon-btn {
-        width: 32px;
-        height: 32px;
-      }
-
-      .icon-btn svg {
-        width: 17px;
-        height: 17px;
       }
 
       .speed-btn {
-        min-width: 34px;
-        height: 32px;
         padding: 0 8px;
-        font-size: 11px;
       }
 
       .status-pill {
-        min-height: 26px;
         padding: 0 9px;
         font-size: 10px;
       }
 
-      .zoom-trigger-btn {
-        width: 30px;
-        height: 30px;
-      }
-
-      .zoom-pill {
-        height: 30px;
-      }
-
       .last-event-pill {
-        min-height: 24px;
+        padding: 0 8px;
         font-size: 10px;
-        padding: 3px 8px;
       }
     }
   `;
@@ -2724,7 +2739,142 @@ export class UptVideoPlayer extends LitElement {
     `;
   }
 
-  private renderControlItem(control: ViewerControl, zone: OverlayZone) {
+  private renderTransportDock(zone: OverlayZone) {
+    const isVertical = zone === "middle_left" || zone === "middle_right";
+    return html`
+      <div
+        class="fs-transport ${isVertical ? "vertical" : ""}"
+        role="toolbar"
+        aria-label="Fullscreen playback controls"
+        @pointerdown=${this.stopOverlayPointer}
+        @click=${(e: Event) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          class="fs-btn"
+          @click=${() => {
+            this.emit("step-event", { direction: "prev" });
+            this.revealFsControls();
+          }}
+          title="Previous detection (Shift+←)"
+          aria-label="Previous detection"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${UI_ICONS.skipPrevious}></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="fs-btn"
+          @click=${() => {
+            this.emit("skip-seconds", { deltaSeconds: -10 });
+            this.revealFsControls();
+          }}
+          title="Rewind 10 seconds (←)"
+          aria-label="Rewind 10 seconds"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${UI_ICONS.rewind10}></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="fs-btn primary ${this.isLive ? "is-live" : ""}"
+          @click=${() => {
+            this.emitTogglePlayPause();
+            this.revealFsControls();
+          }}
+          title=${this.isLive
+            ? "Tap to instant-replay -10s (Space)"
+            : this.playing
+              ? "Pause (Space)"
+              : "Play (Space)"}
+          aria-label=${this.isLive
+            ? "Live streaming, tap to replay 10 seconds"
+            : this.playing
+              ? "Pause"
+              : "Play"}
+        >
+          ${this.isLive
+            ? html`
+                <span class="status-dot"></span>
+                ${isVertical ? nothing : html`<span>LIVE</span>`}
+              `
+            : html`
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
+                  ></path>
+                </svg>
+                ${isVertical
+                  ? nothing
+                  : html`<span>${this.playing ? "Pause" : "Play"}</span>`}
+              `}
+        </button>
+
+        <button
+          type="button"
+          class="fs-btn"
+          ?disabled=${this.isLive}
+          @click=${() => {
+            this.emit("skip-seconds", { deltaSeconds: 10 });
+            this.revealFsControls();
+          }}
+          title="Forward 10 seconds (→)"
+          aria-label="Forward 10 seconds"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${UI_ICONS.forward10}></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="fs-btn"
+          ?disabled=${this.isLive}
+          @click=${() => {
+            this.emit("step-event", { direction: "next" });
+            this.revealFsControls();
+          }}
+          title="Next detection (Shift+→)"
+          aria-label="Next detection"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d=${UI_ICONS.skipNext}></path>
+          </svg>
+        </button>
+      </div>
+    `;
+  }
+
+  private renderTimelineToggleButton() {
+    return html`
+      <button
+        type="button"
+        class="icon-btn ${this.fsTimelineOpen ? "active" : ""}"
+        aria-pressed=${String(this.fsTimelineOpen)}
+        aria-label="Toggle fullscreen timeline"
+        title="Toggle timeline (T)"
+        @pointerdown=${this.stopOverlayPointer}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this.toggleFsTimeline();
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d=${UI_ICONS.timeline}></path>
+        </svg>
+      </button>
+    `;
+  }
+
+  private renderControlItem(
+    control: FullscreenControl,
+    zone: OverlayZone,
+    fsActive: boolean
+  ) {
     switch (control) {
       case "camera_name":
         return this.renderCameraControl(zone);
@@ -2735,7 +2885,7 @@ export class UptVideoPlayer extends LitElement {
       case "audio":
         return this.renderAudioButton();
       case "fullscreen":
-        return this.renderFullscreenButton(false);
+        return this.renderFullscreenButton(fsActive);
       case "zoom":
         if (this.isMultiLiveGrid || (!this.canZoomNow && this.zoomScale <= 1.02)) {
           return null;
@@ -2752,12 +2902,21 @@ export class UptVideoPlayer extends LitElement {
         return this.renderSpeedControl(zone);
       case "download":
         return this.renderDownloadButton();
+      case "transport":
+        return fsActive ? this.renderTransportDock(zone) : null;
+      case "timeline_toggle":
+        return fsActive ? this.renderTimelineToggleButton() : null;
       default:
         return null;
     }
   }
 
   private onOverlayPointerEnter = (): void => {
+    if (this.fullscreenActive) {
+      this.fsHudHovered = true;
+      this.clearFsHideTimer();
+      return;
+    }
     this.cardHudHovered = true;
     if (this.cardHideTimer !== undefined) {
       window.clearTimeout(this.cardHideTimer);
@@ -2766,19 +2925,32 @@ export class UptVideoPlayer extends LitElement {
   };
 
   private onOverlayPointerLeave = (): void => {
+    if (this.fullscreenActive) {
+      this.fsHudHovered = false;
+      this.scheduleFsHide();
+      return;
+    }
     this.cardHudHovered = false;
     this.scheduleCardHide();
   };
 
-  private collectZoneTemplates(zones: OverlayZoneMap, zone: OverlayZone) {
+  private collectZoneTemplates(
+    zones: OverlayZoneMap<FullscreenControl>,
+    zone: OverlayZone,
+    fsActive: boolean
+  ) {
     const list = zones[zone] ?? [];
     return list
-      .map((ctrl) => this.renderControlItem(ctrl, zone))
+      .map((ctrl) => this.renderControlItem(ctrl, zone, fsActive))
       .filter((tpl): tpl is NonNullable<typeof tpl> => tpl !== null);
   }
 
-  private renderZoneSlot(zones: OverlayZoneMap, zone: OverlayZone) {
-    const items = this.collectZoneTemplates(zones, zone);
+  private renderZoneSlot(
+    zones: OverlayZoneMap<FullscreenControl>,
+    zone: OverlayZone,
+    fsActive: boolean
+  ) {
+    const items = this.collectZoneTemplates(zones, zone, fsActive);
     if (items.length === 0) return nothing;
     return html`
       <div
@@ -2800,17 +2972,27 @@ export class UptVideoPlayer extends LitElement {
     const suppressLoadingForScrub =
       this.isScrubbing &&
       (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack());
-    const playbackBadgeText = this.isScrubbing
-      ? "SCRUBBING"
-      : this.playing
-        ? "PLAYBACK"
-        : "PAUSED";
 
     const isCardActive =
       this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen;
 
-    let displayedZones: OverlayZoneMap = {};
-    if (!fsActive) {
+    let displayedZones: OverlayZoneMap<FullscreenControl> = {};
+    if (fsActive) {
+      const baseFs = sanitizeFullscreenOverlayZones(this.fullscreenControls);
+      displayedZones = { ...baseFs };
+      if (!overlayZonesHasControl(displayedZones, "fullscreen")) {
+        displayedZones.top_right = [
+          ...(displayedZones.top_right ?? []),
+          "fullscreen",
+        ];
+      }
+      if (zoomed && !showGrid && !overlayZonesHasControl(displayedZones, "zoom")) {
+        displayedZones.bottom_right = [
+          ...(displayedZones.bottom_right ?? []),
+          "zoom",
+        ];
+      }
+    } else {
       const base = getDisplayedOverlayZones(
         this.inactiveControls,
         this.activeControls,
@@ -2827,15 +3009,16 @@ export class UptVideoPlayer extends LitElement {
     }
 
     const topHasItems =
-      !fsActive &&
-      (this.collectZoneTemplates(displayedZones, "top_left").length > 0 ||
-        this.collectZoneTemplates(displayedZones, "top_center").length > 0 ||
-        this.collectZoneTemplates(displayedZones, "top_right").length > 0);
+      this.collectZoneTemplates(displayedZones, "top_left", fsActive).length > 0 ||
+      this.collectZoneTemplates(displayedZones, "top_center", fsActive).length > 0 ||
+      this.collectZoneTemplates(displayedZones, "top_right", fsActive).length > 0;
     const bottomHasItems =
-      !fsActive &&
-      (this.collectZoneTemplates(displayedZones, "bottom_left").length > 0 ||
-        this.collectZoneTemplates(displayedZones, "bottom_center").length > 0 ||
-        this.collectZoneTemplates(displayedZones, "bottom_right").length > 0);
+      this.collectZoneTemplates(displayedZones, "bottom_left", fsActive).length >
+        0 ||
+      this.collectZoneTemplates(displayedZones, "bottom_center", fsActive)
+        .length > 0 ||
+      this.collectZoneTemplates(displayedZones, "bottom_right", fsActive).length >
+        0;
 
     const ratioStyle =
       !fsActive && this.aspectRatio !== "auto" && ASPECT_RATIO_MAP[this.aspectRatio]
@@ -2868,46 +3051,28 @@ export class UptVideoPlayer extends LitElement {
             ></div>`
           : nothing}
 
-        ${fsActive
+        ${topHasItems
           ? html`
               <div
-                class="top-overlay"
-                @pointerenter=${this.onOverlayPointerEnter}
-                @pointerleave=${this.onOverlayPointerLeave}
+                class="overlay-row overlay-top ${fsActive ? "fs-top-row" : ""}"
               >
-                <div class="cam-selector-wrap">
-                  ${this.renderCameraControl("top_left")}
-                </div>
-                <div class="action-cluster">
-                  ${this.renderSpeedControl("top_right") ?? nothing}
-                  ${this.renderDownloadButton() ?? nothing}
-                  ${this.renderAudioButton()}
-                  ${this.renderFullscreenButton(true)}
-                </div>
+                ${this.renderZoneSlot(displayedZones, "top_left", fsActive)}
+                ${this.renderZoneSlot(displayedZones, "top_center", fsActive)}
+                ${this.renderZoneSlot(displayedZones, "top_right", fsActive)}
               </div>
             `
-          : html`
-              ${topHasItems
-                ? html`
-                    <div class="overlay-row overlay-top">
-                      ${this.renderZoneSlot(displayedZones, "top_left")}
-                      ${this.renderZoneSlot(displayedZones, "top_center")}
-                      ${this.renderZoneSlot(displayedZones, "top_right")}
-                    </div>
-                  `
-                : nothing}
-              ${this.renderZoneSlot(displayedZones, "middle_left")}
-              ${this.renderZoneSlot(displayedZones, "middle_right")}
-              ${bottomHasItems
-                ? html`
-                    <div class="overlay-row overlay-bottom">
-                      ${this.renderZoneSlot(displayedZones, "bottom_left")}
-                      ${this.renderZoneSlot(displayedZones, "bottom_center")}
-                      ${this.renderZoneSlot(displayedZones, "bottom_right")}
-                    </div>
-                  `
-                : nothing}
-            `}
+          : nothing}
+        ${this.renderZoneSlot(displayedZones, "middle_left", fsActive)}
+        ${this.renderZoneSlot(displayedZones, "middle_right", fsActive)}
+        ${!fsActive && bottomHasItems
+          ? html`
+              <div class="overlay-row overlay-bottom">
+                ${this.renderZoneSlot(displayedZones, "bottom_left", false)}
+                ${this.renderZoneSlot(displayedZones, "bottom_center", false)}
+                ${this.renderZoneSlot(displayedZones, "bottom_right", false)}
+              </div>
+            `
+          : nothing}
 
         <div
           class="media-viewport ${zoomed ? "zoomed" : ""} ${this.isPanningVideo
@@ -3067,22 +3232,16 @@ export class UptVideoPlayer extends LitElement {
             `
           : nothing}
 
-        ${fsActive
+        ${fsActive && (bottomHasItems || this.fsTimelineOpen)
           ? html`
-              <div
-                class="fs-hud"
-                @pointerenter=${() => {
-                  this.fsHudHovered = true;
-                  this.clearFsHideTimer();
-                }}
-                @pointerleave=${() => {
-                  this.fsHudHovered = false;
-                  this.scheduleFsHide();
-                }}
-              >
+              <div class="fs-bottom-stack">
                 ${this.fsTimelineOpen
                   ? html`
-                      <div class="fs-timeline-wrap">
+                      <div
+                        class="fs-timeline-wrap"
+                        @pointerenter=${this.onOverlayPointerEnter}
+                        @pointerleave=${this.onOverlayPointerLeave}
+                      >
                         <upt-timeline-canvas
                           .compact=${true}
                           .cameras=${this.cameras}
@@ -3104,128 +3263,15 @@ export class UptVideoPlayer extends LitElement {
                       </div>
                     `
                   : nothing}
-
-                <div class="fs-bar-row">
-                  ${this.isLive
-                    ? html`
-                        <div class="status-pill is-live">
-                          <span class="status-dot"></span>
-                          <span>LIVE</span>
-                        </div>
-                      `
-                    : html`
-                        <button
-                          type="button"
-                          class="status-pill"
-                          @click=${this.emitReturnToLive}
-                          title="Jump back to Live"
-                        >
-                          <span class="status-dot"></span>
-                          <span>${playbackBadgeText}</span>
-                        </button>
-                      `}
-
-                  <div
-                    class="fs-transport"
-                    role="toolbar"
-                    aria-label="Fullscreen playback controls"
-                  >
-                    <button
-                      type="button"
-                      class="fs-btn"
-                      @click=${() => this.emit("step-event", { direction: "prev" })}
-                      title="Previous detection (Shift+←)"
-                      aria-label="Previous detection"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.skipPrevious}></path>
-                      </svg>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="fs-btn"
-                      @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
-                      title="Rewind 10 seconds (←)"
-                      aria-label="Rewind 10 seconds"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.rewind10}></path>
-                      </svg>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="fs-btn primary ${this.isLive ? "is-live" : ""}"
-                      @click=${this.emitTogglePlayPause}
-                      title=${this.isLive
-                        ? "Tap to instant-replay -10s (Space)"
-                        : this.playing
-                          ? "Pause (Space)"
-                          : "Play (Space)"}
-                      aria-label=${this.isLive
-                        ? "Live streaming, tap to replay 10 seconds"
-                        : this.playing
-                          ? "Pause"
-                          : "Play"}
-                    >
-                      ${this.isLive
-                        ? html`
-                            <span class="status-dot"></span>
-                            <span>LIVE</span>
-                          `
-                        : html`
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <path
-                                d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
-                              ></path>
-                            </svg>
-                            <span>${this.playing ? "Pause" : "Play"}</span>
-                          `}
-                    </button>
-
-                    <button
-                      type="button"
-                      class="fs-btn"
-                      ?disabled=${this.isLive}
-                      @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
-                      title="Forward 10 seconds (→)"
-                      aria-label="Forward 10 seconds"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.forward10}></path>
-                      </svg>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="fs-btn"
-                      ?disabled=${this.isLive}
-                      @click=${() => this.emit("step-event", { direction: "next" })}
-                      title="Next detection (Shift+→)"
-                      aria-label="Next detection"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.skipNext}></path>
-                      </svg>
-                    </button>
-
-                    <button
-                      type="button"
-                      class="fs-btn ${this.fsTimelineOpen ? "active" : ""}"
-                      aria-pressed=${String(this.fsTimelineOpen)}
-                      aria-label="Toggle fullscreen timeline"
-                      title="Toggle timeline (T)"
-                      @click=${this.toggleFsTimeline}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${UI_ICONS.timeline}></path>
-                      </svg>
-                    </button>
-                  </div>
-
-                  ${this.renderZoomControls()}
-                </div>
+                ${bottomHasItems
+                  ? html`
+                      <div class="overlay-row overlay-bottom fs-bottom-row">
+                        ${this.renderZoneSlot(displayedZones, "bottom_left", true)}
+                        ${this.renderZoneSlot(displayedZones, "bottom_center", true)}
+                        ${this.renderZoneSlot(displayedZones, "bottom_right", true)}
+                      </div>
+                    `
+                  : nothing}
               </div>
             `
           : nothing}

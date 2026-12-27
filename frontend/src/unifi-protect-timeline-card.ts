@@ -38,6 +38,7 @@ import {
   hasAction,
   overlayZonesHasControl,
   resolveCardSections,
+  resolveFullscreenControlZones,
   resolveOverlayControlZones,
 } from "./utils/ha-actions";
 
@@ -295,9 +296,12 @@ export class UnifiProtectTimelineCard extends LitElement {
 
     if (section === "video") {
       const controls = this.getResolvedControls();
+      const fullscreenControls = resolveFullscreenControlZones(this.config);
       const wantsLastEvent =
         overlayZonesHasControl(controls.inactive, "last_event") ||
-        overlayZonesHasControl(controls.active, "last_event");
+        overlayZonesHasControl(controls.active, "last_event") ||
+        (this.isFullscreen &&
+          overlayZonesHasControl(fullscreenControls, "last_event"));
       const hasTap = hasAction(this.config.tap_action);
       const hasDoubleTap = hasAction(this.config.double_tap_action);
       const interactive =
@@ -355,6 +359,7 @@ export class UnifiProtectTimelineCard extends LitElement {
             .activeZoom=${s ? s.activeZoom : "1h"}
             .inactiveControls=${controls.inactive}
             .activeControls=${controls.active}
+            .fullscreenControls=${fullscreenControls}
             .enableZoom=${this.config.enable_zoom !== false}
             .lastEvent=${lastEvent}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}

@@ -22,6 +22,7 @@ import {
   findDefaultProtectCamera,
   hasAction,
   overlayZonesHasControl,
+  resolveFullscreenControlZones,
   resolveOverlayControlZones,
 } from "../utils/ha-actions";
 
@@ -279,7 +280,11 @@ export class UnifiProtectCameraCard extends LitElement {
         ? [activeCam]
         : [];
     const controls = this.getResolvedControls();
-    const wantsLast = this.wantsLastEvent();
+    const fullscreenControls = resolveFullscreenControlZones(this.config);
+    const wantsLast =
+      this.wantsLastEvent() ||
+      (this.isFullscreen &&
+        overlayZonesHasControl(fullscreenControls, "last_event"));
     const hasTap = hasAction(this.config.tap_action);
     const hasDoubleTap = hasAction(this.config.double_tap_action);
     const interactive =
@@ -338,6 +343,7 @@ export class UnifiProtectCameraCard extends LitElement {
             .activeZoom=${s ? s.activeZoom : "1h"}
             .inactiveControls=${controls.inactive}
             .activeControls=${controls.active}
+            .fullscreenControls=${fullscreenControls}
             .enableZoom=${this.config.enable_zoom !== false}
             .lastEvent=${lastEvent}
             .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
