@@ -271,6 +271,35 @@ export function removeOverlayZone<T extends string = ViewerControl>(
   return out;
 }
 
+export function moveOverlayControl<T extends string = ViewerControl>(
+  map: OverlayZoneMap<T>,
+  control: T,
+  targetZone: OverlayZone,
+  targetIndex?: number,
+  allowed: ReadonlySet<T> = VALID_VIEWER_CONTROLS as unknown as ReadonlySet<T>
+): OverlayZoneMap<T> {
+  if (!allowed.has(control)) {
+    return sanitizeZonesWithSet(map, allowed);
+  }
+  const out: OverlayZoneMap<T> = {};
+  for (const z of OVERLAY_ZONES) {
+    const remaining = sanitizeControlsList(map[z], allowed).filter(
+      (c) => c !== control
+    );
+    if (z === targetZone) {
+      const idx =
+        targetIndex === undefined
+          ? remaining.length
+          : Math.max(0, Math.min(remaining.length, targetIndex));
+      remaining.splice(idx, 0, control);
+      out[targetZone] = remaining;
+    } else if (remaining.length > 0) {
+      out[z] = remaining;
+    }
+  }
+  return out;
+}
+
 export function resolveOverlayControlZones(
   config: { inactive_controls?: unknown; active_controls?: unknown },
   defaults: { inactive: OverlayZoneMap; active: OverlayZoneMap }

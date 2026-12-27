@@ -19,6 +19,7 @@ import {
   getDisplayedOverlayZones,
   hasAction,
   hasInteractiveZoneSwap,
+  moveOverlayControl,
   overlayZonesCount,
   overlayZonesHasControl,
   removeOverlayZone,
@@ -275,6 +276,81 @@ describe("ui helpers", () => {
     });
     expect(overlayZonesHasControl(removed, "timeline_toggle")).toBe(false);
     expect(overlayZonesHasControl(removed, "transport")).toBe(true);
+  });
+
+  it("reorders overlay controls within and across zones using moveOverlayControl", () => {
+    const start = {
+      top_left: ["camera_name"] as const,
+      bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"] as const,
+    };
+    const base = {
+      top_left: [...start.top_left],
+      bottom_right: [...start.bottom_right],
+    };
+
+    // Move audio to the very end (rightmost) of bottom_right
+    const toEnd = moveOverlayControl(base, "audio", "bottom_right");
+    expect(toEnd.bottom_right).toEqual([
+      "speed",
+      "download",
+      "zoom",
+      "fullscreen",
+      "audio",
+    ]);
+
+    // Move zoom left to index 1
+    const movedLeft = moveOverlayControl(toEnd, "zoom", "bottom_right", 1);
+    expect(movedLeft.bottom_right).toEqual([
+      "speed",
+      "zoom",
+      "download",
+      "fullscreen",
+      "audio",
+    ]);
+
+    // Clamps out-of-range indices cleanly
+    expect(
+      moveOverlayControl(movedLeft, "audio", "bottom_right", -5).bottom_right
+    ).toEqual(["audio", "speed", "zoom", "download", "fullscreen"]);
+    expect(
+      moveOverlayControl(movedLeft, "speed", "bottom_right", 99).bottom_right
+    ).toEqual(["zoom", "download", "fullscreen", "audio", "speed"]);
+
+    // Move camera_name across zones into bottom_right index 0; source zone key is omitted when empty
+    const crossZone = moveOverlayControl(
+      movedLeft,
+      "camera_name",
+      "bottom_right",
+      0
+    );
+    expect(crossZone).toEqual({
+      bottom_right: [
+        "camera_name",
+        "speed",
+        "zoom",
+        "download",
+        "fullscreen",
+        "audio",
+      ],
+    });
+    expect("top_left" in crossZone).toBe(false);
+
+    // Works with fullscreen-only controls when allowed set is provided
+    const fsAllowed = new Set<FullscreenControl>(ALL_FULLSCREEN_CONTROLS);
+    const fsMoved = moveOverlayControl<FullscreenControl>(
+      {
+        bottom_center: ["transport", "timeline_toggle"],
+        bottom_right: ["zoom"],
+      },
+      "timeline_toggle",
+      "bottom_right",
+      0,
+      fsAllowed
+    );
+    expect(fsMoved).toEqual({
+      bottom_center: ["transport"],
+      bottom_right: ["timeline_toggle", "zoom"],
+    });
   });
 
   it("handles zone swap semantics cleanly", () => {
