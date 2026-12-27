@@ -1,4 +1,4 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import {
   DEFAULT_VISIBLE_FILTERS,
@@ -14,6 +14,8 @@ export class UptControlsBar extends LitElement {
   @property({ attribute: false }) visibleFilters: DetectionType[] =
     DEFAULT_VISIBLE_FILTERS;
   @property({ attribute: false }) activeFilters: FilterValue[] = ["all"];
+  @property({ type: Boolean }) showTransportDock = true;
+  @property({ type: Boolean }) showFilterChips = true;
 
   static styles = css`
     :host {
@@ -217,126 +219,138 @@ export class UptControlsBar extends LitElement {
   }
 
   protected render() {
+    if (!this.showTransportDock && !this.showFilterChips) {
+      return nothing;
+    }
+
     const isAllActive =
       this.activeFilters.length === 0 || this.activeFilters.includes("all");
 
     return html`
       <div class="controls-root">
-        <div class="transport-dock" role="toolbar" aria-label="Playback controls">
-          <button
-            type="button"
-            class="dock-btn"
-            @click=${() => this.emit("step-event", { direction: "prev" })}
-            title="Previous detection"
-            aria-label="Previous detection"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.skipPrevious}></path>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn"
-            @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
-            title="Rewind 10 seconds"
-            aria-label="Rewind 10 seconds"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.rewind10}></path>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn dock-primary ${this.isLive ? "is-live" : ""}"
-            @click=${this.handlePrimaryCenterClick}
-            title=${this.isLive
-              ? "Streaming Live (tap to instant-replay -10s)"
-              : this.playing
-                ? "Pause playback"
-                : "Resume playback"}
-            aria-label=${this.isLive
-              ? "Live streaming, tap to replay 10 seconds"
-              : this.playing
-                ? "Pause"
-                : "Play"}
-          >
-            ${this.isLive
-              ? html`
-                  <span class="live-dot"></span>
-                  <span>LIVE</span>
-                `
-              : html`
+        ${this.showTransportDock
+          ? html`
+              <div class="transport-dock" role="toolbar" aria-label="Playback controls">
+                <button
+                  type="button"
+                  class="dock-btn"
+                  @click=${() => this.emit("step-event", { direction: "prev" })}
+                  title="Previous detection"
+                  aria-label="Previous detection"
+                >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
-                    ></path>
+                    <path d=${UI_ICONS.skipPrevious}></path>
                   </svg>
-                  <span>${this.playing ? "Pause" : "Play"}</span>
-                `}
-          </button>
+                </button>
 
-          <button
-            type="button"
-            class="dock-btn"
-            ?disabled=${this.isLive}
-            @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
-            title="Forward 10 seconds"
-            aria-label="Forward 10 seconds"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.forward10}></path>
-            </svg>
-          </button>
+                <button
+                  type="button"
+                  class="dock-btn"
+                  @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
+                  title="Rewind 10 seconds"
+                  aria-label="Rewind 10 seconds"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${UI_ICONS.rewind10}></path>
+                  </svg>
+                </button>
 
-          <button
-            type="button"
-            class="dock-btn"
-            ?disabled=${this.isLive}
-            @click=${() => this.emit("step-event", { direction: "next" })}
-            title="Next detection"
-            aria-label="Next detection"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${UI_ICONS.skipNext}></path>
-            </svg>
-          </button>
-        </div>
+                <button
+                  type="button"
+                  class="dock-btn dock-primary ${this.isLive ? "is-live" : ""}"
+                  @click=${this.handlePrimaryCenterClick}
+                  title=${this.isLive
+                    ? "Streaming Live (tap to instant-replay -10s)"
+                    : this.playing
+                      ? "Pause playback"
+                      : "Resume playback"}
+                  aria-label=${this.isLive
+                    ? "Live streaming, tap to replay 10 seconds"
+                    : this.playing
+                      ? "Pause"
+                      : "Play"}
+                >
+                  ${this.isLive
+                    ? html`
+                        <span class="live-dot"></span>
+                        <span>LIVE</span>
+                      `
+                    : html`
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d=${this.playing ? UI_ICONS.pause : UI_ICONS.play}
+                          ></path>
+                        </svg>
+                        <span>${this.playing ? "Pause" : "Play"}</span>
+                      `}
+                </button>
 
-        <div
-          class="filter-strip"
-          role="group"
-          aria-label="Detection filters"
-          @wheel=${this.handleFilterWheel}
-        >
-          <button
-            type="button"
-            class="chip ${isAllActive ? "all-active" : ""}"
-            aria-pressed=${String(isAllActive)}
-            @click=${() => this.toggleFilter("all")}
-          >
-            All
-          </button>
-          ${this.visibleFilters.map((type) => {
-            const meta = DETECTION_META[type];
-            const active = !isAllActive && this.activeFilters.includes(type);
-            return html`
-              <button
-                type="button"
-                class="chip ${active ? "active" : ""}"
-                style="--chip-color: ${meta.color}"
-                aria-pressed=${String(active)}
-                @click=${() => this.toggleFilter(type)}
+                <button
+                  type="button"
+                  class="dock-btn"
+                  ?disabled=${this.isLive}
+                  @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
+                  title="Forward 10 seconds"
+                  aria-label="Forward 10 seconds"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${UI_ICONS.forward10}></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-btn"
+                  ?disabled=${this.isLive}
+                  @click=${() => this.emit("step-event", { direction: "next" })}
+                  title="Next detection"
+                  aria-label="Next detection"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${UI_ICONS.skipNext}></path>
+                  </svg>
+                </button>
+              </div>
+            `
+          : nothing}
+
+        ${this.showFilterChips
+          ? html`
+              <div
+                class="filter-strip"
+                role="group"
+                aria-label="Detection filters"
+                @wheel=${this.handleFilterWheel}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${meta.iconPath}></path>
-                </svg>
-                <span>${meta.label}</span>
-              </button>
-            `;
-          })}
-        </div>
+                <button
+                  type="button"
+                  class="chip ${isAllActive ? "all-active" : ""}"
+                  aria-pressed=${String(isAllActive)}
+                  @click=${() => this.toggleFilter("all")}
+                >
+                  All
+                </button>
+                ${this.visibleFilters.map((type) => {
+                  const meta = DETECTION_META[type];
+                  const active = !isAllActive && this.activeFilters.includes(type);
+                  return html`
+                    <button
+                      type="button"
+                      class="chip ${active ? "active" : ""}"
+                      style="--chip-color: ${meta.color}"
+                      aria-pressed=${String(active)}
+                      @click=${() => this.toggleFilter(type)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${meta.iconPath}></path>
+                      </svg>
+                      <span>${meta.label}</span>
+                    </button>
+                  `;
+                })}
+              </div>
+            `
+          : nothing}
       </div>
     `;
   }

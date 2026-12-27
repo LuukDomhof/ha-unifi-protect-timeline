@@ -1,364 +1,281 @@
-import { LitElement, css, html, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement } from "lit/decorators.js";
+import { DEFAULT_VISIBLE_FILTERS } from "./constants";
+import type { CardConfig } from "./types";
 import {
-  DEFAULT_VISIBLE_FILTERS,
-  DETECTION_META,
-  ZOOM_ORDER,
-} from "./constants";
-import type {
-  CardConfig,
-  DetectionType,
-  HomeAssistant,
-  PlaybackQuality,
-  ViewMode,
-  ZoomPreset,
-} from "./types";
+  ASPECT_RATIO_OPTIONS,
+  CONTROLS_STYLE_OPTIONS,
+  CONTROLS_VISIBILITY_OPTIONS,
+  IDLE_CONTROLS_OPTIONS,
+  QUALITY_OPTIONS,
+  SHARED_FILTER_OPTIONS,
+  UptBaseEditor,
+  VIEW_MODE_OPTIONS,
+  ZOOM_OPTIONS,
+  buildCameraSelector,
+  type CameraPickerStrategy,
+  type HaFormSchema,
+  type HaFormSelectorOption,
+} from "./editors/ha-form-helper";
+
+const DETECTIONS_VIEW_OPTIONS: HaFormSelectorOption[] = [
+  { value: "strip", label: "Strip (Horizontal Filmstrip)" },
+  { value: "list", label: "List (Vertical Drawer)" },
+];
+
+const LABELS: Record<string, string> = {
+  mode: "View mode",
+  camera: "Camera",
+  cameras: "Cameras",
+  title: "Title (optional)",
+  show_video: "Show live / recorded viewer",
+  show_timeline: "Show timeline scrubber",
+  show_controls: "Show transport & filter bar",
+  show_events: "Show recent detections",
+  show_live_grid: "Show multi-camera live grid",
+  aspect_ratio: "Aspect ratio",
+  timeline_height: "Timeline height (px)",
+  timeline_collapsed: "Collapse timeline scrub bar by default",
+  detections_view: "Default detections layout",
+  group_overlapping_events: "Group overlapping detections in strip & list",
+  controls_visibility: "Controls visibility",
+  controls_style: "Active controls style",
+  idle_controls: "Idle controls (when auto-hidden)",
+  show_camera_name: "Show camera name overlay",
+  show_live_badge: "Show LIVE badge",
+  show_zoom_controls: "Show digital zoom button",
+  enable_zoom: "Enable pinch / double-tap zoom",
+  show_last_event: "Show last event badge",
+  default_zoom: "Default zoom",
+  playback_quality: "Playback quality",
+  visible_filters: "Visible detection filter chips",
+  sync_group: "Sync group (optional)",
+  tap_action: "Tap action",
+  hold_action: "Hold action",
+  double_tap_action: "Double-tap action",
+};
+
+const HELPERS: Record<string, string> = {
+  camera: "Filtered to UniFi Protect cameras when available.",
+  cameras: "Select cameras for stacked lanes or quick switching.",
+  sync_group:
+    "Cards sharing the same sync group stay synchronized (camera, playhead, filters, and events).",
+  tap_action:
+    "Tip: Use Navigate with #popup-name to open a Bubble Card popup.",
+  controls_visibility:
+    "Auto shows Active controls on hover/tap and reverts to Idle controls after inactivity.",
+};
 
 @customElement("unifi-protect-timeline-card-editor")
-export class UnifiProtectTimelineCardEditor extends LitElement {
-  @property({ attribute: false }) hass?: HomeAssistant;
-  @state() private _config: CardConfig = {
-    type: "custom:unifi-protect-timeline-card",
-  };
-
-  static styles = css`
-    .editor-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 8px 0;
-      color: var(--primary-text-color, inherit);
-      font-family: inherit;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    label {
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    select {
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
-      background: var(--card-background-color, transparent);
-      color: inherit;
-      font-size: 13px;
-    }
-
-    .checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 6px;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-  `;
-
-  setConfig(config: CardConfig): void {
-    this._config = { ...config };
+export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
+  constructor() {
+    super("custom:unifi-protect-timeline-card");
   }
 
-  private getCameraEntities(): { entityId: string; name: string }[] {
-    const states = this.hass?.states ?? {};
-    return Object.keys(states)
-      .filter((id) => id.startsWith("camera."))
-      .sort()
-      .map((entityId) => ({
-        entityId,
-        name: String(states[entityId]?.attributes?.friendly_name ?? entityId),
-      }));
+  protected getLabel(name: string): string {
+    return LABELS[name] ?? name;
   }
 
-  private updateConfig(patch: Partial<CardConfig>): void {
-    this._config = { ...this._config, ...patch };
-    this.dispatchEvent(
-      new CustomEvent("config-changed", {
-        detail: { config: this._config },
-        bubbles: true,
-        composed: true,
-      })
-    );
+  protected getHelper(name: string): string | undefined {
+    return HELPERS[name];
   }
 
-  private toggleMultiCamera(entityId: string, checked: boolean): void {
-    const current = new Set(
-      this._config.cameras ?? (this._config.camera ? [this._config.camera] : [])
-    );
-    if (checked) {
-      current.add(entityId);
-    } else {
-      current.delete(entityId);
+  protected override emitConfigValues(nextValues: Record<string, unknown>): void {
+    const patched: Record<string, unknown> = { ...nextValues };
+    if (patched.detections_view === "strip" || patched.detections_view === "list") {
+      patched.show_event_drawer = patched.detections_view === "list";
     }
-    this.updateConfig({ cameras: Array.from(current) });
-  }
-
-  private toggleVisibleFilter(filter: DetectionType, checked: boolean): void {
-    const current = new Set(
-      this._config.visible_filters ?? DEFAULT_VISIBLE_FILTERS
-    );
-    if (checked) {
-      current.add(filter);
-    } else {
-      current.delete(filter);
+    if (typeof patched.show_events === "boolean") {
+      patched.show_filmstrip = patched.show_events;
     }
-    this.updateConfig({
-      visible_filters: DEFAULT_VISIBLE_FILTERS.filter((f) => current.has(f)),
-    });
+    super.emitConfigValues(patched);
   }
 
-  protected render() {
-    const cameras = this.getCameraEntities();
-    const mode: ViewMode = this._config.mode ?? "single";
-    const selectedMulti = new Set(
-      this._config.cameras ?? (this._config.camera ? [this._config.camera] : [])
-    );
-    const visibleFilters = new Set(
-      this._config.visible_filters ?? DEFAULT_VISIBLE_FILTERS
-    );
+  protected getFormData(config: CardConfig): Record<string, unknown> {
+    const legacyList =
+      config.detections_view === "list" || Boolean(config.show_event_drawer);
+    return {
+      mode: config.mode ?? "single",
+      camera: config.camera ?? "",
+      cameras: config.cameras ?? (config.camera ? [config.camera] : []),
+      title: config.title ?? "",
+      show_video: config.show_video ?? true,
+      show_timeline: config.show_timeline ?? true,
+      show_controls: config.show_controls ?? true,
+      show_events:
+        config.show_events ?? (config.show_filmstrip !== false || legacyList),
+      show_live_grid: Boolean(config.show_live_grid),
+      aspect_ratio: config.aspect_ratio ?? "16:9",
+      timeline_height: config.timeline_height ?? 150,
+      timeline_collapsed: Boolean(config.timeline_collapsed),
+      detections_view:
+        config.detections_view ?? (config.show_event_drawer ? "list" : "strip"),
+      group_overlapping_events: config.group_overlapping_events !== false,
+      controls_visibility: config.controls_visibility ?? "auto",
+      controls_style: config.controls_style ?? "full",
+      idle_controls: config.idle_controls ?? "none",
+      show_camera_name: Boolean(config.show_camera_name),
+      show_live_badge: config.show_live_badge ?? true,
+      show_zoom_controls: config.show_zoom_controls ?? true,
+      enable_zoom: config.enable_zoom ?? true,
+      show_last_event: Boolean(config.show_last_event),
+      default_zoom: config.default_zoom ?? "1h",
+      playback_quality: config.playback_quality ?? "auto",
+      visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
+      sync_group: config.sync_group ?? "",
+      tap_action: config.tap_action,
+      hold_action: config.hold_action,
+      double_tap_action: config.double_tap_action,
+    };
+  }
 
-    return html`
-      <div class="editor-form">
-        <div class="field">
-          <label>Title (optional)</label>
-          <input
-            type="text"
-            .value=${this._config.title ?? ""}
-            placeholder="UniFi Protect Timeline"
-            @input=${(e: Event) =>
-              this.updateConfig({
-                title: (e.target as HTMLInputElement).value,
-              })}
-          />
-        </div>
+  protected getSchema(
+    config: CardConfig,
+    cameraStrategy: CameraPickerStrategy
+  ): HaFormSchema[] {
+    const mode = config.mode ?? "single";
+    const visibility = config.controls_visibility ?? "auto";
 
-        <div class="field">
-          <label>View Mode</label>
-          <select
-            .value=${mode}
-            @change=${(e: Event) =>
-              this.updateConfig({
-                mode: (e.target as HTMLSelectElement).value as ViewMode,
-              })}
-          >
-            <option value="single">Single-Camera Timeline</option>
-            <option value="multi">Multi-Camera Stacked Lanes</option>
-          </select>
-        </div>
+    const sectionSchema: HaFormSchema[] = [
+      { name: "show_video", selector: { boolean: {} } },
+      { name: "show_timeline", selector: { boolean: {} } },
+      { name: "show_controls", selector: { boolean: {} } },
+      { name: "show_events", selector: { boolean: {} } },
+      ...(mode === "multi"
+        ? [{ name: "show_live_grid", selector: { boolean: {} } }]
+        : []),
+      {
+        name: "aspect_ratio",
+        selector: {
+          select: { mode: "dropdown", options: ASPECT_RATIO_OPTIONS },
+        },
+      },
+      {
+        name: "timeline_height",
+        selector: {
+          number: {
+            min: 80,
+            max: 500,
+            step: 10,
+            mode: "slider",
+            unit_of_measurement: "px",
+          },
+        },
+      },
+      { name: "timeline_collapsed", selector: { boolean: {} } },
+      {
+        name: "detections_view",
+        selector: {
+          select: { mode: "dropdown", options: DETECTIONS_VIEW_OPTIONS },
+        },
+      },
+      { name: "group_overlapping_events", selector: { boolean: {} } },
+    ];
 
-        ${mode === "single"
-          ? html`
-              <div class="field">
-                <label>Primary Camera</label>
-                <select
-                  .value=${this._config.camera ?? ""}
-                  @change=${(e: Event) =>
-                    this.updateConfig({
-                      camera: (e.target as HTMLSelectElement).value,
-                    })}
-                >
-                  <option value="">Auto-select first camera</option>
-                  ${cameras.map(
-                    (cam) => html`
-                      <option value=${cam.entityId}>
-                        ${cam.name} (${cam.entityId})
-                      </option>
-                    `
-                  )}
-                </select>
-              </div>
-            `
-          : html`
-              <div class="field">
-                <label>Cameras (Multi-Lane)</label>
-                <div class="checkbox-grid">
-                  ${cameras.map(
-                    (cam) => html`
-                      <label class="check-item">
-                        <input
-                          type="checkbox"
-                          .checked=${selectedMulti.has(cam.entityId)}
-                          @change=${(e: Event) =>
-                            this.toggleMultiCamera(
-                              cam.entityId,
-                              (e.target as HTMLInputElement).checked
-                            )}
-                        />
-                        <span>${cam.name}</span>
-                      </label>
-                    `
-                  )}
-                </div>
-              </div>
+    const overlaySchema: HaFormSchema[] = [
+      {
+        name: "controls_visibility",
+        selector: {
+          select: { mode: "dropdown", options: CONTROLS_VISIBILITY_OPTIONS },
+        },
+      },
+      {
+        name: "controls_style",
+        selector: {
+          select: { mode: "dropdown", options: CONTROLS_STYLE_OPTIONS },
+        },
+      },
+      ...(visibility === "auto"
+        ? [
+            {
+              name: "idle_controls",
+              selector: {
+                select: { mode: "dropdown", options: IDLE_CONTROLS_OPTIONS },
+              },
+            },
+          ]
+        : []),
+      { name: "show_camera_name", selector: { boolean: {} } },
+      { name: "show_live_badge", selector: { boolean: {} } },
+      { name: "show_zoom_controls", selector: { boolean: {} } },
+      { name: "enable_zoom", selector: { boolean: {} } },
+      { name: "show_last_event", selector: { boolean: {} } },
+    ];
 
-              <label class="check-item">
-                <input
-                  type="checkbox"
-                  .checked=${Boolean(this._config.show_live_grid)}
-                  @change=${(e: Event) =>
-                    this.updateConfig({
-                      show_live_grid: (e.target as HTMLInputElement).checked,
-                    })}
-                />
-                <span>Show compact multi-camera live grid</span>
-              </label>
-            `}
-
-        <div class="field-row">
-          <div class="field" style="flex:1">
-            <label>Default Zoom</label>
-            <select
-              .value=${this._config.default_zoom ?? "1h"}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  default_zoom: (e.target as HTMLSelectElement)
-                    .value as ZoomPreset,
-                })}
-            >
-              ${ZOOM_ORDER.map(
-                (z) => html`<option value=${z}>${z}</option>`
-              )}
-            </select>
-          </div>
-
-          <div class="field" style="flex:1">
-            <label>Playback Quality</label>
-            <select
-              .value=${this._config.playback_quality ?? "auto"}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  playback_quality: (e.target as HTMLSelectElement)
-                    .value as PlaybackQuality,
-                })}
-            >
-              <option value="auto">Auto (Low/Med scrub, High play)</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field" style="flex:1">
-            <label>Timeline Height (px)</label>
-            <input
-              type="number"
-              min="80"
-              max="500"
-              .value=${String(this._config.timeline_height ?? 150)}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  timeline_height: Number(
-                    (e.target as HTMLInputElement).value || 150
-                  ),
-                })}
-            />
-          </div>
-
-          <div class="field" style="flex:1">
-            <label>Default Detections Layout</label>
-            <select
-              .value=${this._config.detections_view ??
-              (this._config.show_event_drawer ? "list" : "strip")}
-              @change=${(e: Event) => {
-                const view = (e.target as HTMLSelectElement).value as
-                  | "strip"
-                  | "list";
-                this.updateConfig({
-                  detections_view: view,
-                  show_event_drawer: view === "list",
-                });
-              }}
-            >
-              <option value="strip">Strip (Horizontal Filmstrip)</option>
-              <option value="list">List (Vertical Drawer)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${Boolean(this._config.timeline_collapsed)}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  timeline_collapsed: (e.target as HTMLInputElement).checked,
-                })}
-            />
-            <span>Collapse timeline scrub bar by default</span>
-          </label>
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${this._config.show_filmstrip !== false}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  show_filmstrip: (e.target as HTMLInputElement).checked,
-                })}
-            />
-            <span>Show recent detections section</span>
-          </label>
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${this._config.group_overlapping_events !== false}
-              @change=${(e: Event) =>
-                this.updateConfig({
-                  group_overlapping_events: (e.target as HTMLInputElement).checked,
-                })}
-            />
-            <span>Group overlapping detections in strip &amp; list</span>
-          </label>
-        </div>
-
-        ${cameras.length === 0
-          ? html`<small>No camera.* entities found in Home Assistant state.</small>`
-          : nothing}
-
-        <div class="field">
-          <label>Visible Filter Chips</label>
-          <div class="checkbox-grid">
-            ${DEFAULT_VISIBLE_FILTERS.map(
-              (filter) => html`
-                <label class="check-item">
-                  <input
-                    type="checkbox"
-                    .checked=${visibleFilters.has(filter)}
-                    @change=${(e: Event) =>
-                      this.toggleVisibleFilter(
-                        filter,
-                        (e.target as HTMLInputElement).checked
-                      )}
-                  />
-                  <span>${DETECTION_META[filter].label}</span>
-                </label>
-              `
-            )}
-          </div>
-        </div>
-      </div>
-    `;
+    return [
+      {
+        name: "mode",
+        selector: {
+          select: { mode: "dropdown", options: VIEW_MODE_OPTIONS },
+        },
+      },
+      mode === "single"
+        ? {
+            name: "camera",
+            selector: buildCameraSelector(cameraStrategy, false),
+          }
+        : {
+            name: "cameras",
+            selector: buildCameraSelector(cameraStrategy, true),
+          },
+      { name: "title", selector: { text: {} } },
+      {
+        type: "expandable",
+        title: "Sections & Layout",
+        icon: "mdi:view-dashboard-outline",
+        schema: sectionSchema,
+      },
+      {
+        type: "expandable",
+        title: "Viewer Overlays & Controls",
+        icon: "mdi:television-play",
+        schema: overlaySchema,
+      },
+      {
+        type: "expandable",
+        title: "Timeline & Playback",
+        icon: "mdi:timeline-clock-outline",
+        schema: [
+          {
+            type: "grid",
+            name: "",
+            schema: [
+              {
+                name: "default_zoom",
+                selector: {
+                  select: { mode: "dropdown", options: ZOOM_OPTIONS },
+                },
+              },
+              {
+                name: "playback_quality",
+                selector: {
+                  select: { mode: "dropdown", options: QUALITY_OPTIONS },
+                },
+              },
+            ],
+          },
+          {
+            name: "visible_filters",
+            selector: {
+              select: {
+                multiple: true,
+                mode: "dropdown",
+                options: SHARED_FILTER_OPTIONS,
+              },
+            },
+          },
+        ],
+      },
+      {
+        type: "expandable",
+        title: "Interactions & Sync",
+        icon: "mdi:gesture-tap",
+        schema: [
+          { name: "sync_group", selector: { text: {} } },
+          { name: "tap_action", selector: { ui_action: {} } },
+          { name: "hold_action", selector: { ui_action: {} } },
+          { name: "double_tap_action", selector: { ui_action: {} } },
+        ],
+      },
+    ];
   }
 }

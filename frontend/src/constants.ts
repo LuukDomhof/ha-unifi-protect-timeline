@@ -1,4 +1,9 @@
-import type { DetectionType, ZoomPreset } from "./types";
+import type {
+  AspectRatio,
+  CardSection,
+  DetectionType,
+  ZoomPreset,
+} from "./types";
 
 export const ZOOM_PRESETS: Record<ZoomPreset, number> = {
   "24h": 24 * 60 * 60 * 1000,
@@ -9,6 +14,21 @@ export const ZOOM_PRESETS: Record<ZoomPreset, number> = {
 };
 
 export const ZOOM_ORDER: ZoomPreset[] = ["24h", "6h", "1h", "15m", "5m"];
+
+export const DEFAULT_CARD_SECTIONS: CardSection[] = [
+  "video",
+  "timeline",
+  "controls",
+  "events",
+];
+
+export const ASPECT_RATIOS: AspectRatio[] = [
+  "16:9",
+  "4:3",
+  "1:1",
+  "21:9",
+  "auto",
+];
 
 export const MIN_WINDOW_MS = 2 * 60 * 1000;
 export const MAX_WINDOW_MS = 48 * 60 * 60 * 1000;

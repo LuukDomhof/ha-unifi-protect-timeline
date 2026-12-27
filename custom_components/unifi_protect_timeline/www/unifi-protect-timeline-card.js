@@ -3,212 +3,212 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const pt = globalThis, Ct = pt.ShadowRoot && (pt.ShadyCSS === void 0 || pt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Et = Symbol(), Lt = /* @__PURE__ */ new WeakMap();
-let Jt = class {
-  constructor(e, i, a) {
-    if (this._$cssResult$ = !0, a !== Et) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = e, this.t = i;
+const $e = globalThis, Ze = $e.ShadowRoot && ($e.ShadyCSS === void 0 || $e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Ye = Symbol(), lt = /* @__PURE__ */ new WeakMap();
+let It = class {
+  constructor(t, i, s) {
+    if (this._$cssResult$ = !0, s !== Ye) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    this.cssText = t, this.t = i;
   }
   get styleSheet() {
-    let e = this.o;
+    let t = this.o;
     const i = this.t;
-    if (Ct && e === void 0) {
-      const a = i !== void 0 && i.length === 1;
-      a && (e = Lt.get(i)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), a && Lt.set(i, e));
+    if (Ze && t === void 0) {
+      const s = i !== void 0 && i.length === 1;
+      s && (t = lt.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), s && lt.set(i, t));
     }
-    return e;
+    return t;
   }
   toString() {
     return this.cssText;
   }
 };
-const ne = (t) => new Jt(typeof t == "string" ? t : t + "", void 0, Et), K = (t, ...e) => {
-  const i = t.length === 1 ? t[0] : e.reduce((a, s, r) => a + ((n) => {
+const Xt = (e) => new It(typeof e == "string" ? e : e + "", void 0, Ye), L = (e, ...t) => {
+  const i = e.length === 1 ? e[0] : t.reduce((s, a, r) => s + ((n) => {
     if (n._$cssResult$ === !0) return n.cssText;
     if (typeof n == "number") return n;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s) + t[r + 1], t[0]);
-  return new Jt(i, t, Et);
-}, oe = (t, e) => {
-  if (Ct) t.adoptedStyleSheets = e.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
-  else for (const i of e) {
-    const a = document.createElement("style"), s = pt.litNonce;
-    s !== void 0 && a.setAttribute("nonce", s), a.textContent = i.cssText, t.appendChild(a);
+  })(a) + e[r + 1], e[0]);
+  return new It(i, e, Ye);
+}, Wt = (e, t) => {
+  if (Ze) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  else for (const i of t) {
+    const s = document.createElement("style"), a = $e.litNonce;
+    a !== void 0 && s.setAttribute("nonce", a), s.textContent = i.cssText, e.appendChild(s);
   }
-}, Ot = Ct ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
+}, ct = Ze ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
-  for (const a of e.cssRules) i += a.cssText;
-  return ne(i);
-})(t) : t;
+  for (const s of t.cssRules) i += s.cssText;
+  return Xt(i);
+})(e) : e;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: le, defineProperty: ce, getOwnPropertyDescriptor: he, getOwnPropertyNames: de, getOwnPropertySymbols: pe, getPrototypeOf: ue } = Object, V = globalThis, Vt = V.trustedTypes, fe = Vt ? Vt.emptyScript : "", yt = V.reactiveElementPolyfillSupport, it = (t, e) => t, ft = { toAttribute(t, e) {
-  switch (e) {
+const { is: Gt, defineProperty: Kt, getOwnPropertyDescriptor: Qt, getOwnPropertyNames: Jt, getOwnPropertySymbols: ei, getPrototypeOf: ti } = Object, Z = globalThis, dt = Z.trustedTypes, ii = dt ? dt.emptyScript : "", Fe = Z.reactiveElementPolyfillSupport, ce = (e, t) => e, Me = { toAttribute(e, t) {
+  switch (t) {
     case Boolean:
-      t = t ? fe : null;
+      e = e ? ii : null;
       break;
     case Object:
     case Array:
-      t = t == null ? t : JSON.stringify(t);
+      e = e == null ? e : JSON.stringify(e);
   }
-  return t;
-}, fromAttribute(t, e) {
-  let i = t;
-  switch (e) {
+  return e;
+}, fromAttribute(e, t) {
+  let i = e;
+  switch (t) {
     case Boolean:
-      i = t !== null;
+      i = e !== null;
       break;
     case Number:
-      i = t === null ? null : Number(t);
+      i = e === null ? null : Number(e);
       break;
     case Object:
     case Array:
       try {
-        i = JSON.parse(t);
+        i = JSON.parse(e);
       } catch {
         i = null;
       }
   }
   return i;
-} }, Pt = (t, e) => !le(t, e), Ut = { attribute: !0, type: String, converter: ft, reflect: !1, useDefault: !1, hasChanged: Pt };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), V.litPropertyMetadata ?? (V.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let Z = class extends HTMLElement {
-  static addInitializer(e) {
-    this._$Ei(), (this.l ?? (this.l = [])).push(e);
+} }, qe = (e, t) => !Gt(e, t), ht = { attribute: !0, type: String, converter: Me, reflect: !1, useDefault: !1, hasChanged: qe };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), Z.litPropertyMetadata ?? (Z.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let J = class extends HTMLElement {
+  static addInitializer(t) {
+    this._$Ei(), (this.l ?? (this.l = [])).push(t);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, i = Ut) {
-    if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(e, i), !i.noAccessor) {
-      const a = Symbol(), s = this.getPropertyDescriptor(e, a, i);
-      s !== void 0 && ce(this.prototype, e, s);
+  static createProperty(t, i = ht) {
+    if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
+      const s = Symbol(), a = this.getPropertyDescriptor(t, s, i);
+      a !== void 0 && Kt(this.prototype, t, a);
     }
   }
-  static getPropertyDescriptor(e, i, a) {
-    const { get: s, set: r } = he(this.prototype, e) ?? { get() {
+  static getPropertyDescriptor(t, i, s) {
+    const { get: a, set: r } = Qt(this.prototype, t) ?? { get() {
       return this[i];
     }, set(n) {
       this[i] = n;
     } };
-    return { get: s, set(n) {
-      const o = s == null ? void 0 : s.call(this);
-      r == null || r.call(this, n), this.requestUpdate(e, o, a);
+    return { get: a, set(n) {
+      const c = a == null ? void 0 : a.call(this);
+      r == null || r.call(this, n), this.requestUpdate(t, c, s);
     }, configurable: !0, enumerable: !0 };
   }
-  static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? Ut;
+  static getPropertyOptions(t) {
+    return this.elementProperties.get(t) ?? ht;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(it("elementProperties"))) return;
-    const e = ue(this);
-    e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
+    if (this.hasOwnProperty(ce("elementProperties"))) return;
+    const t = ti(this);
+    t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(it("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(it("properties"))) {
-      const i = this.properties, a = [...de(i), ...pe(i)];
-      for (const s of a) this.createProperty(s, i[s]);
+    if (this.hasOwnProperty(ce("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(ce("properties"))) {
+      const i = this.properties, s = [...Jt(i), ...ei(i)];
+      for (const a of s) this.createProperty(a, i[a]);
     }
-    const e = this[Symbol.metadata];
-    if (e !== null) {
-      const i = litPropertyMetadata.get(e);
-      if (i !== void 0) for (const [a, s] of i) this.elementProperties.set(a, s);
+    const t = this[Symbol.metadata];
+    if (t !== null) {
+      const i = litPropertyMetadata.get(t);
+      if (i !== void 0) for (const [s, a] of i) this.elementProperties.set(s, a);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [i, a] of this.elementProperties) {
-      const s = this._$Eu(i, a);
-      s !== void 0 && this._$Eh.set(s, i);
+    for (const [i, s] of this.elementProperties) {
+      const a = this._$Eu(i, s);
+      a !== void 0 && this._$Eh.set(a, i);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
-  static finalizeStyles(e) {
+  static finalizeStyles(t) {
     const i = [];
-    if (Array.isArray(e)) {
-      const a = new Set(e.flat(1 / 0).reverse());
-      for (const s of a) i.unshift(Ot(s));
-    } else e !== void 0 && i.push(Ot(e));
+    if (Array.isArray(t)) {
+      const s = new Set(t.flat(1 / 0).reverse());
+      for (const a of s) i.unshift(ct(a));
+    } else t !== void 0 && i.push(ct(t));
     return i;
   }
-  static _$Eu(e, i) {
-    const a = i.attribute;
-    return a === !1 ? void 0 : typeof a == "string" ? a : typeof e == "string" ? e.toLowerCase() : void 0;
+  static _$Eu(t, i) {
+    const s = i.attribute;
+    return s === !1 ? void 0 : typeof s == "string" ? s : typeof t == "string" ? t.toLowerCase() : void 0;
   }
   constructor() {
     super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
   }
   _$Ev() {
-    var e;
-    this._$ES = new Promise((i) => this.enableUpdating = i), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), (e = this.constructor.l) == null || e.forEach((i) => i(this));
+    var t;
+    this._$ES = new Promise((i) => this.enableUpdating = i), this._$AL = /* @__PURE__ */ new Map(), this._$E_(), this.requestUpdate(), (t = this.constructor.l) == null || t.forEach((i) => i(this));
   }
-  addController(e) {
+  addController(t) {
     var i;
-    (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(e), this.renderRoot !== void 0 && this.isConnected && ((i = e.hostConnected) == null || i.call(e));
+    (this._$EO ?? (this._$EO = /* @__PURE__ */ new Set())).add(t), this.renderRoot !== void 0 && this.isConnected && ((i = t.hostConnected) == null || i.call(t));
   }
-  removeController(e) {
+  removeController(t) {
     var i;
-    (i = this._$EO) == null || i.delete(e);
+    (i = this._$EO) == null || i.delete(t);
   }
   _$E_() {
-    const e = /* @__PURE__ */ new Map(), i = this.constructor.elementProperties;
-    for (const a of i.keys()) this.hasOwnProperty(a) && (e.set(a, this[a]), delete this[a]);
-    e.size > 0 && (this._$Ep = e);
+    const t = /* @__PURE__ */ new Map(), i = this.constructor.elementProperties;
+    for (const s of i.keys()) this.hasOwnProperty(s) && (t.set(s, this[s]), delete this[s]);
+    t.size > 0 && (this._$Ep = t);
   }
   createRenderRoot() {
-    const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return oe(e, this.constructor.elementStyles), e;
+    const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
+    return Wt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
-    var e;
-    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(!0), (e = this._$EO) == null || e.forEach((i) => {
-      var a;
-      return (a = i.hostConnected) == null ? void 0 : a.call(i);
+    var t;
+    this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this.enableUpdating(!0), (t = this._$EO) == null || t.forEach((i) => {
+      var s;
+      return (s = i.hostConnected) == null ? void 0 : s.call(i);
     });
   }
-  enableUpdating(e) {
+  enableUpdating(t) {
   }
   disconnectedCallback() {
-    var e;
-    (e = this._$EO) == null || e.forEach((i) => {
-      var a;
-      return (a = i.hostDisconnected) == null ? void 0 : a.call(i);
+    var t;
+    (t = this._$EO) == null || t.forEach((i) => {
+      var s;
+      return (s = i.hostDisconnected) == null ? void 0 : s.call(i);
     });
   }
-  attributeChangedCallback(e, i, a) {
-    this._$AK(e, a);
+  attributeChangedCallback(t, i, s) {
+    this._$AK(t, s);
   }
-  _$ET(e, i) {
+  _$ET(t, i) {
     var r;
-    const a = this.constructor.elementProperties.get(e), s = this.constructor._$Eu(e, a);
-    if (s !== void 0 && a.reflect === !0) {
-      const n = (((r = a.converter) == null ? void 0 : r.toAttribute) !== void 0 ? a.converter : ft).toAttribute(i, a.type);
-      this._$Em = e, n == null ? this.removeAttribute(s) : this.setAttribute(s, n), this._$Em = null;
+    const s = this.constructor.elementProperties.get(t), a = this.constructor._$Eu(t, s);
+    if (a !== void 0 && s.reflect === !0) {
+      const n = (((r = s.converter) == null ? void 0 : r.toAttribute) !== void 0 ? s.converter : Me).toAttribute(i, s.type);
+      this._$Em = t, n == null ? this.removeAttribute(a) : this.setAttribute(a, n), this._$Em = null;
     }
   }
-  _$AK(e, i) {
+  _$AK(t, i) {
     var r, n;
-    const a = this.constructor, s = a._$Eh.get(e);
-    if (s !== void 0 && this._$Em !== s) {
-      const o = a.getPropertyOptions(s), c = typeof o.converter == "function" ? { fromAttribute: o.converter } : ((r = o.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? o.converter : ft;
-      this._$Em = s;
-      const d = c.fromAttribute(i, o.type);
-      this[s] = d ?? ((n = this._$Ej) == null ? void 0 : n.get(s)) ?? d, this._$Em = null;
+    const s = this.constructor, a = s._$Eh.get(t);
+    if (a !== void 0 && this._$Em !== a) {
+      const c = s.getPropertyOptions(a), o = typeof c.converter == "function" ? { fromAttribute: c.converter } : ((r = c.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? c.converter : Me;
+      this._$Em = a;
+      const l = o.fromAttribute(i, c.type);
+      this[a] = l ?? ((n = this._$Ej) == null ? void 0 : n.get(a)) ?? l, this._$Em = null;
     }
   }
-  requestUpdate(e, i, a, s = !1, r) {
+  requestUpdate(t, i, s, a = !1, r) {
     var n;
-    if (e !== void 0) {
-      const o = this.constructor;
-      if (s === !1 && (r = this[e]), a ?? (a = o.getPropertyOptions(e)), !((a.hasChanged ?? Pt)(r, i) || a.useDefault && a.reflect && r === ((n = this._$Ej) == null ? void 0 : n.get(e)) && !this.hasAttribute(o._$Eu(e, a)))) return;
-      this.C(e, i, a);
+    if (t !== void 0) {
+      const c = this.constructor;
+      if (a === !1 && (r = this[t]), s ?? (s = c.getPropertyOptions(t)), !((s.hasChanged ?? qe)(r, i) || s.useDefault && s.reflect && r === ((n = this._$Ej) == null ? void 0 : n.get(t)) && !this.hasAttribute(c._$Eu(t, s)))) return;
+      this.C(t, i, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(e, i, { useDefault: a, reflect: s, wrapped: r }, n) {
-    a && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(e) && (this._$Ej.set(e, n ?? i ?? this[e]), r !== !0 || n !== void 0) || (this._$AL.has(e) || (this.hasUpdated || a || (i = void 0), this._$AL.set(e, i)), s === !0 && this._$Em !== e && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(e));
+  C(t, i, { useDefault: s, reflect: a, wrapped: r }, n) {
+    s && !(this._$Ej ?? (this._$Ej = /* @__PURE__ */ new Map())).has(t) && (this._$Ej.set(t, n ?? i ?? this[t]), r !== !0 || n !== void 0) || (this._$AL.has(t) || (this.hasUpdated || s || (i = void 0), this._$AL.set(t, i)), a === !0 && this._$Em !== t && (this._$Eq ?? (this._$Eq = /* @__PURE__ */ new Set())).add(t));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -217,46 +217,46 @@ let Z = class extends HTMLElement {
     } catch (i) {
       Promise.reject(i);
     }
-    const e = this.scheduleUpdate();
-    return e != null && await e, !this.isUpdatePending;
+    const t = this.scheduleUpdate();
+    return t != null && await t, !this.isUpdatePending;
   }
   scheduleUpdate() {
     return this.performUpdate();
   }
   performUpdate() {
-    var a;
+    var s;
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ?? (this.renderRoot = this.createRenderRoot()), this._$Ep) {
         for (const [r, n] of this._$Ep) this[r] = n;
         this._$Ep = void 0;
       }
-      const s = this.constructor.elementProperties;
-      if (s.size > 0) for (const [r, n] of s) {
-        const { wrapped: o } = n, c = this[r];
-        o !== !0 || this._$AL.has(r) || c === void 0 || this.C(r, void 0, n, c);
+      const a = this.constructor.elementProperties;
+      if (a.size > 0) for (const [r, n] of a) {
+        const { wrapped: c } = n, o = this[r];
+        c !== !0 || this._$AL.has(r) || o === void 0 || this.C(r, void 0, n, o);
       }
     }
-    let e = !1;
+    let t = !1;
     const i = this._$AL;
     try {
-      e = this.shouldUpdate(i), e ? (this.willUpdate(i), (a = this._$EO) == null || a.forEach((s) => {
+      t = this.shouldUpdate(i), t ? (this.willUpdate(i), (s = this._$EO) == null || s.forEach((a) => {
         var r;
-        return (r = s.hostUpdate) == null ? void 0 : r.call(s);
+        return (r = a.hostUpdate) == null ? void 0 : r.call(a);
       }), this.update(i)) : this._$EM();
-    } catch (s) {
-      throw e = !1, this._$EM(), s;
+    } catch (a) {
+      throw t = !1, this._$EM(), a;
     }
-    e && this._$AE(i);
+    t && this._$AE(i);
   }
-  willUpdate(e) {
+  willUpdate(t) {
   }
-  _$AE(e) {
+  _$AE(t) {
     var i;
-    (i = this._$EO) == null || i.forEach((a) => {
-      var s;
-      return (s = a.hostUpdated) == null ? void 0 : s.call(a);
-    }), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+    (i = this._$EO) == null || i.forEach((s) => {
+      var a;
+      return (a = s.hostUpdated) == null ? void 0 : a.call(s);
+    }), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(t)), this.updated(t);
   }
   _$EM() {
     this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
@@ -267,89 +267,89 @@ let Z = class extends HTMLElement {
   getUpdateComplete() {
     return this._$ES;
   }
-  shouldUpdate(e) {
+  shouldUpdate(t) {
     return !0;
   }
-  update(e) {
+  update(t) {
     this._$Eq && (this._$Eq = this._$Eq.forEach((i) => this._$ET(i, this[i]))), this._$EM();
   }
-  updated(e) {
+  updated(t) {
   }
-  firstUpdated(e) {
+  firstUpdated(t) {
   }
 };
-Z.elementStyles = [], Z.shadowRootOptions = { mode: "open" }, Z[it("elementProperties")] = /* @__PURE__ */ new Map(), Z[it("finalized")] = /* @__PURE__ */ new Map(), yt == null || yt({ ReactiveElement: Z }), (V.reactiveElementVersions ?? (V.reactiveElementVersions = [])).push("2.1.2");
+J.elementStyles = [], J.shadowRootOptions = { mode: "open" }, J[ce("elementProperties")] = /* @__PURE__ */ new Map(), J[ce("finalized")] = /* @__PURE__ */ new Map(), Fe == null || Fe({ ReactiveElement: J }), (Z.reactiveElementVersions ?? (Z.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const st = globalThis, Ht = (t) => t, mt = st.trustedTypes, Nt = mt ? mt.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, Qt = "$lit$", O = `lit$${Math.random().toFixed(9).slice(2)}$`, te = "?" + O, me = `<${te}>`, B = document, rt = () => B.createComment(""), nt = (t) => t === null || typeof t != "object" && typeof t != "function", At = Array.isArray, ve = (t) => At(t) || typeof (t == null ? void 0 : t[Symbol.iterator]) == "function", xt = `[ 	
-\f\r]`, et = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Rt = /-->/g, Bt = />/g, U = RegExp(`>|${xt}(?:([^\\s"'>=/]+)(${xt}*=${xt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), jt = /'/g, Zt = /"/g, ee = /^(?:script|style|textarea|title)$/i, be = (t) => (e, ...i) => ({ _$litType$: t, strings: e, values: i }), p = be(1), G = Symbol.for("lit-noChange"), v = Symbol.for("lit-nothing"), Yt = /* @__PURE__ */ new WeakMap(), N = B.createTreeWalker(B, 129);
-function ie(t, e) {
-  if (!At(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Nt !== void 0 ? Nt.createHTML(e) : e;
+const de = globalThis, pt = (e) => e, Te = de.trustedTypes, ut = Te ? Te.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ot = "$lit$", R = `lit$${Math.random().toFixed(9).slice(2)}$`, Dt = "?" + R, si = `<${Dt}>`, W = document, pe = () => W.createComment(""), ue = (e) => e === null || typeof e != "object" && typeof e != "function", Xe = Array.isArray, ai = (e) => Xe(e) || typeof (e == null ? void 0 : e[Symbol.iterator]) == "function", Le = `[ 	
+\f\r]`, oe = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, mt = /-->/g, ft = />/g, Y = RegExp(`>|${Le}(?:([^\\s"'>=/]+)(${Le}*=${Le}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), vt = /'/g, bt = /"/g, Ft = /^(?:script|style|textarea|title)$/i, ri = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), p = ri(1), ie = Symbol.for("lit-noChange"), m = Symbol.for("lit-nothing"), gt = /* @__PURE__ */ new WeakMap(), q = W.createTreeWalker(W, 129);
+function Lt(e, t) {
+  if (!Xe(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return ut !== void 0 ? ut.createHTML(t) : t;
 }
-const ge = (t, e) => {
-  const i = t.length - 1, a = [];
-  let s, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", n = et;
-  for (let o = 0; o < i; o++) {
-    const c = t[o];
-    let d, l, u = -1, g = 0;
-    for (; g < c.length && (n.lastIndex = g, l = n.exec(c), l !== null); ) g = n.lastIndex, n === et ? l[1] === "!--" ? n = Rt : l[1] !== void 0 ? n = Bt : l[2] !== void 0 ? (ee.test(l[2]) && (s = RegExp("</" + l[2], "g")), n = U) : l[3] !== void 0 && (n = U) : n === U ? l[0] === ">" ? (n = s ?? et, u = -1) : l[1] === void 0 ? u = -2 : (u = n.lastIndex - l[2].length, d = l[1], n = l[3] === void 0 ? U : l[3] === '"' ? Zt : jt) : n === Zt || n === jt ? n = U : n === Rt || n === Bt ? n = et : (n = U, s = void 0);
-    const x = n === U && t[o + 1].startsWith("/>") ? " " : "";
-    r += n === et ? c + me : u >= 0 ? (a.push(d), c.slice(0, u) + Qt + c.slice(u) + O + x) : c + O + (u === -2 ? o : x);
+const ni = (e, t) => {
+  const i = e.length - 1, s = [];
+  let a, r = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", n = oe;
+  for (let c = 0; c < i; c++) {
+    const o = e[c];
+    let l, h, d = -1, u = 0;
+    for (; u < o.length && (n.lastIndex = u, h = n.exec(o), h !== null); ) u = n.lastIndex, n === oe ? h[1] === "!--" ? n = mt : h[1] !== void 0 ? n = ft : h[2] !== void 0 ? (Ft.test(h[2]) && (a = RegExp("</" + h[2], "g")), n = Y) : h[3] !== void 0 && (n = Y) : n === Y ? h[0] === ">" ? (n = a ?? oe, d = -1) : h[1] === void 0 ? d = -2 : (d = n.lastIndex - h[2].length, l = h[1], n = h[3] === void 0 ? Y : h[3] === '"' ? bt : vt) : n === bt || n === vt ? n = Y : n === mt || n === ft ? n = oe : (n = Y, a = void 0);
+    const f = n === Y && e[c + 1].startsWith("/>") ? " " : "";
+    r += n === oe ? o + si : d >= 0 ? (s.push(l), o.slice(0, d) + Ot + o.slice(d) + R + f) : o + R + (d === -2 ? c : f);
   }
-  return [ie(t, r + (t[i] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), a];
+  return [Lt(e, r + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
-class ot {
-  constructor({ strings: e, _$litType$: i }, a) {
-    let s;
+class me {
+  constructor({ strings: t, _$litType$: i }, s) {
+    let a;
     this.parts = [];
     let r = 0, n = 0;
-    const o = e.length - 1, c = this.parts, [d, l] = ge(e, i);
-    if (this.el = ot.createElement(d, a), N.currentNode = this.el.content, i === 2 || i === 3) {
-      const u = this.el.content.firstChild;
-      u.replaceWith(...u.childNodes);
+    const c = t.length - 1, o = this.parts, [l, h] = ni(t, i);
+    if (this.el = me.createElement(l, s), q.currentNode = this.el.content, i === 2 || i === 3) {
+      const d = this.el.content.firstChild;
+      d.replaceWith(...d.childNodes);
     }
-    for (; (s = N.nextNode()) !== null && c.length < o; ) {
-      if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const u of s.getAttributeNames()) if (u.endsWith(Qt)) {
-          const g = l[n++], x = s.getAttribute(u).split(O), M = /([.?@])?(.*)/.exec(g);
-          c.push({ type: 1, index: r, name: M[2], strings: x, ctor: M[1] === "." ? xe : M[1] === "?" ? we : M[1] === "@" ? $e : bt }), s.removeAttribute(u);
-        } else u.startsWith(O) && (c.push({ type: 6, index: r }), s.removeAttribute(u));
-        if (ee.test(s.tagName)) {
-          const u = s.textContent.split(O), g = u.length - 1;
-          if (g > 0) {
-            s.textContent = mt ? mt.emptyScript : "";
-            for (let x = 0; x < g; x++) s.append(u[x], rt()), N.nextNode(), c.push({ type: 2, index: ++r });
-            s.append(u[g], rt());
+    for (; (a = q.nextNode()) !== null && o.length < c; ) {
+      if (a.nodeType === 1) {
+        if (a.hasAttributes()) for (const d of a.getAttributeNames()) if (d.endsWith(Ot)) {
+          const u = h[n++], f = a.getAttribute(d).split(R), w = /([.?@])?(.*)/.exec(u);
+          o.push({ type: 1, index: r, name: w[2], strings: f, ctor: w[1] === "." ? li : w[1] === "?" ? ci : w[1] === "@" ? di : Ee }), a.removeAttribute(d);
+        } else d.startsWith(R) && (o.push({ type: 6, index: r }), a.removeAttribute(d));
+        if (Ft.test(a.tagName)) {
+          const d = a.textContent.split(R), u = d.length - 1;
+          if (u > 0) {
+            a.textContent = Te ? Te.emptyScript : "";
+            for (let f = 0; f < u; f++) a.append(d[f], pe()), q.nextNode(), o.push({ type: 2, index: ++r });
+            a.append(d[u], pe());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === te) c.push({ type: 2, index: r });
+      } else if (a.nodeType === 8) if (a.data === Dt) o.push({ type: 2, index: r });
       else {
-        let u = -1;
-        for (; (u = s.data.indexOf(O, u + 1)) !== -1; ) c.push({ type: 7, index: r }), u += O.length - 1;
+        let d = -1;
+        for (; (d = a.data.indexOf(R, d + 1)) !== -1; ) o.push({ type: 7, index: r }), d += R.length - 1;
       }
       r++;
     }
   }
-  static createElement(e, i) {
-    const a = B.createElement("template");
-    return a.innerHTML = e, a;
+  static createElement(t, i) {
+    const s = W.createElement("template");
+    return s.innerHTML = t, s;
   }
 }
-function q(t, e, i = t, a) {
-  var n, o;
-  if (e === G) return e;
-  let s = a !== void 0 ? (n = i._$Co) == null ? void 0 : n[a] : i._$Cl;
-  const r = nt(e) ? void 0 : e._$litDirective$;
-  return (s == null ? void 0 : s.constructor) !== r && ((o = s == null ? void 0 : s._$AO) == null || o.call(s, !1), r === void 0 ? s = void 0 : (s = new r(t), s._$AT(t, i, a)), a !== void 0 ? (i._$Co ?? (i._$Co = []))[a] = s : i._$Cl = s), s !== void 0 && (e = q(t, s._$AS(t, e.values), s, a)), e;
+function se(e, t, i = e, s) {
+  var n, c;
+  if (t === ie) return t;
+  let a = s !== void 0 ? (n = i._$Co) == null ? void 0 : n[s] : i._$Cl;
+  const r = ue(t) ? void 0 : t._$litDirective$;
+  return (a == null ? void 0 : a.constructor) !== r && ((c = a == null ? void 0 : a._$AO) == null || c.call(a, !1), r === void 0 ? a = void 0 : (a = new r(e), a._$AT(e, i, s)), s !== void 0 ? (i._$Co ?? (i._$Co = []))[s] = a : i._$Cl = a), a !== void 0 && (t = se(e, a._$AS(e, t.values), a, s)), t;
 }
-class ye {
-  constructor(e, i) {
-    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = i;
+class oi {
+  constructor(t, i) {
+    this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -357,36 +357,36 @@ class ye {
   get _$AU() {
     return this._$AM._$AU;
   }
-  u(e) {
-    const { el: { content: i }, parts: a } = this._$AD, s = ((e == null ? void 0 : e.creationScope) ?? B).importNode(i, !0);
-    N.currentNode = s;
-    let r = N.nextNode(), n = 0, o = 0, c = a[0];
-    for (; c !== void 0; ) {
-      if (n === c.index) {
-        let d;
-        c.type === 2 ? d = new ct(r, r.nextSibling, this, e) : c.type === 1 ? d = new c.ctor(r, c.name, c.strings, this, e) : c.type === 6 && (d = new ke(r, this, e)), this._$AV.push(d), c = a[++o];
+  u(t) {
+    const { el: { content: i }, parts: s } = this._$AD, a = ((t == null ? void 0 : t.creationScope) ?? W).importNode(i, !0);
+    q.currentNode = a;
+    let r = q.nextNode(), n = 0, c = 0, o = s[0];
+    for (; o !== void 0; ) {
+      if (n === o.index) {
+        let l;
+        o.type === 2 ? l = new we(r, r.nextSibling, this, t) : o.type === 1 ? l = new o.ctor(r, o.name, o.strings, this, t) : o.type === 6 && (l = new hi(r, this, t)), this._$AV.push(l), o = s[++c];
       }
-      n !== (c == null ? void 0 : c.index) && (r = N.nextNode(), n++);
+      n !== (o == null ? void 0 : o.index) && (r = q.nextNode(), n++);
     }
-    return N.currentNode = B, s;
+    return q.currentNode = W, a;
   }
-  p(e) {
+  p(t) {
     let i = 0;
-    for (const a of this._$AV) a !== void 0 && (a.strings !== void 0 ? (a._$AI(e, a, i), i += a.strings.length - 2) : a._$AI(e[i])), i++;
+    for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(t, s, i), i += s.strings.length - 2) : s._$AI(t[i])), i++;
   }
 }
-class ct {
+class we {
   get _$AU() {
-    var e;
-    return ((e = this._$AM) == null ? void 0 : e._$AU) ?? this._$Cv;
+    var t;
+    return ((t = this._$AM) == null ? void 0 : t._$AU) ?? this._$Cv;
   }
-  constructor(e, i, a, s) {
-    this.type = 2, this._$AH = v, this._$AN = void 0, this._$AA = e, this._$AB = i, this._$AM = a, this.options = s, this._$Cv = (s == null ? void 0 : s.isConnected) ?? !0;
+  constructor(t, i, s, a) {
+    this.type = 2, this._$AH = m, this._$AN = void 0, this._$AA = t, this._$AB = i, this._$AM = s, this.options = a, this._$Cv = (a == null ? void 0 : a.isConnected) ?? !0;
   }
   get parentNode() {
-    let e = this._$AA.parentNode;
+    let t = this._$AA.parentNode;
     const i = this._$AM;
-    return i !== void 0 && (e == null ? void 0 : e.nodeType) === 11 && (e = i.parentNode), e;
+    return i !== void 0 && (t == null ? void 0 : t.nodeType) === 11 && (t = i.parentNode), t;
   }
   get startNode() {
     return this._$AA;
@@ -394,242 +394,247 @@ class ct {
   get endNode() {
     return this._$AB;
   }
-  _$AI(e, i = this) {
-    e = q(this, e, i), nt(e) ? e === v || e == null || e === "" ? (this._$AH !== v && this._$AR(), this._$AH = v) : e !== this._$AH && e !== G && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ve(e) ? this.k(e) : this._(e);
+  _$AI(t, i = this) {
+    t = se(this, t, i), ue(t) ? t === m || t == null || t === "" ? (this._$AH !== m && this._$AR(), this._$AH = m) : t !== this._$AH && t !== ie && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : ai(t) ? this.k(t) : this._(t);
   }
-  O(e) {
-    return this._$AA.parentNode.insertBefore(e, this._$AB);
+  O(t) {
+    return this._$AA.parentNode.insertBefore(t, this._$AB);
   }
-  T(e) {
-    this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
+  T(t) {
+    this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
-  _(e) {
-    this._$AH !== v && nt(this._$AH) ? this._$AA.nextSibling.data = e : this.T(B.createTextNode(e)), this._$AH = e;
+  _(t) {
+    this._$AH !== m && ue(this._$AH) ? this._$AA.nextSibling.data = t : this.T(W.createTextNode(t)), this._$AH = t;
   }
-  $(e) {
+  $(t) {
     var r;
-    const { values: i, _$litType$: a } = e, s = typeof a == "number" ? this._$AC(e) : (a.el === void 0 && (a.el = ot.createElement(ie(a.h, a.h[0]), this.options)), a);
-    if (((r = this._$AH) == null ? void 0 : r._$AD) === s) this._$AH.p(i);
+    const { values: i, _$litType$: s } = t, a = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = me.createElement(Lt(s.h, s.h[0]), this.options)), s);
+    if (((r = this._$AH) == null ? void 0 : r._$AD) === a) this._$AH.p(i);
     else {
-      const n = new ye(s, this), o = n.u(this.options);
-      n.p(i), this.T(o), this._$AH = n;
+      const n = new oi(a, this), c = n.u(this.options);
+      n.p(i), this.T(c), this._$AH = n;
     }
   }
-  _$AC(e) {
-    let i = Yt.get(e.strings);
-    return i === void 0 && Yt.set(e.strings, i = new ot(e)), i;
+  _$AC(t) {
+    let i = gt.get(t.strings);
+    return i === void 0 && gt.set(t.strings, i = new me(t)), i;
   }
-  k(e) {
-    At(this._$AH) || (this._$AH = [], this._$AR());
+  k(t) {
+    Xe(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
-    let a, s = 0;
-    for (const r of e) s === i.length ? i.push(a = new ct(this.O(rt()), this.O(rt()), this, this.options)) : a = i[s], a._$AI(r), s++;
-    s < i.length && (this._$AR(a && a._$AB.nextSibling, s), i.length = s);
+    let s, a = 0;
+    for (const r of t) a === i.length ? i.push(s = new we(this.O(pe()), this.O(pe()), this, this.options)) : s = i[a], s._$AI(r), a++;
+    a < i.length && (this._$AR(s && s._$AB.nextSibling, a), i.length = a);
   }
-  _$AR(e = this._$AA.nextSibling, i) {
-    var a;
-    for ((a = this._$AP) == null ? void 0 : a.call(this, !1, !0, i); e !== this._$AB; ) {
-      const s = Ht(e).nextSibling;
-      Ht(e).remove(), e = s;
+  _$AR(t = this._$AA.nextSibling, i) {
+    var s;
+    for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, i); t !== this._$AB; ) {
+      const a = pt(t).nextSibling;
+      pt(t).remove(), t = a;
     }
   }
-  setConnected(e) {
+  setConnected(t) {
     var i;
-    this._$AM === void 0 && (this._$Cv = e, (i = this._$AP) == null || i.call(this, e));
+    this._$AM === void 0 && (this._$Cv = t, (i = this._$AP) == null || i.call(this, t));
   }
 }
-class bt {
+class Ee {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(e, i, a, s, r) {
-    this.type = 1, this._$AH = v, this._$AN = void 0, this.element = e, this.name = i, this._$AM = s, this.options = r, a.length > 2 || a[0] !== "" || a[1] !== "" ? (this._$AH = Array(a.length - 1).fill(new String()), this.strings = a) : this._$AH = v;
+  constructor(t, i, s, a, r) {
+    this.type = 1, this._$AH = m, this._$AN = void 0, this.element = t, this.name = i, this._$AM = a, this.options = r, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = m;
   }
-  _$AI(e, i = this, a, s) {
+  _$AI(t, i = this, s, a) {
     const r = this.strings;
     let n = !1;
-    if (r === void 0) e = q(this, e, i, 0), n = !nt(e) || e !== this._$AH && e !== G, n && (this._$AH = e);
+    if (r === void 0) t = se(this, t, i, 0), n = !ue(t) || t !== this._$AH && t !== ie, n && (this._$AH = t);
     else {
-      const o = e;
-      let c, d;
-      for (e = r[0], c = 0; c < r.length - 1; c++) d = q(this, o[a + c], i, c), d === G && (d = this._$AH[c]), n || (n = !nt(d) || d !== this._$AH[c]), d === v ? e = v : e !== v && (e += (d ?? "") + r[c + 1]), this._$AH[c] = d;
+      const c = t;
+      let o, l;
+      for (t = r[0], o = 0; o < r.length - 1; o++) l = se(this, c[s + o], i, o), l === ie && (l = this._$AH[o]), n || (n = !ue(l) || l !== this._$AH[o]), l === m ? t = m : t !== m && (t += (l ?? "") + r[o + 1]), this._$AH[o] = l;
     }
-    n && !s && this.j(e);
+    n && !a && this.j(t);
   }
-  j(e) {
-    e === v ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+  j(t) {
+    t === m ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class xe extends bt {
+class li extends Ee {
   constructor() {
     super(...arguments), this.type = 3;
   }
-  j(e) {
-    this.element[this.name] = e === v ? void 0 : e;
+  j(t) {
+    this.element[this.name] = t === m ? void 0 : t;
   }
 }
-class we extends bt {
+class ci extends Ee {
   constructor() {
     super(...arguments), this.type = 4;
   }
-  j(e) {
-    this.element.toggleAttribute(this.name, !!e && e !== v);
+  j(t) {
+    this.element.toggleAttribute(this.name, !!t && t !== m);
   }
 }
-class $e extends bt {
-  constructor(e, i, a, s, r) {
-    super(e, i, a, s, r), this.type = 5;
+class di extends Ee {
+  constructor(t, i, s, a, r) {
+    super(t, i, s, a, r), this.type = 5;
   }
-  _$AI(e, i = this) {
-    if ((e = q(this, e, i, 0) ?? v) === G) return;
-    const a = this._$AH, s = e === v && a !== v || e.capture !== a.capture || e.once !== a.once || e.passive !== a.passive, r = e !== v && (a === v || s);
-    s && this.element.removeEventListener(this.name, this, a), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
+  _$AI(t, i = this) {
+    if ((t = se(this, t, i, 0) ?? m) === ie) return;
+    const s = this._$AH, a = t === m && s !== m || t.capture !== s.capture || t.once !== s.once || t.passive !== s.passive, r = t !== m && (s === m || a);
+    a && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
-  handleEvent(e) {
+  handleEvent(t) {
     var i;
-    typeof this._$AH == "function" ? this._$AH.call(((i = this.options) == null ? void 0 : i.host) ?? this.element, e) : this._$AH.handleEvent(e);
+    typeof this._$AH == "function" ? this._$AH.call(((i = this.options) == null ? void 0 : i.host) ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class ke {
-  constructor(e, i, a) {
-    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = a;
+class hi {
+  constructor(t, i, s) {
+    this.element = t, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = s;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  _$AI(e) {
-    q(this, e);
+  _$AI(t) {
+    se(this, t);
   }
 }
-const wt = st.litHtmlPolyfillSupport;
-wt == null || wt(ot, ct), (st.litHtmlVersions ?? (st.litHtmlVersions = [])).push("3.3.3");
-const Se = (t, e, i) => {
-  const a = (i == null ? void 0 : i.renderBefore) ?? e;
-  let s = a._$litPart$;
-  if (s === void 0) {
+const He = de.litHtmlPolyfillSupport;
+He == null || He(me, we), (de.litHtmlVersions ?? (de.litHtmlVersions = [])).push("3.3.3");
+const pi = (e, t, i) => {
+  const s = (i == null ? void 0 : i.renderBefore) ?? t;
+  let a = s._$litPart$;
+  if (a === void 0) {
     const r = (i == null ? void 0 : i.renderBefore) ?? null;
-    a._$litPart$ = s = new ct(e.insertBefore(rt(), r), r, void 0, i ?? {});
+    s._$litPart$ = a = new we(t.insertBefore(pe(), r), r, void 0, i ?? {});
   }
-  return s._$AI(t), s;
+  return a._$AI(e), a;
 };
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const R = globalThis;
-class I extends Z {
+const X = globalThis;
+class I extends J {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
   createRenderRoot() {
     var i;
-    const e = super.createRenderRoot();
-    return (i = this.renderOptions).renderBefore ?? (i.renderBefore = e.firstChild), e;
+    const t = super.createRenderRoot();
+    return (i = this.renderOptions).renderBefore ?? (i.renderBefore = t.firstChild), t;
   }
-  update(e) {
+  update(t) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Se(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = pi(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
-    var e;
-    super.connectedCallback(), (e = this._$Do) == null || e.setConnected(!0);
+    var t;
+    super.connectedCallback(), (t = this._$Do) == null || t.setConnected(!0);
   }
   disconnectedCallback() {
-    var e;
-    super.disconnectedCallback(), (e = this._$Do) == null || e.setConnected(!1);
+    var t;
+    super.disconnectedCallback(), (t = this._$Do) == null || t.setConnected(!1);
   }
   render() {
-    return G;
+    return ie;
   }
 }
-var Kt;
-I._$litElement$ = !0, I.finalized = !0, (Kt = R.litElementHydrateSupport) == null || Kt.call(R, { LitElement: I });
-const $t = R.litElementPolyfillSupport;
-$t == null || $t({ LitElement: I });
-(R.litElementVersions ?? (R.litElementVersions = [])).push("4.2.2");
+var zt;
+I._$litElement$ = !0, I.finalized = !0, (zt = X.litElementHydrateSupport) == null || zt.call(X, { LitElement: I });
+const Ve = X.litElementPolyfillSupport;
+Ve == null || Ve({ LitElement: I });
+(X.litElementVersions ?? (X.litElementVersions = [])).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const J = (t) => (e, i) => {
+const O = (e) => (t, i) => {
   i !== void 0 ? i.addInitializer(() => {
-    customElements.define(t, e);
-  }) : customElements.define(t, e);
+    customElements.define(e, t);
+  }) : customElements.define(e, t);
 };
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Me = { attribute: !0, type: String, converter: ft, reflect: !1, hasChanged: Pt }, _e = (t = Me, e, i) => {
-  const { kind: a, metadata: s } = i;
-  let r = globalThis.litPropertyMetadata.get(s);
-  if (r === void 0 && globalThis.litPropertyMetadata.set(s, r = /* @__PURE__ */ new Map()), a === "setter" && ((t = Object.create(t)).wrapped = !0), r.set(i.name, t), a === "accessor") {
+const ui = { attribute: !0, type: String, converter: Me, reflect: !1, hasChanged: qe }, mi = (e = ui, t, i) => {
+  const { kind: s, metadata: a } = i;
+  let r = globalThis.litPropertyMetadata.get(a);
+  if (r === void 0 && globalThis.litPropertyMetadata.set(a, r = /* @__PURE__ */ new Map()), s === "setter" && ((e = Object.create(e)).wrapped = !0), r.set(i.name, e), s === "accessor") {
     const { name: n } = i;
-    return { set(o) {
-      const c = e.get.call(this);
-      e.set.call(this, o), this.requestUpdate(n, c, t, !0, o);
-    }, init(o) {
-      return o !== void 0 && this.C(n, void 0, t, o), o;
+    return { set(c) {
+      const o = t.get.call(this);
+      t.set.call(this, c), this.requestUpdate(n, o, e, !0, c);
+    }, init(c) {
+      return c !== void 0 && this.C(n, void 0, e, c), c;
     } };
   }
-  if (a === "setter") {
+  if (s === "setter") {
     const { name: n } = i;
-    return function(o) {
-      const c = this[n];
-      e.call(this, o), this.requestUpdate(n, c, t, !0, o);
+    return function(c) {
+      const o = this[n];
+      t.call(this, c), this.requestUpdate(n, o, e, !0, c);
     };
   }
-  throw Error("Unsupported decorator location: " + a);
+  throw Error("Unsupported decorator location: " + s);
 };
-function f(t) {
-  return (e, i) => typeof i == "object" ? _e(t, e, i) : ((a, s, r) => {
-    const n = s.hasOwnProperty(r);
-    return s.constructor.createProperty(r, a), n ? Object.getOwnPropertyDescriptor(s, r) : void 0;
-  })(t, e, i);
+function v(e) {
+  return (t, i) => typeof i == "object" ? mi(e, t, i) : ((s, a, r) => {
+    const n = a.hasOwnProperty(r);
+    return a.constructor.createProperty(r, s), n ? Object.getOwnPropertyDescriptor(a, r) : void 0;
+  })(e, t, i);
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function m(t) {
-  return f({ ...t, state: !0, attribute: !1 });
+function S(e) {
+  return v({ ...e, state: !0, attribute: !1 });
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Te = (t, e, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof e != "object" && Object.defineProperty(t, e, i), i);
+const fi = (e, t, i) => (i.configurable = !0, i.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, i), i);
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function Q(t, e) {
-  return (i, a, s) => {
+function ae(e, t) {
+  return (i, s, a) => {
     const r = (n) => {
-      var o;
-      return ((o = n.renderRoot) == null ? void 0 : o.querySelector(t)) ?? null;
+      var c;
+      return ((c = n.renderRoot) == null ? void 0 : c.querySelector(e)) ?? null;
     };
-    return Te(i, a, { get() {
+    return fi(i, s, { get() {
       return r(this);
     } });
   };
 }
-const D = {
+const V = {
   "24h": 1440 * 60 * 1e3,
   "6h": 360 * 60 * 1e3,
   "1h": 3600 * 1e3,
   "15m": 900 * 1e3,
   "5m": 300 * 1e3
-}, zt = ["24h", "6h", "1h", "15m", "5m"], Y = 120 * 1e3, at = 2880 * 60 * 1e3, F = [0.5, 1, 2, 4, 8], W = [
+}, Ht = ["24h", "6h", "1h", "15m", "5m"], Vt = [
+  "video",
+  "timeline",
+  "controls",
+  "events"
+], ee = 120 * 1e3, he = 2880 * 60 * 1e3, U = [0.5, 1, 2, 4, 8], G = [
   "person",
   "vehicle",
   "animal",
@@ -639,7 +644,7 @@ const D = {
   "ring",
   "motion",
   "audio"
-], C = {
+], T = {
   person: {
     label: "Person",
     color: "#3b82f6",
@@ -694,7 +699,7 @@ const D = {
     // mdi:motion-sensor
     iconPath: "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2M9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7Z"
   }
-}, w = {
+}, x = {
   play: "M8 5.14v14l11-7-11-7Z",
   pause: "M14 19h4V5h-4M6 19h4V5H6v14Z",
   rewind10: "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8Zm-1.1 11H10v-3.3L9 13v-.7l1.8-.6h.1V16Zm4.3-1.8c0 .3 0 .6-.1.8l-.3.6s-.3.3-.5.3-.4.1-.6.1-.4 0-.6-.1-.3-.2-.5-.3-.2-.3-.3-.6-.1-.5-.1-.8v-.7c0-.3 0-.6.1-.8l.3-.6s.3-.3.5-.3.4-.1.6-.1.4 0 .6.1c.2.1.3.2.5.3s.2.3.3.6.1.5.1.8v.7Zm-.9-.8v-.5s-.1-.2-.1-.3-.1-.1-.2-.2h-.5s-.2.1-.2.2-.1.2-.1.3v1.8s.1.2.1.3.1.1.2.2h.5s.2-.1.2-.2.1-.2.1-.3v-1.3Z",
@@ -719,326 +724,56 @@ const D = {
   timeline: "M2 5h14v2H2V5m4 6h16v2H6v-2m-4 6h12v2H2v-2Z",
   close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z",
   alertCircle: "M13 13h-2V7h2m0 10h-2v-2h2M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2Z"
-};
-var Ce = Object.defineProperty, Ee = Object.getOwnPropertyDescriptor, ht = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? Ee(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && Ce(e, i, s), s;
-};
-let j = class extends I {
-  constructor() {
-    super(...arguments), this.isLive = !0, this.playing = !0, this.visibleFilters = W, this.activeFilters = ["all"];
+}, vi = 60 * 1e3, Nt = 180 * 1e3, bi = 25 * 1e3, gi = 4 * 1e3, yi = 1500, wi = 5e3;
+function B(e, t) {
+  return t - e <= gi;
+}
+function Se(e, t, i, s = yi) {
+  if (t <= 0 || i <= t) return !1;
+  const a = Math.max(t, i - s);
+  return e >= t && e <= a;
+}
+function yt(e, t, i = Nt) {
+  const s = Math.max(0, Math.round(e));
+  if (B(s, t))
+    return null;
+  const a = Math.min(t, s + Math.max(3e4, i));
+  return a <= s ? null : { start: s, end: a };
+}
+function _i(e, t, i) {
+  const s = Math.max(0, Math.round(i - wi)), a = Math.max(6e4, t - e);
+  let r, n, c;
+  a <= 5400 * 1e3 ? (r = 3600 * 1e3, n = 900 * 1e3, c = 4) : a <= 14400 * 1e3 ? (r = 10800 * 1e3, n = 1800 * 1e3, c = 8) : (r = 360 * 60 * 1e3, n = 3600 * 1e3, c = 20);
+  const o = Math.min(s, (e + t) / 2);
+  let l = Math.max(
+    0,
+    Math.floor((o - r / 2) / n) * n
+  ), h = Math.min(s, l + r);
+  return h - l < r && h === s && (l = Math.max(0, Math.floor((s - r) / n) * n), h = s), h === s && (h = Math.floor(s / 3e4) * 3e4), h - l < 6e4 ? null : {
+    start: Math.round(l),
+    end: Math.round(h),
+    fps: c
+  };
+}
+function xi(e, t, i) {
+  return B(t, i) ? !1 : t - e <= bi;
+}
+function wt(e, t, i) {
+  var c;
+  const s = (i == null ? void 0 : i.high_channel) ?? 0, a = (i == null ? void 0 : i.scrub_channel) ?? s, r = (i == null ? void 0 : i.channels) ?? [], n = ((c = r.find((o) => o.enabled && o.name.toLowerCase().includes("medium"))) == null ? void 0 : c.id) ?? (r.length > 1 ? r[1].id : s);
+  switch (t) {
+    case "high":
+      return s;
+    case "medium":
+      return n;
+    case "low":
+      return a;
+    case "auto":
+    default:
+      return e === "scrub" ? a : s;
   }
-  emit(t, e) {
-    this.dispatchEvent(
-      new CustomEvent(t, { detail: e, bubbles: !0, composed: !0 })
-    );
-  }
-  toggleFilter(t) {
-    if (t === "all") {
-      this.emit("filters-change", { filters: ["all"] });
-      return;
-    }
-    const e = new Set(this.activeFilters.filter((a) => a !== "all"));
-    e.has(t) ? e.delete(t) : e.add(t);
-    const i = e.size === 0 ? ["all"] : Array.from(e);
-    this.emit("filters-change", { filters: i });
-  }
-  handlePrimaryCenterClick() {
-    this.isLive ? this.emit("skip-seconds", { deltaSeconds: -10 }) : this.emit("toggle-play-pause");
-  }
-  handleFilterWheel(t) {
-    const e = t.currentTarget;
-    !e || e.scrollWidth <= e.clientWidth + 1 || Math.abs(t.deltaY) > Math.abs(t.deltaX) && t.deltaY !== 0 && (t.preventDefault(), e.scrollLeft += t.deltaY);
-  }
-  render() {
-    const t = this.activeFilters.length === 0 || this.activeFilters.includes("all");
-    return p`
-      <div class="controls-root">
-        <div class="transport-dock" role="toolbar" aria-label="Playback controls">
-          <button
-            type="button"
-            class="dock-btn"
-            @click=${() => this.emit("step-event", { direction: "prev" })}
-            title="Previous detection"
-            aria-label="Previous detection"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.skipPrevious}></path>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn"
-            @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
-            title="Rewind 10 seconds"
-            aria-label="Rewind 10 seconds"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.rewind10}></path>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn dock-primary ${this.isLive ? "is-live" : ""}"
-            @click=${this.handlePrimaryCenterClick}
-            title=${this.isLive ? "Streaming Live (tap to instant-replay -10s)" : this.playing ? "Pause playback" : "Resume playback"}
-            aria-label=${this.isLive ? "Live streaming, tap to replay 10 seconds" : this.playing ? "Pause" : "Play"}
-          >
-            ${this.isLive ? p`
-                  <span class="live-dot"></span>
-                  <span>LIVE</span>
-                ` : p`
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d=${this.playing ? w.pause : w.play}
-                    ></path>
-                  </svg>
-                  <span>${this.playing ? "Pause" : "Play"}</span>
-                `}
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn"
-            ?disabled=${this.isLive}
-            @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
-            title="Forward 10 seconds"
-            aria-label="Forward 10 seconds"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.forward10}></path>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            class="dock-btn"
-            ?disabled=${this.isLive}
-            @click=${() => this.emit("step-event", { direction: "next" })}
-            title="Next detection"
-            aria-label="Next detection"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.skipNext}></path>
-            </svg>
-          </button>
-        </div>
-
-        <div
-          class="filter-strip"
-          role="group"
-          aria-label="Detection filters"
-          @wheel=${this.handleFilterWheel}
-        >
-          <button
-            type="button"
-            class="chip ${t ? "all-active" : ""}"
-            aria-pressed=${String(t)}
-            @click=${() => this.toggleFilter("all")}
-          >
-            All
-          </button>
-          ${this.visibleFilters.map((e) => {
-      const i = C[e], a = !t && this.activeFilters.includes(e);
-      return p`
-              <button
-                type="button"
-                class="chip ${a ? "active" : ""}"
-                style="--chip-color: ${i.color}"
-                aria-pressed=${String(a)}
-                @click=${() => this.toggleFilter(e)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${i.iconPath}></path>
-                </svg>
-                <span>${i.label}</span>
-              </button>
-            `;
-    })}
-        </div>
-      </div>
-    `;
-  }
-};
-j.styles = K`
-    :host {
-      display: block;
-    }
-
-    .controls-root {
-      padding: 6px 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: var(--upt-bg, #ffffff);
-    }
-
-    .transport-dock {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .dock-btn {
-      min-width: 44px;
-      min-height: 44px;
-      border-radius: var(--upt-control-radius, 12px);
-      border: none;
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      color: var(--upt-text, inherit);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 0 10px;
-      font-size: 13px;
-      font-weight: 600;
-      box-sizing: border-box;
-      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .dock-btn:hover:not(:disabled) {
-      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
-    }
-
-    .dock-btn:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    .dock-btn:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    .dock-btn svg {
-      width: 22px;
-      height: 22px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    .dock-primary {
-      flex: 1 1 auto;
-      min-height: 44px;
-      border-radius: 999px;
-      background: var(--upt-primary, #03a9f4);
-      color: var(--upt-primary-text, #ffffff);
-      padding: 0 16px;
-    }
-
-    .dock-primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 88%, #000000);
-    }
-
-    .dock-primary.is-live {
-      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
-      color: var(--upt-primary, #03a9f4);
-    }
-
-    .dock-primary.is-live:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 24%, transparent);
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--upt-live-red, #ef4444);
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0%,
-      100% {
-        opacity: 1;
-      }
-      50% {
-        opacity: 0.35;
-      }
-    }
-
-    .filter-strip {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .filter-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chip {
-      min-height: 38px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      color: var(--upt-text, inherit);
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-sizing: border-box;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .chip:hover {
-      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
-    }
-
-    .chip.active {
-      border-color: var(--chip-color, var(--upt-primary, #03a9f4));
-      background: color-mix(
-        in srgb,
-        var(--chip-color, var(--upt-primary, #03a9f4)) 16%,
-        transparent
-      );
-      color: var(--upt-text, inherit);
-      font-weight: 600;
-    }
-
-    .chip.all-active {
-      border-color: var(--upt-primary, #03a9f4);
-      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
-      color: var(--upt-primary, #03a9f4);
-      font-weight: 600;
-    }
-
-    .chip svg {
-      width: 16px;
-      height: 16px;
-      fill: var(--chip-color, currentColor);
-      flex-shrink: 0;
-    }
-  `;
-ht([
-  f({ type: Boolean })
-], j.prototype, "isLive", 2);
-ht([
-  f({ type: Boolean })
-], j.prototype, "playing", 2);
-ht([
-  f({ attribute: !1 })
-], j.prototype, "visibleFilters", 2);
-ht([
-  f({ attribute: !1 })
-], j.prototype, "activeFilters", 2);
-j = ht([
-  J("upt-controls-bar")
-], j);
-const vt = [
+}
+const Ce = [
   "ring",
   "package",
   "face",
@@ -1049,153 +784,253 @@ const vt = [
   "audio",
   "motion"
 ];
-function X(t) {
-  const e = vt.indexOf(t);
-  return e === -1 ? vt.length : e;
+function te(e) {
+  const t = Ce.indexOf(e);
+  return t === -1 ? Ce.length : t;
 }
-function tt(t) {
-  const e = [];
-  for (const i of t.smart_detect_types)
-    e.includes(i) || e.push(i);
-  return e.includes(t.type) || e.push(t.type), e.sort((i, a) => X(i) - X(a));
+function re(e) {
+  const t = [];
+  for (const i of e.smart_detect_types)
+    t.includes(i) || t.push(i);
+  return t.includes(e.type) || t.push(e.type), t.sort((i, s) => te(i) - te(s));
 }
-function H(t) {
-  const e = tt(t);
-  for (const i of vt)
-    if (e.includes(i)) return i;
-  return t.type;
+function j(e) {
+  const t = re(e);
+  for (const i of Ce)
+    if (t.includes(i)) return i;
+  return e.type;
 }
-function Pe(t, e = ["all"]) {
+function $i(e, t = ["all"]) {
   const i = [];
-  if (t.smart_detect_types.length > 0) {
-    for (const r of t.smart_detect_types)
+  if (e.smart_detect_types.length > 0) {
+    for (const r of e.smart_detect_types)
       i.includes(r) || i.push(r);
-    t.type !== "motion" && !i.includes(t.type) && i.push(t.type);
+    e.type !== "motion" && !i.includes(e.type) && i.push(e.type);
   } else
-    i.push(t.type);
-  const a = e.length === 0 || e.includes("all"), s = a ? i : i.filter((r) => e.includes(r));
-  return s.length > 0 ? s : a ? [t.type] : tt(t).filter((r) => e.includes(r));
+    i.push(e.type);
+  const s = t.length === 0 || t.includes("all"), a = s ? i : i.filter((r) => t.includes(r));
+  return a.length > 0 ? a : s ? [e.type] : re(e).filter((r) => t.includes(r));
 }
-const Ae = 22;
-function ze(t, e, i, a, s, r = Ae) {
-  const n = Math.max(1, a - i), o = Math.max(1, s), c = /* @__PURE__ */ new Map();
-  for (const l of t) {
-    if (l.end < i || l.start > a) continue;
-    const u = Math.max(l.start, i), g = Math.max(u, Math.min(l.end, a)), x = Math.max(0, (u - i) / n * 100), M = (g - u) / n * 100, h = M / 100 * o, $ = h >= r, P = Pe(l, e);
-    for (const E of P) {
-      const dt = c.get(E) ?? [];
-      dt.push({
-        event: l,
+const Si = 22;
+function ki(e, t, i, s, a, r = Si) {
+  const n = Math.max(1, s - i), c = Math.max(1, a), o = /* @__PURE__ */ new Map();
+  for (const h of e) {
+    if (h.end < i || h.start > s) continue;
+    const d = Math.max(h.start, i), u = Math.max(d, Math.min(h.end, s)), f = Math.max(0, (d - i) / n * 100), w = (u - d) / n * 100, g = w / 100 * c, _ = g >= r, C = $i(h, t);
+    for (const E of C) {
+      const Q = o.get(E) ?? [];
+      Q.push({
+        event: h,
         type: E,
-        leftPct: x,
-        widthPct: M,
-        widthPx: h,
-        showIcon: $
-      }), c.set(E, dt);
+        leftPct: f,
+        widthPct: w,
+        widthPx: g,
+        showIcon: _
+      }), o.set(E, Q);
     }
   }
-  const d = [];
-  for (const l of vt) {
-    const u = c.get(l);
-    !u || u.length === 0 || d.push({
-      type: l,
-      hasIcons: u.some((g) => g.showIcon),
-      segments: u
+  const l = [];
+  for (const h of Ce) {
+    const d = o.get(h);
+    !d || d.length === 0 || l.push({
+      type: h,
+      hasIcons: d.some((u) => u.showIcon),
+      segments: d
     });
   }
-  return d;
+  return l;
 }
-function Ie(t, e) {
-  const i = Math.min(t.end, e.end) - Math.max(t.start, e.start);
+function Mi(e, t) {
+  const i = Math.min(e.end, t.end) - Math.max(e.start, t.start);
   if (i <= 0) return 0;
-  const a = Math.max(1, t.end - t.start), s = Math.max(1, e.end - e.start);
-  return i / Math.min(a, s);
+  const s = Math.max(1, e.end - e.start), a = Math.max(1, t.end - t.start);
+  return i / Math.min(s, a);
 }
-function De(t, e = 0.5) {
-  const i = Dt(t), a = [];
-  for (const s of i) {
-    const r = H(s);
+function Ti(e, t = 0.5) {
+  const i = Ge(e), s = [];
+  for (const a of i) {
+    const r = j(a);
     let n = null;
-    for (let o = a.length - 1; o >= 0; o--) {
-      const c = a[o];
-      if (c.cameraId !== s.camera_id || s.start > c.end) continue;
-      if (c.members.some((l) => H(l) === r ? !1 : Ie(l, s) >= e)) {
-        n = c;
+    for (let c = s.length - 1; c >= 0; c--) {
+      const o = s[c];
+      if (o.cameraId !== a.camera_id || a.start > o.end) continue;
+      if (o.members.some((h) => j(h) === r ? !1 : Mi(h, a) >= t)) {
+        n = o;
         break;
       }
     }
-    n ? (n.members.push(s), n.start = Math.min(n.start, s.start), n.end = Math.max(n.end, s.end), n.primaryTypes.add(r)) : a.push({
-      cameraId: s.camera_id,
-      members: [s],
-      start: s.start,
-      end: s.end,
+    n ? (n.members.push(a), n.start = Math.min(n.start, a.start), n.end = Math.max(n.end, a.end), n.primaryTypes.add(r)) : s.push({
+      cameraId: a.camera_id,
+      members: [a],
+      start: a.start,
+      end: a.end,
       primaryTypes: /* @__PURE__ */ new Set([r])
     });
   }
-  return a.map((s) => {
-    var x, M;
+  return s.map((a) => {
+    var f, w;
     const r = /* @__PURE__ */ new Set();
-    for (const h of s.members)
-      for (const $ of tt(h))
-        r.add($);
+    for (const g of a.members)
+      for (const _ of re(g))
+        r.add(_);
     const n = Array.from(r).sort(
-      (h, $) => X(h) - X($)
-    ), o = [...s.members].sort((h, $) => {
-      const P = X(H(h)) - X(H($));
-      if (P !== 0) return P;
-      const E = +!!$.thumbnail_url - +!!h.thumbnail_url;
-      return E !== 0 ? E : $.end - $.start - (h.end - h.start);
-    })[0], c = o.thumbnail_url ?? ((x = s.members.find((h) => !!h.thumbnail_url)) == null ? void 0 : x.thumbnail_url) ?? null, d = o.media_content_id ?? ((M = s.members.find((h) => !!h.media_content_id)) == null ? void 0 : M.media_content_id) ?? null, l = s.members.filter((h) => H(h) !== "motion" && h.score !== null).map((h) => h.score), u = s.members.filter((h) => h.score !== null).map((h) => h.score), g = l.length > 0 ? Math.max(...l) : u.length > 0 ? Math.max(...u) : null;
+      (g, _) => te(g) - te(_)
+    ), c = [...a.members].sort((g, _) => {
+      const C = te(j(g)) - te(j(_));
+      if (C !== 0) return C;
+      const E = +!!_.thumbnail_url - +!!g.thumbnail_url;
+      return E !== 0 ? E : _.end - _.start - (g.end - g.start);
+    })[0], o = c.thumbnail_url ?? ((f = a.members.find((g) => !!g.thumbnail_url)) == null ? void 0 : f.thumbnail_url) ?? null, l = c.media_content_id ?? ((w = a.members.find((g) => !!g.media_content_id)) == null ? void 0 : w.media_content_id) ?? null, h = a.members.filter((g) => j(g) !== "motion" && g.score !== null).map((g) => g.score), d = a.members.filter((g) => g.score !== null).map((g) => g.score), u = h.length > 0 ? Math.max(...h) : d.length > 0 ? Math.max(...d) : null;
     return {
-      id: o.id,
-      camera_id: o.camera_id,
-      entity_id: o.entity_id,
-      type: n[0] ?? o.type,
-      smart_detect_types: n.filter((h) => h !== "motion"),
-      start: s.start,
-      end: s.end,
-      score: g,
-      thumbnail_url: c,
-      media_content_id: d,
+      id: c.id,
+      camera_id: c.camera_id,
+      entity_id: c.entity_id,
+      type: n[0] ?? c.type,
+      smart_detect_types: n.filter((g) => g !== "motion"),
+      start: a.start,
+      end: a.end,
+      score: u,
+      thumbnail_url: o,
+      media_content_id: l,
       merged_types: n,
-      member_event_ids: s.members.map((h) => h.id)
+      member_event_ids: a.members.map((g) => g.id)
     };
-  }).sort((s, r) => s.start - r.start);
+  }).sort((a, r) => a.start - r.start);
 }
-function Fe(t, e) {
-  return e.length === 0 || e.includes("all") ? !0 : tt(t).some((a) => e.includes(a));
+function Ci(e, t) {
+  return t.length === 0 || t.includes("all") ? !0 : re(e).some((s) => t.includes(s));
 }
-function It(t, e) {
-  return t.filter((i) => Fe(i, e));
+function We(e, t) {
+  return e.filter((i) => Ci(i, t));
 }
-function Dt(t) {
-  const e = /* @__PURE__ */ new Map();
-  for (const i of t)
-    e.set(i.id, i);
-  return Array.from(e.values()).sort((i, a) => i.start - a.start);
+function Ge(e) {
+  const t = /* @__PURE__ */ new Map();
+  for (const i of e)
+    t.set(i.id, i);
+  return Array.from(t.values()).sort((i, s) => i.start - s.start);
 }
-function Le(t, e, i, a) {
-  const s = Dt(It(t, a));
-  if (s.length === 0) return null;
+function Ei(e, t, i, s) {
+  const a = Ge(We(e, s));
+  if (a.length === 0) return null;
   if (i === "prev") {
-    for (let r = s.length - 1; r >= 0; r--)
-      if (s[r].start < e - 1500)
-        return s[r];
-    return s[0].start < e ? s[0] : null;
+    for (let r = a.length - 1; r >= 0; r--)
+      if (a[r].start < t - 1500)
+        return a[r];
+    return a[0].start < t ? a[0] : null;
   }
-  for (let r = 0; r < s.length; r++)
-    if (s[r].start > e + 1500)
-      return s[r];
+  for (let r = 0; r < a.length; r++)
+    if (a[r].start > t + 1500)
+      return a[r];
   return null;
 }
-function se(t, e, i) {
-  const a = i - e;
-  return a <= 0 ? 0 : (t - e) / a;
+const Pi = new Set(Vt), Ai = "button, a, input, select, textarea, .no-card-action";
+function D(e) {
+  return !!(e && e.action && e.action !== "none");
 }
-function Oe(t, e, i) {
-  return Math.round(e + t * (i - e));
+function Ke(e, t, i, s) {
+  const a = i === "tap" ? s.tap_action : i === "hold" ? s.hold_action : s.double_tap_action;
+  return D(a) ? (e.dispatchEvent(
+    new CustomEvent("hass-action", {
+      detail: {
+        config: {
+          entity: t,
+          ...s
+        },
+        action: i
+      },
+      bubbles: !0,
+      composed: !0
+    })
+  ), !0) : !1;
 }
-const kt = [
+function Pe(e) {
+  const t = (e == null ? void 0 : e.states) ?? {}, i = (e == null ? void 0 : e.entities) ?? {}, s = Object.keys(i).filter((n) => {
+    var c;
+    return n.startsWith("camera.") && ((c = i[n]) == null ? void 0 : c.platform) === "unifiprotect";
+  }).sort(), a = s.find((n) => n in t);
+  return a || (s.length > 0 ? s[0] : Object.keys(t).filter((n) => n.startsWith("camera.")).sort()[0] ?? "");
+}
+function Ne(e) {
+  const t = Array.isArray(e.sections) && e.sections.length > 0 ? e.sections : Vt, i = /* @__PURE__ */ new Set(), s = [];
+  for (const a of t)
+    Pi.has(a) && !i.has(a) && (i.add(a), s.push(a));
+  return s.filter((a) => {
+    if (a === "video" && e.show_video === !1 || a === "timeline" && e.show_timeline === !1 || a === "controls" && e.show_controls === !1) return !1;
+    if (a === "events") {
+      if (e.show_events === !1) return !1;
+      const r = e.detections_view === "list" || !!e.show_event_drawer;
+      if (e.show_events === void 0 && e.show_filmstrip === !1 && !r)
+        return !1;
+    }
+    return !0;
+  });
+}
+function zi(e, t, i, s) {
+  return e === "never" ? i : e === "always" || s ? t : i;
+}
+function Ii(e, t = Date.now()) {
+  const i = Math.max(0, Math.floor((t - e) / 1e3));
+  if (i < 45) return "Just now";
+  const s = Math.floor(i / 60);
+  if (s < 60) return `${s}m ago`;
+  const a = Math.floor(s / 60);
+  return a < 24 ? `${a}h ago` : `${Math.floor(a / 24)}d ago`;
+}
+class Ut {
+  constructor(t, i) {
+    this.onAction = t, this.getActions = i, this.holdTimer = null, this.tapTimer = null, this.startX = 0, this.startY = 0, this.pointerDown = !1, this.holdFired = !1, this.movedTooFar = !1, this.handlePointerDown = (s) => {
+      if (s.pointerType === "mouse" && s.button !== 0 || this.shouldIgnore(s)) return;
+      this.pointerDown = !0, this.holdFired = !1, this.movedTooFar = !1, this.startX = s.clientX, this.startY = s.clientY, this.clearHoldTimer();
+      const a = this.getActions();
+      D(a.hold_action) && (this.holdTimer = globalThis.setTimeout(() => {
+        this.holdTimer = null, this.pointerDown && !this.movedTooFar && (this.holdFired = !0, this.onAction("hold"));
+      }, 500));
+    }, this.handlePointerMove = (s) => {
+      if (!this.pointerDown || this.movedTooFar) return;
+      Math.hypot(s.clientX - this.startX, s.clientY - this.startY) > 8 && (this.movedTooFar = !0, this.clearHoldTimer());
+    }, this.handlePointerUp = (s) => {
+      if (this.clearHoldTimer(), !this.pointerDown || (this.pointerDown = !1, this.holdFired || this.movedTooFar || this.shouldIgnore(s)))
+        return;
+      const a = this.getActions(), r = D(a.double_tap_action), n = D(a.tap_action);
+      if (!(!n && !r)) {
+        if (!r) {
+          this.onAction("tap");
+          return;
+        }
+        if (this.tapTimer !== null) {
+          globalThis.clearTimeout(this.tapTimer), this.tapTimer = null, this.onAction("double_tap");
+          return;
+        }
+        this.tapTimer = globalThis.setTimeout(() => {
+          this.tapTimer = null, n && this.onAction("tap");
+        }, 260);
+      }
+    }, this.handlePointerCancel = () => {
+      this.pointerDown = !1, this.movedTooFar = !1, this.holdFired = !1, this.clearHoldTimer();
+    };
+  }
+  shouldIgnore(t) {
+    const i = typeof t.composedPath == "function" ? t.composedPath() : [];
+    for (const s of i)
+      if (typeof Element < "u" && s instanceof Element && s.matches(Ai))
+        return !0;
+    return !1;
+  }
+  clearHoldTimer() {
+    this.holdTimer !== null && (globalThis.clearTimeout(this.holdTimer), this.holdTimer = null);
+  }
+  destroy() {
+    this.clearHoldTimer(), this.tapTimer !== null && (globalThis.clearTimeout(this.tapTimer), this.tapTimer = null);
+  }
+}
+function Bt(e, t, i) {
+  const s = i - t;
+  return s <= 0 ? 0 : (e - t) / s;
+}
+function Oi(e, t, i) {
+  return Math.round(t + e * (i - t));
+}
+const Ue = [
   30 * 1e3,
   60 * 1e3,
   120 * 1e3,
@@ -1209,35 +1044,35 @@ const kt = [
   360 * 60 * 1e3,
   720 * 60 * 1e3
 ];
-function Ve(t, e, i) {
-  const a = e - t;
-  if (a <= 0 || i <= 0) return [];
-  const s = Math.max(3, Math.floor(i / 110)), r = a / s, n = kt.find((u) => u >= r) ?? kt[kt.length - 1], o = n / 4, c = new Date(t).getTimezoneOffset() * 60 * 1e3, d = Math.ceil((t - c) / o) * o + c, l = [];
-  for (let u = d; u <= e; u += o) {
-    const g = Math.abs((u - c) % n), x = g < 1e3 || Math.abs(n - g) < 1e3;
-    l.push({
-      time: u,
-      ratio: se(u, t, e),
-      major: x,
-      label: x ? Ue(u, a) : ""
+function Di(e, t, i) {
+  const s = t - e;
+  if (s <= 0 || i <= 0) return [];
+  const a = Math.max(3, Math.floor(i / 110)), r = s / a, n = Ue.find((d) => d >= r) ?? Ue[Ue.length - 1], c = n / 4, o = new Date(e).getTimezoneOffset() * 60 * 1e3, l = Math.ceil((e - o) / c) * c + o, h = [];
+  for (let d = l; d <= t; d += c) {
+    const u = Math.abs((d - o) % n), f = u < 1e3 || Math.abs(n - u) < 1e3;
+    h.push({
+      time: d,
+      ratio: Bt(d, e, t),
+      major: f,
+      label: f ? Fi(d, s) : ""
     });
   }
-  return l;
+  return h;
 }
-function Ue(t, e) {
-  const i = new Date(t), a = String(i.getHours()).padStart(2, "0"), s = String(i.getMinutes()).padStart(2, "0"), r = String(i.getSeconds()).padStart(2, "0");
-  return e <= 600 * 1e3 && i.getSeconds() !== 0 ? `${a}:${s}:${r}` : a === "00" && s === "00" ? i.toLocaleDateString(void 0, { month: "short", day: "numeric" }) : `${a}:${s}`;
+function Fi(e, t) {
+  const i = new Date(e), s = String(i.getHours()).padStart(2, "0"), a = String(i.getMinutes()).padStart(2, "0"), r = String(i.getSeconds()).padStart(2, "0");
+  return t <= 600 * 1e3 && i.getSeconds() !== 0 ? `${s}:${a}:${r}` : s === "00" && a === "00" ? i.toLocaleDateString(void 0, { month: "short", day: "numeric" }) : `${s}:${a}`;
 }
-function ae(t) {
-  return new Date(t).toLocaleTimeString(void 0, {
+function Rt(e) {
+  return new Date(e).toLocaleTimeString(void 0, {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: !1
   });
 }
-function St(t) {
-  return new Date(t).toLocaleString(void 0, {
+function ke(e) {
+  return new Date(e).toLocaleString(void 0, {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -1246,2106 +1081,55 @@ function St(t) {
     hour12: !1
   });
 }
-function Tt(t) {
-  const e = Math.max(0, Math.round(t / 1e3));
-  if (e < 60) return `${e}s`;
-  const i = Math.floor(e / 60), a = e % 60;
-  return a > 0 ? `${i}m ${a}s` : `${i}m`;
+function je(e) {
+  const t = Math.max(0, Math.round(e / 1e3));
+  if (t < 60) return `${t}s`;
+  const i = Math.floor(t / 60), s = t % 60;
+  return s > 0 ? `${i}m ${s}s` : `${i}m`;
 }
-function He(t) {
-  const e = new Date(t), i = e.getFullYear(), a = String(e.getMonth() + 1).padStart(2, "0"), s = String(e.getDate()).padStart(2, "0");
-  return `${i}-${a}-${s}`;
+function Li(e) {
+  const t = new Date(e), i = t.getFullYear(), s = String(t.getMonth() + 1).padStart(2, "0"), a = String(t.getDate()).padStart(2, "0");
+  return `${i}-${s}-${a}`;
 }
-function Ne(t) {
-  const e = new Date(t), i = String(e.getHours()).padStart(2, "0"), a = String(e.getMinutes()).padStart(2, "0");
-  return `${i}:${a}`;
+function Hi(e) {
+  const t = new Date(e), i = String(t.getHours()).padStart(2, "0"), s = String(t.getMinutes()).padStart(2, "0");
+  return `${i}:${s}`;
 }
-function Re(t, e) {
-  if (!t) return null;
-  const i = e && /^\d{2}:\d{2}$/.test(e) ? e : "12:00", a = /* @__PURE__ */ new Date(`${t}T${i}:00`);
-  return Number.isNaN(a.getTime()) ? null : a.getTime();
+function Vi(e, t) {
+  if (!e) return null;
+  const i = t && /^\d{2}:\d{2}$/.test(t) ? t : "12:00", s = /* @__PURE__ */ new Date(`${e}T${i}:00`);
+  return Number.isNaN(s.getTime()) ? null : s.getTime();
 }
-function Be(t, e) {
-  const i = Math.max(Y, Math.min(at, e)), a = i / 2, s = Math.max(0, Math.round(t - a));
-  return { start: s, end: Math.round(s + i) };
+function z(e, t) {
+  const i = Math.max(ee, Math.min(he, t)), s = i / 2, a = Math.max(0, Math.round(e - s));
+  return { start: a, end: Math.round(a + i) };
 }
-function Wt(t, e = Date.now()) {
-  const i = new Date(t), a = new Date(e), s = ae(t);
-  if (i.getFullYear() === a.getFullYear() && i.getMonth() === a.getMonth() && i.getDate() === a.getDate())
-    return `Today • ${s}`;
-  const n = new Date(a);
-  return n.setDate(a.getDate() - 1), i.getFullYear() === n.getFullYear() && i.getMonth() === n.getMonth() && i.getDate() === n.getDate() ? `Yesterday • ${s}` : `${i.toLocaleDateString(void 0, {
+function _t(e, t = Date.now()) {
+  const i = new Date(e), s = new Date(t), a = Rt(e);
+  if (i.getFullYear() === s.getFullYear() && i.getMonth() === s.getMonth() && i.getDate() === s.getDate())
+    return `Today • ${a}`;
+  const n = new Date(s);
+  return n.setDate(s.getDate() - 1), i.getFullYear() === n.getFullYear() && i.getMonth() === n.getMonth() && i.getDate() === n.getDate() ? `Yesterday • ${a}` : `${i.toLocaleDateString(void 0, {
     month: "short",
     day: "numeric"
-  })} • ${s}`;
+  })} • ${a}`;
 }
-var je = Object.defineProperty, Ze = Object.getOwnPropertyDescriptor, z = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? Ze(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && je(e, i, s), s;
+var Ni = Object.defineProperty, Ui = Object.getOwnPropertyDescriptor, y = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Ui(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && Ni(t, i, a), a;
 };
-let A = class extends I {
-  constructor() {
-    super(...arguments), this.visible = !0, this.listExpanded = !1, this.events = [], this.cameras = [], this.showCameraName = !1, this.activeEventId = null, this.canScrollLeft = !1, this.canScrollRight = !1, this.isDraggingStrip = !1, this.stripPointerId = null, this.stripDragStartX = 0, this.stripDragStartScrollLeft = 0, this.stripDidDrag = !1, this.suppressNextClick = !1;
-  }
-  connectedCallback() {
-    super.connectedCallback(), this.resizeObserver = new ResizeObserver(() => {
-      this.updateStripScrollButtons();
-    });
-  }
-  disconnectedCallback() {
-    var t;
-    super.disconnectedCallback(), (t = this.resizeObserver) == null || t.disconnect(), this.observedStripEl = void 0;
-  }
-  updated() {
-    const t = this.filmstripEl;
-    t !== this.observedStripEl && (this.observedStripEl && this.resizeObserver && this.resizeObserver.unobserve(this.observedStripEl), this.observedStripEl = t, t && this.resizeObserver && this.resizeObserver.observe(t)), this.updateStripScrollButtons();
-  }
-  updateStripScrollButtons() {
-    const t = this.filmstripEl;
-    if (!t) {
-      this.canScrollLeft = !1, this.canScrollRight = !1;
-      return;
-    }
-    const e = Math.max(0, t.scrollWidth - t.clientWidth), i = t.scrollLeft > 2, a = e > 2 && t.scrollLeft < e - 2;
-    i !== this.canScrollLeft && (this.canScrollLeft = i), a !== this.canScrollRight && (this.canScrollRight = a);
-  }
-  scrollStripBy(t) {
-    const e = this.filmstripEl;
-    if (!e) return;
-    const i = Math.max(180, Math.round(e.clientWidth * 0.75));
-    e.scrollBy({ left: t * i, behavior: "smooth" });
-  }
-  handleStripWheel(t) {
-    const e = this.filmstripEl;
-    !e || e.scrollWidth <= e.clientWidth + 1 || Math.abs(t.deltaY) > Math.abs(t.deltaX) && t.deltaY !== 0 && (t.preventDefault(), e.scrollLeft += t.deltaY, this.updateStripScrollButtons());
-  }
-  handleStripPointerDown(t) {
-    t.pointerType !== "mouse" || t.button !== 0 || !this.filmstripEl || this.filmstripEl.scrollWidth <= this.filmstripEl.clientWidth + 1 || (this.stripPointerId = t.pointerId, this.stripDragStartX = t.clientX, this.stripDragStartScrollLeft = this.filmstripEl.scrollLeft, this.stripDidDrag = !1, this.suppressNextClick = !1);
-  }
-  handleStripPointerMove(t) {
-    if (t.pointerType !== "mouse" || this.stripPointerId !== t.pointerId || !this.filmstripEl)
-      return;
-    if (t.buttons === 0) {
-      this.endStripDrag(t);
-      return;
-    }
-    const e = t.clientX - this.stripDragStartX;
-    if (!this.stripDidDrag && Math.abs(e) > 5) {
-      this.stripDidDrag = !0, this.isDraggingStrip = !0;
-      try {
-        this.filmstripEl.setPointerCapture(t.pointerId);
-      } catch {
-      }
-    }
-    this.stripDidDrag && (this.filmstripEl.scrollLeft = this.stripDragStartScrollLeft - e, this.updateStripScrollButtons());
-  }
-  endStripDrag(t) {
-    var e;
-    if (this.stripPointerId === t.pointerId) {
-      try {
-        (e = this.filmstripEl) != null && e.hasPointerCapture(t.pointerId) && this.filmstripEl.releasePointerCapture(t.pointerId);
-      } catch {
-      }
-      this.stripDidDrag && (this.suppressNextClick = !0), this.stripPointerId = null, this.stripDidDrag = !1, this.isDraggingStrip = !1;
-    }
-  }
-  handleStripLostPointerCapture(t) {
-    t.target === t.currentTarget && this.endStripDrag(t);
-  }
-  handleStripCardClick(t) {
-    if (this.suppressNextClick) {
-      this.suppressNextClick = !1;
-      return;
-    }
-    this.emitSelect(t);
-  }
-  emitSelect(t) {
-    this.dispatchEvent(
-      new CustomEvent("select-event", {
-        detail: { event: t },
-        bubbles: !0,
-        composed: !0
-      })
-    );
-  }
-  emitToggleMode() {
-    this.dispatchEvent(
-      new CustomEvent("toggle-drawer", {
-        bubbles: !0,
-        composed: !0
-      })
-    );
-  }
-  formatShortClock(t) {
-    return new Date(t).toLocaleTimeString(void 0, {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: !1
-    });
-  }
-  getDisplayTypes(t) {
-    return "merged_types" in t && t.merged_types.length > 0 ? t.merged_types : tt(t);
-  }
-  isEventActive(t) {
-    return this.activeEventId ? t.id === this.activeEventId ? !0 : "member_event_ids" in t && t.member_event_ids.includes(this.activeEventId) : !1;
-  }
-  renderStripChips(t) {
-    const e = t.length <= 2 ? t : t.slice(0, 1), i = t.length - e.length, a = t.map((s) => {
-      var r;
-      return ((r = C[s]) == null ? void 0 : r.label) ?? s;
-    }).join(", ");
-    return p`
-      <div class="strip-tags-stack" title=${a}>
-        ${e.map((s) => {
-      const r = C[s] ?? C.motion;
-      return p`
-            <span class="strip-tag" style="background:${r.color}">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d=${r.iconPath}></path>
-              </svg>
-              <span>${r.label}</span>
-            </span>
-          `;
-    })}
-        ${i > 0 ? p`<span class="strip-tag overflow">+${i}</span>` : v}
-      </div>
-    `;
-  }
-  renderListChips(t) {
-    const e = t.length <= 3 ? t : t.slice(0, 2), i = t.length - e.length, a = t.map((s) => {
-      var r;
-      return ((r = C[s]) == null ? void 0 : r.label) ?? s;
-    }).join(", ");
-    return p`
-      <div class="list-chips" title=${a}>
-        ${e.map((s) => {
-      const r = C[s] ?? C.motion;
-      return p`
-            <span class="list-chip" style="background:${r.color}">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d=${r.iconPath}></path>
-              </svg>
-              <span>${r.label}</span>
-            </span>
-          `;
-    })}
-        ${i > 0 ? p`<span class="list-chip overflow">+${i}</span>` : v}
-      </div>
-    `;
-  }
-  render() {
-    if (!this.visible) return v;
-    const t = new Map(this.cameras.map((i) => [i.camera_id, i.name])), e = [...this.events].reverse();
-    return p`
-      <div class="detections-section">
-        <div class="section-header">
-          <div class="header-title">
-            <span>Detections</span>
-            <span class="count-badge">${e.length}</span>
-          </div>
-
-          <button
-            type="button"
-            class="mode-toggle-btn"
-            @click=${this.emitToggleMode}
-            aria-label=${this.listExpanded ? "Switch to filmstrip view" : "Switch to list view"}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d=${this.listExpanded ? w.viewCarousel : w.formatList}
-              ></path>
-            </svg>
-            <span>${this.listExpanded ? "Strip" : "List"}</span>
-          </button>
-        </div>
-
-        ${e.length === 0 ? p`
-              <div class="empty">
-                No detections match the active filters in this window.
-              </div>
-            ` : this.listExpanded ? p`
-                <div class="list-drawer">
-                  ${e.map((i) => {
-      const a = this.getDisplayTypes(i), s = a[0] ?? H(i), r = C[s] ?? C.motion, n = a.map((d) => {
-        var l;
-        return ((l = C[d]) == null ? void 0 : l.label) ?? d;
-      }).join(", "), o = t.get(i.camera_id) ?? i.camera_id, c = this.isEventActive(i);
-      return p`
-                      <button
-                        type="button"
-                        class="event-row ${c ? "active" : ""}"
-                        @click=${() => this.emitSelect(i)}
-                      >
-                        ${i.thumbnail_url ? p`
-                              <img
-                                class="thumb"
-                                src=${i.thumbnail_url}
-                                alt=${n}
-                                loading="lazy"
-                                @error=${(d) => {
-        d.target.style.display = "none";
-      }}
-                              />
-                            ` : p`
-                              <div
-                                class="thumb-placeholder"
-                                style="background:${r.color}"
-                              >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d=${r.iconPath}></path>
-                                </svg>
-                              </div>
-                            `}
-
-                        <div class="meta">
-                          ${this.renderListChips(a)}
-                          <div class="sub-line">
-                            ${ae(i.start)} •
-                            ${Tt(i.end - i.start)}${this.showCameraName ? ` • ${o}` : ""}
-                          </div>
-                        </div>
-
-                        ${i.score !== null ? p`<span class="score">${i.score}%</span>` : v}
-                      </button>
-                    `;
-    })}
-                </div>
-              ` : p`
-                <div class="filmstrip-wrap">
-                  ${this.canScrollLeft ? p`
-                        <button
-                          type="button"
-                          class="strip-nav-btn prev"
-                          aria-label="Scroll detections left"
-                          @click=${() => this.scrollStripBy(-1)}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d=${w.chevronLeft}></path>
-                          </svg>
-                        </button>
-                      ` : v}
-
-                  <div
-                    class="filmstrip ${this.isDraggingStrip ? "dragging" : ""}"
-                    role="list"
-                    aria-label="Recent detections"
-                    @scroll=${this.updateStripScrollButtons}
-                    @wheel=${this.handleStripWheel}
-                    @pointerdown=${this.handleStripPointerDown}
-                    @pointermove=${this.handleStripPointerMove}
-                    @pointerup=${this.endStripDrag}
-                    @pointercancel=${this.endStripDrag}
-                    @lostpointercapture=${this.handleStripLostPointerCapture}
-                  >
-                    ${e.map((i) => {
-      const a = this.getDisplayTypes(i), s = a[0] ?? H(i), r = C[s] ?? C.motion, n = t.get(i.camera_id) ?? i.camera_id, o = this.isEventActive(i);
-      return p`
-                        <button
-                          type="button"
-                          role="listitem"
-                          class="strip-card ${o ? "active" : ""}"
-                          @click=${() => this.handleStripCardClick(i)}
-                        >
-                          <div class="strip-media">
-                            ${i.thumbnail_url ? p`
-                                  <img
-                                    src=${i.thumbnail_url}
-                                    alt=${r.label}
-                                    loading="lazy"
-                                    draggable="false"
-                                    @error=${(c) => {
-        c.target.style.display = "none";
-      }}
-                                  />
-                                ` : p`
-                                  <div
-                                    class="strip-fallback"
-                                    style="background:${r.color}"
-                                  >
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                      <path d=${r.iconPath}></path>
-                                    </svg>
-                                  </div>
-                                `}
-                            ${this.renderStripChips(a)}
-                          </div>
-
-                          <div class="strip-info">
-                            <div class="strip-time-row">
-                              <span class="strip-time"
-                                >${this.formatShortClock(i.start)}</span
-                              >
-                              <span class="strip-dur"
-                                >${Tt(i.end - i.start)}</span
-                              >
-                            </div>
-                            ${this.showCameraName ? p`<div class="strip-cam">${n}</div>` : v}
-                          </div>
-                        </button>
-                      `;
-    })}
-                  </div>
-
-                  ${this.canScrollRight ? p`
-                        <button
-                          type="button"
-                          class="strip-nav-btn next"
-                          aria-label="Scroll detections right"
-                          @click=${() => this.scrollStripBy(1)}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d=${w.chevronRight}></path>
-                          </svg>
-                        </button>
-                      ` : v}
-                </div>
-              `}
-      </div>
-    `;
-  }
-};
-A.styles = K`
-    :host {
-      display: block;
-    }
-
-    button {
-      font-family: inherit;
-      color: var(--upt-text, inherit);
-      cursor: pointer;
-    }
-
-    .detections-section {
-      border-top: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
-      background: var(--upt-bg, #ffffff);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px 4px;
-      gap: 8px;
-      min-height: 40px;
-      box-sizing: border-box;
-    }
-
-    .header-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--upt-text, inherit);
-    }
-
-    .count-badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--upt-surface, rgba(127, 127, 127, 0.1));
-      color: var(--upt-text-muted, #6b7280);
-      font-size: 11px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mode-toggle-btn {
-      min-height: 36px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--upt-text-muted, #6b7280);
-      font-size: 12px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .mode-toggle-btn:hover {
-      background: var(--upt-surface, rgba(127, 127, 127, 0.1));
-      color: var(--upt-text, inherit);
-    }
-
-    .mode-toggle-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .empty {
-      padding: 12px 12px 16px;
-      text-align: center;
-      color: var(--upt-text-muted, #6b7280);
-      font-size: 12px;
-    }
-
-    /* Horizontal swipeable / scrollable filmstrip */
-    .filmstrip-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .filmstrip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 4px 12px 12px;
-      scroll-padding-inline: 12px;
-      box-sizing: border-box;
-      scroll-snap-type: x proximity;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      user-select: none;
-    }
-
-    .filmstrip::-webkit-scrollbar {
-      display: none;
-    }
-
-    @media (pointer: fine) {
-      .filmstrip {
-        cursor: grab;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
-        padding-bottom: 10px;
-      }
-
-      .filmstrip::-webkit-scrollbar {
-        display: block;
-        height: 6px;
-      }
-
-      .filmstrip::-webkit-scrollbar-track {
-        background: transparent;
-        margin: 0 12px;
-      }
-
-      .filmstrip::-webkit-scrollbar-thumb {
-        background: rgba(127, 127, 127, 0.32);
-        border-radius: 999px;
-      }
-
-      .filmstrip::-webkit-scrollbar-thumb:hover {
-        background: rgba(127, 127, 127, 0.52);
-      }
-    }
-
-    .filmstrip.dragging {
-      cursor: grabbing;
-      scroll-snap-type: none;
-    }
-
-    .strip-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-56%);
-      z-index: 3;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
-      background: color-mix(in srgb, var(--upt-bg, #1c1c1c) 90%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--upt-text, inherit);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      opacity: 0.92;
-      transition: opacity 0.15s ease, background 0.15s ease, transform 0.12s ease;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .strip-nav-btn {
-        display: inline-flex;
-      }
-    }
-
-    .strip-nav-btn:hover {
-      opacity: 1;
-      background: var(--upt-bg, #1c1c1c);
-      transform: translateY(-56%) scale(1.06);
-    }
-
-    .strip-nav-btn.prev {
-      left: 6px;
-    }
-
-    .strip-nav-btn.next {
-      right: 6px;
-    }
-
-    .strip-nav-btn svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-
-    .strip-card {
-      width: 134px;
-      flex-shrink: 0;
-      scroll-snap-align: start;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
-      background: var(--upt-surface, rgba(127, 127, 127, 0.06));
-      padding: 0;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      transition: border-color 0.15s ease, transform 0.1s ease;
-    }
-
-    .strip-card:hover {
-      border-color: color-mix(in srgb, var(--upt-primary, #03a9f4) 55%, transparent);
-    }
-
-    .strip-card:active {
-      transform: scale(0.97);
-    }
-
-    .strip-card.active {
-      border-color: var(--upt-primary, #03a9f4);
-      box-shadow: 0 0 0 1px var(--upt-primary, #03a9f4);
-    }
-
-    .strip-media {
-      position: relative;
-      width: 100%;
-      height: 75px;
-      background: #0f172a;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .strip-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-    }
-
-    .strip-fallback {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      opacity: 0.9;
-    }
-
-    .strip-fallback svg {
-      width: 24px;
-      height: 24px;
-      fill: currentColor;
-    }
-
-    .strip-tags-stack {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      right: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 4px;
-      pointer-events: none;
-    }
-
-    .strip-tag {
-      padding: 2px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 1.3;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      box-sizing: border-box;
-    }
-
-    .strip-tag.overflow {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-
-    .strip-tag svg {
-      width: 11px;
-      height: 11px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    .strip-info {
-      padding: 7px 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .strip-time-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .strip-time {
-      font-weight: 600;
-      color: var(--upt-text, inherit);
-    }
-
-    .strip-dur {
-      font-size: 11px;
-      color: var(--upt-text-muted, #6b7280);
-    }
-
-    .strip-cam {
-      font-size: 11px;
-      color: var(--upt-text-muted, #6b7280);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Expanded vertical HA list view */
-    .list-drawer {
-      max-height: 260px;
-      overflow-y: auto;
-      padding: 4px 12px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .event-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      min-height: 56px;
-      border-radius: 12px;
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
-      background: var(--upt-surface, rgba(127, 127, 127, 0.06));
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
-      box-sizing: border-box;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .event-row:hover {
-      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.12));
-    }
-
-    .event-row.active {
-      border-color: var(--upt-primary, #03a9f4);
-      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.12));
-    }
-
-    .thumb {
-      width: 72px;
-      height: 42px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #0f172a;
-      flex-shrink: 0;
-    }
-
-    .thumb-placeholder {
-      width: 72px;
-      height: 42px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      flex-shrink: 0;
-    }
-
-    .thumb-placeholder svg {
-      width: 20px;
-      height: 20px;
-      fill: currentColor;
-    }
-
-    .meta {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .list-chips {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .list-chip {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .list-chip.overflow {
-      background: var(--upt-surface-strong, rgba(127, 127, 127, 0.24));
-      color: var(--upt-text, inherit);
-    }
-
-    .list-chip svg {
-      width: 12px;
-      height: 12px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    .sub-line {
-      font-size: 11px;
-      color: var(--upt-text-muted, #6b7280);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .score {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--upt-bg, #ffffff);
-      color: var(--upt-text-muted, #6b7280);
-      flex-shrink: 0;
-    }
-
-    @container (min-width: 560px) {
-      .strip-card {
-        width: 156px;
-      }
-
-      .strip-media {
-        height: 88px;
-      }
-    }
-  `;
-z([
-  f({ type: Boolean })
-], A.prototype, "visible", 2);
-z([
-  f({ type: Boolean })
-], A.prototype, "listExpanded", 2);
-z([
-  f({ attribute: !1 })
-], A.prototype, "events", 2);
-z([
-  f({ attribute: !1 })
-], A.prototype, "cameras", 2);
-z([
-  f({ type: Boolean })
-], A.prototype, "showCameraName", 2);
-z([
-  f({ type: String })
-], A.prototype, "activeEventId", 2);
-z([
-  m()
-], A.prototype, "canScrollLeft", 2);
-z([
-  m()
-], A.prototype, "canScrollRight", 2);
-z([
-  m()
-], A.prototype, "isDraggingStrip", 2);
-z([
-  Q(".filmstrip")
-], A.prototype, "filmstripEl", 2);
-A = z([
-  J("upt-event-drawer")
-], A);
-var Ye = Object.defineProperty, We = Object.getOwnPropertyDescriptor, T = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? We(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && Ye(e, i, s), s;
-};
-let _ = class extends I {
-  constructor() {
-    super(...arguments), this.cameras = [], this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.playheadMs = Date.now(), this.nowMs = Date.now(), this.isLive = !0, this.activeZoom = "1h", this.heightPx = 150, this.dataMode = "enhanced", this.collapsed = !1, this.compact = !1, this.hoveredEvent = null, this.hoverX = 0, this.hoverY = 0, this.hoverThumbFailed = !1, this.canvasWidth = 360, this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.isActivelyDragging = !1, this.activePointers = /* @__PURE__ */ new Map(), this.gestureMode = "none", this.dragPointerId = null, this.dragStartX = 0, this.dragStartTime = 0, this.dragStartEventId = null, this.didMove = !1, this.pinchStartDist = 0, this.pinchStartSpan = 0, this.doubleTapStartY = 0, this.doubleTapStartSpan = 0, this.lastTapTime = 0, this.lastTapX = 0, this.lastTapY = 0, this.eventLookup = /* @__PURE__ */ new Map();
-  }
-  connectedCallback() {
-    super.connectedCallback(), this.resizeObserver = new ResizeObserver((t) => {
-      for (const e of t)
-        e.contentRect.width > 0 && (this.canvasWidth = e.contentRect.width);
-    });
-  }
-  updated() {
-    this.syncResizeObserver();
-  }
-  syncResizeObserver() {
-    const t = this.lanesEl;
-    t !== this.observedEl && (this.observedEl && this.resizeObserver && this.resizeObserver.unobserve(this.observedEl), this.observedEl = t, t && this.resizeObserver && (this.resizeObserver.observe(t), t.clientWidth > 0 && (this.canvasWidth = t.clientWidth)));
-  }
-  disconnectedCallback() {
-    var t;
-    super.disconnectedCallback(), (t = this.resizeObserver) == null || t.disconnect(), this.observedEl = void 0, this.resetGestureState();
-  }
-  emit(t, e) {
-    this.dispatchEvent(
-      new CustomEvent(t, { detail: e, bubbles: !0, composed: !0 })
-    );
-  }
-  resetGestureState() {
-    this.activePointers.clear(), this.gestureMode = "none", this.dragPointerId = null, this.dragStartEventId = null, this.dragStartCameraId = void 0, this.didMove = !1, this.isActivelyDragging = !1;
-  }
-  releaseCaptureSafe(t) {
-    var e;
-    try {
-      (e = this.lanesEl) != null && e.hasPointerCapture(t) && this.lanesEl.releasePointerCapture(t);
-    } catch {
-    }
-  }
-  getDisplayedCameras() {
-    if (!this.compact && this.mode === "multi" && this.cameras.length > 0)
-      return this.cameras;
-    const t = this.cameras.find((e) => e.camera_id === this.activeCameraId) ?? this.cameras[0];
-    return t ? [t] : [];
-  }
-  handleWheel(t) {
-    t.preventDefault();
-    const e = this.viewEnd - this.viewStart, i = t.deltaY > 0 ? 1.25 : 0.8, a = Math.max(
-      Y,
-      Math.min(at, e * i)
-    );
-    this.emit("zoom-change", { targetSpanMs: a, anchorRatio: 0.5 });
-  }
-  handlePointerDown(t) {
-    var n;
-    if (t.pointerType === "mouse" && t.button !== 0) return;
-    t.pointerType === "mouse" && this.activePointers.clear();
-    try {
-      (n = this.lanesEl) == null || n.setPointerCapture(t.pointerId);
-    } catch {
-    }
-    if (this.activePointers.set(t.pointerId, { x: t.clientX, y: t.clientY }), this.activePointers.size >= 2) {
-      const o = Array.from(this.activePointers.values());
-      this.pinchStartDist = Math.max(
-        12,
-        Math.hypot(o[1].x - o[0].x, o[1].y - o[0].y)
-      ), this.pinchStartSpan = this.viewEnd - this.viewStart, this.gestureMode = "pinch", this.dragPointerId = null, this.dragStartEventId = null, this.didMove = !0, this.lastTapTime = 0, this.isActivelyDragging = !1, this.hoveredEvent = null;
-      return;
-    }
-    const e = t.target, i = e == null ? void 0 : e.closest(".lane"), a = e == null ? void 0 : e.closest(".event-bar");
-    this.dragStartCameraId = (i == null ? void 0 : i.dataset.cameraId) || void 0, this.dragStartEventId = (a == null ? void 0 : a.dataset.eventId) || null;
-    const s = Date.now(), r = !this.dragStartEventId && s - this.lastTapTime < 340 && Math.hypot(t.clientX - this.lastTapX, t.clientY - this.lastTapY) < 44;
-    if (this.dragPointerId = t.pointerId, this.didMove = !1, this.hoveredEvent = null, r) {
-      this.gestureMode = "double-tap-zoom", this.doubleTapStartY = t.clientY, this.doubleTapStartSpan = this.viewEnd - this.viewStart, this.isActivelyDragging = !0;
-      return;
-    }
-    this.gestureMode = "scrub", this.dragStartX = t.clientX, this.dragStartTime = this.isLive ? this.nowMs : this.playheadMs, this.isActivelyDragging = !0;
-  }
-  handlePointerMove(t) {
-    if (t.pointerType === "mouse" && t.buttons === 0 && this.gestureMode !== "none") {
-      this.handlePointerCancel(t);
-      return;
-    }
-    if (this.activePointers.has(t.pointerId) && this.activePointers.set(t.pointerId, { x: t.clientX, y: t.clientY }), this.gestureMode === "pinch") {
-      if (this.activePointers.size >= 2 && this.pinchStartDist >= 12) {
-        const n = Array.from(this.activePointers.values()), o = Math.hypot(n[1].x - n[0].x, n[1].y - n[0].y), c = this.pinchStartDist / Math.max(12, o), d = Math.max(
-          Y,
-          Math.min(at, this.pinchStartSpan * c)
-        );
-        this.emit("zoom-change", { targetSpanMs: d, anchorRatio: 0.5 });
-      }
-      return;
-    }
-    if (this.gestureMode === "double-tap-zoom" && t.pointerId === this.dragPointerId) {
-      const n = t.clientY - this.doubleTapStartY;
-      if (Math.abs(n) > 5 && (this.didMove = !0), !this.didMove) return;
-      const o = Math.pow(2, -n / 90), c = Math.max(
-        Y,
-        Math.min(at, this.doubleTapStartSpan * o)
-      );
-      this.emit("zoom-change", { targetSpanMs: c, anchorRatio: 0.5 });
-      return;
-    }
-    if (this.gestureMode !== "scrub" || t.pointerId !== this.dragPointerId || !this.lanesEl)
-      return;
-    const e = t.clientX - this.dragStartX;
-    if (Math.abs(e) > 4 && (this.didMove = !0), !this.didMove) return;
-    const i = Math.max(100, this.lanesEl.clientWidth), a = this.viewEnd - this.viewStart, s = -(e / i) * a, r = Math.min(
-      this.nowMs,
-      Math.max(0, this.dragStartTime + s)
-    );
-    this.emit("scrub-move", {
-      playheadMs: Math.round(r),
-      panDeltaMs: s
-    });
-  }
-  handlePointerUp(t) {
-    if (this.releaseCaptureSafe(t.pointerId), this.activePointers.delete(t.pointerId), this.gestureMode === "pinch") {
-      this.activePointers.size === 0 && this.resetGestureState();
-      return;
-    }
-    if (this.gestureMode === "double-tap-zoom" && t.pointerId === this.dragPointerId) {
-      const o = this.didMove;
-      if (this.lastTapTime = 0, this.resetGestureState(), !o) {
-        const c = this.viewEnd - this.viewStart, d = Math.max(Y, c * 0.5);
-        this.emit("zoom-change", { targetSpanMs: d, anchorRatio: 0.5 });
-      }
-      return;
-    }
-    if (this.gestureMode !== "scrub" || t.pointerId !== this.dragPointerId) {
-      this.activePointers.size === 0 && this.resetGestureState();
-      return;
-    }
-    const e = this.didMove, i = this.dragStartEventId, a = this.dragStartCameraId;
-    if (this.resetGestureState(), e) {
-      this.lastTapTime = 0, this.emit("scrub-end", { playheadMs: this.playheadMs });
-      return;
-    }
-    if (this.lastTapTime = Date.now(), this.lastTapX = t.clientX, this.lastTapY = t.clientY, i) {
-      const o = this.eventLookup.get(i);
-      if (o) {
-        this.emit("select-event", { event: o });
-        return;
-      }
-    }
-    if (!this.lanesEl) return;
-    const s = this.lanesEl.getBoundingClientRect(), r = Math.max(0, Math.min(1, (t.clientX - s.left) / s.width)), n = Math.min(
-      this.nowMs,
-      Math.max(0, Oe(r, this.viewStart, this.viewEnd))
-    );
-    this.emit("seek-time", { playheadMs: n, cameraId: a });
-  }
-  handlePointerCancel(t) {
-    this.releaseCaptureSafe(t.pointerId), this.activePointers.delete(t.pointerId);
-    const e = this.gestureMode === "scrub" && t.pointerId === this.dragPointerId && this.didMove;
-    (this.activePointers.size === 0 || t.pointerId === this.dragPointerId) && this.resetGestureState(), e && this.emit("scrub-end", { playheadMs: this.playheadMs });
-  }
-  handleLostPointerCapture(t) {
-    t.target === t.currentTarget && this.handlePointerCancel(t);
-  }
-  handleEventHover(t, e) {
-    "ontouchstart" in window && e !== null || this.isActivelyDragging && e !== null || (this.hoveredEvent = e, this.hoverThumbFailed = !1, this.hoverX = Math.min(window.innerWidth - 245, Math.max(12, t.clientX - 115)), this.hoverY = Math.max(12, t.clientY - 190));
-  }
-  handleDateOrTimeChange() {
-    const t = this.renderRoot.querySelector("#upt-jump-date"), e = this.renderRoot.querySelector("#upt-jump-time"), i = Re(
-      (t == null ? void 0 : t.value) ?? "",
-      (e == null ? void 0 : e.value) ?? "12:00"
-    );
-    i !== null && this.emit("jump-to-time", { timeMs: Math.min(this.nowMs, i) });
-  }
-  shiftFocus(t) {
-    const e = this.isLive ? this.nowMs : this.playheadMs, i = Math.min(this.nowMs, Math.max(0, e + t));
-    this.emit("jump-to-time", { timeMs: i });
-  }
-  handleToggleCollapse() {
-    this.collapsed || (this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.hoveredEvent = null), this.emit("toggle-collapse");
-  }
-  render() {
-    const t = this.getDisplayedCameras(), e = Ve(this.viewStart, this.viewEnd, this.canvasWidth), i = It(this.events, this.activeFilters), a = se(this.nowMs, this.viewStart, this.viewEnd), s = this.isLive ? this.nowMs : this.playheadMs;
-    this.eventLookup.clear();
-    for (const l of i)
-      this.eventLookup.set(l.id, l);
-    const r = !this.compact && this.collapsed, n = this.compact ? 44 : t.length > 1 ? Math.max(54, Math.floor(this.heightPx / t.length)) : Math.max(60, Math.min(92, this.heightPx - 58)), o = Math.max(0, Math.min(100, a * 100)), c = He(s), d = Ne(s);
-    return p`
-      <div
-        class="scrubber-section ${r ? "collapsed" : ""} ${this.compact ? "compact" : ""}"
-      >
-        <div class="scrubber-header">
-          <div class="header-left">
-            ${this.compact ? p`
-                  <button
-                    type="button"
-                    class="header-pill-btn icon-only"
-                    aria-label="Zoom out timeline"
-                    title="Zoom out"
-                    @click=${() => this.emit("step-zoom", { direction: "out" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.zoomOut}></path>
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="header-pill-btn icon-only"
-                    aria-label="Zoom in timeline"
-                    title="Zoom in"
-                    @click=${() => this.emit("step-zoom", { direction: "in" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.zoomIn}></path>
-                    </svg>
-                  </button>
-                ` : r ? p`
-                    <button
-                      type="button"
-                      class="header-pill-btn"
-                      aria-expanded="false"
-                      aria-label="Expand timeline scrub bar"
-                      @click=${this.handleToggleCollapse}
-                    >
-                      <span>Timeline</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.chevronDown}></path>
-                      </svg>
-                    </button>
-                  ` : p`
-                    <button
-                      type="button"
-                      class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
-                      aria-expanded=${String(this.zoomMenuOpen)}
-                      aria-label="Timeline zoom range"
-                      @click=${() => {
-      this.zoomMenuOpen = !this.zoomMenuOpen, this.zoomMenuOpen && (this.jumpSheetOpen = !1);
-    }}
-                    >
-                      <span>${this.activeZoom ?? "Zoom"}</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.chevronDown}></path>
-                      </svg>
-                    </button>
-                  `}
-          </div>
-
-          ${r ? p`
-                <button
-                  type="button"
-                  class="timestamp-pill"
-                  title=${`${St(s)} — Click to expand timeline`}
-                  @click=${this.handleToggleCollapse}
-                >
-                  ${Wt(s, this.nowMs)}
-                </button>
-              ` : p`
-                <div class="timestamp-pill" title=${St(s)}>
-                  ${Wt(s, this.nowMs)}
-                </div>
-              `}
-
-          <div class="header-right">
-            ${this.isLive ? v : p`
-                  <button
-                    type="button"
-                    class="live-jump-chip"
-                    @click=${() => this.emit("return-to-live")}
-                    title="Return to Live"
-                  >
-                    <span class="live-jump-dot"></span>
-                    <span>LIVE</span>
-                  </button>
-                `}
-            ${!this.compact && !r ? p`
-                  <button
-                    type="button"
-                    class="header-pill-btn icon-only ${this.jumpSheetOpen ? "active" : ""}"
-                    aria-expanded=${String(this.jumpSheetOpen)}
-                    aria-label="Jump to date and time"
-                    title="Jump to date & time"
-                    @click=${() => {
-      this.jumpSheetOpen = !this.jumpSheetOpen, this.jumpSheetOpen && (this.zoomMenuOpen = !1);
-    }}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.calendarClock}></path>
-                    </svg>
-                  </button>
-                ` : v}
-            ${this.compact ? v : p`
-                  <button
-                    type="button"
-                    class="header-pill-btn icon-only"
-                    aria-expanded=${String(!r)}
-                    aria-label=${r ? "Expand scrub bar" : "Collapse scrub bar"}
-                    title=${r ? "Expand scrub bar" : "Collapse scrub bar"}
-                    @click=${this.handleToggleCollapse}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d=${r ? w.chevronDown : w.chevronUp}
-                      ></path>
-                    </svg>
-                  </button>
-                `}
-          </div>
-        </div>
-
-        ${!this.compact && !r && this.zoomMenuOpen ? p`
-              <div class="inline-sheet">
-                <div class="sheet-row">
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Zoom out"
-                    @click=${() => this.emit("step-zoom", { direction: "out" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.zoomOut}></path>
-                    </svg>
-                  </button>
-                  ${zt.map(
-      (l) => p`
-                      <button
-                        type="button"
-                        class="sheet-btn ${this.activeZoom === l ? "active" : ""}"
-                        @click=${() => {
-        this.emit("select-zoom", { preset: l }), this.zoomMenuOpen = !1;
-      }}
-                      >
-                        ${l}
-                      </button>
-                    `
-    )}
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Zoom in"
-                    @click=${() => this.emit("step-zoom", { direction: "in" })}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.zoomIn}></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            ` : v}
-
-        ${!this.compact && !r && this.jumpSheetOpen ? p`
-              <div class="inline-sheet">
-                <div class="sheet-row">
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    @click=${() => {
-      this.emit("return-to-live"), this.jumpSheetOpen = !1;
-    }}
-                  >
-                    Live Now
-                  </button>
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    @click=${() => {
-      this.emit("jump-to-time", { timeMs: this.nowMs - 900 * 1e3 }), this.jumpSheetOpen = !1;
-    }}
-                  >
-                    -15m
-                  </button>
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    @click=${() => {
-      this.emit("jump-to-time", { timeMs: this.nowMs - 3600 * 1e3 }), this.jumpSheetOpen = !1;
-    }}
-                  >
-                    -1h
-                  </button>
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    @click=${() => {
-      this.emit("jump-to-time", {
-        timeMs: this.nowMs - 1440 * 60 * 1e3
-      }), this.jumpSheetOpen = !1;
-    }}
-                  >
-                    Yesterday
-                  </button>
-                </div>
-                <div class="sheet-grid-2">
-                  <input
-                    id="upt-jump-date"
-                    class="sheet-input"
-                    type="date"
-                    .value=${c}
-                    @change=${this.handleDateOrTimeChange}
-                    aria-label="Date picker"
-                  />
-                  <input
-                    id="upt-jump-time"
-                    class="sheet-input"
-                    type="time"
-                    .value=${d}
-                    @change=${this.handleDateOrTimeChange}
-                    aria-label="Time picker"
-                  />
-                </div>
-                <div class="sheet-grid-2">
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Previous day"
-                    @click=${() => this.shiftFocus(-1440 * 60 * 1e3)}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.chevronLeft}></path>
-                    </svg>
-                    <span>Prev Day</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="sheet-btn"
-                    aria-label="Next day"
-                    @click=${() => this.shiftFocus(1440 * 60 * 1e3)}
-                  >
-                    <span>Next Day</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.chevronRight}></path>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            ` : v}
-
-        ${r ? v : p`
-              <div class="timeline-well">
-                <div class="axis-row">
-                  ${e.map(
-      (l) => p`
-                      <div
-                        class="tick ${l.major ? "major" : ""}"
-                        style="left: ${(l.ratio * 100).toFixed(4)}%"
-                      >
-                        ${l.label ? p`<span class="tick-label">${l.label}</span>` : v}
-                      </div>
-                    `
-    )}
-                </div>
-
-                <div
-                  class="lanes-area ${this.isActivelyDragging ? "dragging" : ""}"
-                  style="max-height: ${Math.max(120, this.heightPx)}px"
-                  @wheel=${this.handleWheel}
-                  @pointerdown=${this.handlePointerDown}
-                  @pointermove=${this.handlePointerMove}
-                  @pointerup=${this.handlePointerUp}
-                  @pointercancel=${this.handlePointerCancel}
-                  @lostpointercapture=${this.handleLostPointerCapture}
-                >
-                  ${t.map((l) => {
-      const u = i.filter(
-        (h) => h.camera_id === l.camera_id || h.entity_id === l.entity_id
-      ), g = ze(
-        u,
-        this.activeFilters,
-        this.viewStart,
-        this.viewEnd,
-        this.canvasWidth
-      ), x = t.length > 1, M = g.length > 4;
-      return p`
-                      <div
-                        class="lane ${x ? "has-badge" : ""} ${l.camera_id === this.activeCameraId && t.length > 1 ? "focused" : ""}"
-                        data-camera-id=${l.camera_id}
-                        style="min-height: ${n}px"
-                      >
-                        ${x ? p`
-                              <div class="lane-label">
-                                <span
-                                  class="lane-dot ${l.is_connected ? "" : "offline"}"
-                                ></span>
-                                <span>${l.name}</span>
-                              </div>
-                            ` : v}
-
-                        ${this.dataMode === "enhanced" && l.is_recording ? p`<div
-                              class="recording-bar"
-                              style="width: ${o.toFixed(2)}%"
-                            ></div>` : v}
-
-                        <div class="track-stack">
-                          ${g.map((h) => {
-        const $ = C[h.type] ?? C.motion, P = h.hasIcons ? M ? 14 : 16 : M ? 5 : 7;
-        return p`
-                              <div
-                                class="detection-track"
-                                style="height: ${P}px"
-                                data-track-type=${h.type}
-                              >
-                                ${h.segments.map((E) => {
-          const dt = E.event.id === this.activeEventId;
-          return p`
-                                    <div
-                                      class="event-bar ${dt ? "active" : ""}"
-                                      data-event-id=${E.event.id}
-                                      style="left: ${E.leftPct.toFixed(
-            3
-          )}%; width: max(3px, ${E.widthPct.toFixed(
-            3
-          )}%); background: ${$.color}; --bar-color: ${$.color};"
-                                      @mousemove=${(gt) => this.handleEventHover(gt, E.event)}
-                                      @mouseleave=${(gt) => this.handleEventHover(gt, null)}
-                                    >
-                                      ${E.showIcon ? p`
-                                            <svg
-                                              viewBox="0 0 24 24"
-                                              aria-hidden="true"
-                                            >
-                                              <path d=${$.iconPath}></path>
-                                            </svg>
-                                          ` : v}
-                                    </div>
-                                  `;
-        })}
-                              </div>
-                            `;
-      })}
-                        </div>
-                      </div>
-                    `;
-    })}
-
-                  ${o < 100 ? p`<div
-                        class="future-shade"
-                        style="left: ${o.toFixed(3)}%"
-                      ></div>` : v}
-
-                  ${a >= 0 && a <= 1 ? p`<div
-                        class="now-marker"
-                        style="left: ${(a * 100).toFixed(3)}%"
-                      ></div>` : v}
-                </div>
-
-                <div class="center-needle">
-                  <div class="center-needle-cap"></div>
-                </div>
-              </div>
-            `}
-      </div>
-
-      ${!this.collapsed && this.hoveredEvent ? this.renderHoverTooltip(this.hoveredEvent) : v}
-    `;
-  }
-  renderHoverTooltip(t) {
-    const e = tt(t);
-    return p`
-      <div class="tooltip" style="left:${this.hoverX}px; top:${this.hoverY}px;">
-        ${t.thumbnail_url && !this.hoverThumbFailed ? p`
-              <img
-                src=${t.thumbnail_url}
-                alt="Event preview"
-                @error=${() => {
-      this.hoverThumbFailed = !0;
-    }}
-              />
-            ` : v}
-        <div class="tooltip-body">
-          <strong>${St(t.start)}</strong>
-          <span>Duration: ${Tt(t.end - t.start)}</span>
-          <div class="tooltip-badges">
-            ${e.map((i) => {
-      const a = C[i] ?? C.motion;
-      return p`
-                <span class="tooltip-badge" style="background:${a.color}">
-                  ${a.label}
-                </span>
-              `;
-    })}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-};
-_.styles = K`
-    :host {
-      display: block;
-      position: relative;
-      user-select: none;
-    }
-
-    .scrubber-section {
-      padding: 10px 12px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--upt-bg, #ffffff);
-    }
-
-    .scrubber-section.collapsed {
-      padding: 8px 12px 4px;
-      gap: 0;
-    }
-
-    .scrubber-section.compact {
-      padding: 0;
-      gap: 6px;
-      background: transparent;
-      color: #f8fafc;
-    }
-
-    .scrubber-section.compact .header-pill-btn {
-      min-height: 30px;
-      min-width: 30px;
-      padding: 0 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 18, 24, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #f8fafc;
-      font-size: 12px;
-    }
-
-    .scrubber-section.compact .header-pill-btn.icon-only {
-      width: 30px;
-      padding: 0;
-    }
-
-    .scrubber-section.compact .timestamp-pill {
-      min-height: 30px;
-      background: rgba(15, 18, 24, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #e2e8f0;
-    }
-
-    .scrubber-section.compact .live-jump-chip {
-      min-height: 30px;
-      background: rgba(239, 68, 68, 0.24);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-    }
-
-    .scrubber-section.compact .timeline-well {
-      background: rgba(12, 16, 23, 0.76);
-      border-color: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    .scrubber-section.compact .axis-row {
-      height: 20px;
-      font-size: 10px;
-      color: rgba(241, 245, 249, 0.72);
-      border-bottom-color: rgba(255, 255, 255, 0.12);
-    }
-
-    .scrubber-section.compact .tick {
-      border-left-color: rgba(255, 255, 255, 0.12);
-    }
-
-    .scrubber-section.compact .tick.major {
-      border-left-color: rgba(255, 255, 255, 0.28);
-    }
-
-    .scrubber-section.compact .lane {
-      min-height: 44px;
-      padding: 6px 0 10px;
-    }
-
-    .scrubber-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: relative;
-    }
-
-    .header-left,
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .header-pill-btn {
-      min-height: 36px;
-      min-width: 36px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: none;
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      color: var(--upt-text, inherit);
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .header-pill-btn.icon-only {
-      padding: 0;
-      width: 36px;
-    }
-
-    .header-pill-btn:hover {
-      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
-    }
-
-    .header-pill-btn.active {
-      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
-      color: var(--upt-primary, #03a9f4);
-    }
-
-    .header-pill-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    .timestamp-pill {
-      min-height: 34px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: none;
-      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
-      color: var(--upt-primary, #03a9f4);
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    button.timestamp-pill {
-      cursor: pointer;
-    }
-
-    .live-jump-chip {
-      min-height: 34px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: none;
-      background: var(--upt-danger-soft, rgba(239, 68, 68, 0.16));
-      color: var(--upt-danger, #ef4444);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .live-jump-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .inline-sheet {
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sheet-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .sheet-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    button {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    .sheet-btn {
-      min-height: 38px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
-      background: var(--upt-bg, #ffffff);
-      color: var(--upt-text, inherit);
-      font-size: 12px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      flex: 1 1 auto;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .sheet-btn:hover {
-      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
-    }
-
-    .sheet-btn.active {
-      background: var(--upt-primary, #03a9f4);
-      border-color: var(--upt-primary, #03a9f4);
-      color: var(--upt-primary-text, #ffffff);
-      font-weight: 600;
-    }
-
-    .sheet-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .sheet-input {
-      min-height: 38px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.2));
-      background: var(--upt-bg, #ffffff);
-      color: var(--upt-text, inherit);
-      font-size: 13px;
-      font-family: inherit;
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-    }
-
-    .timeline-well {
-      position: relative;
-      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .axis-row {
-      position: relative;
-      height: 24px;
-      border-bottom: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
-      overflow: hidden;
-      font-size: 11px;
-      color: var(--upt-text-muted, #6b7280);
-      pointer-events: none;
-    }
-
-    .tick {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-left: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
-    }
-
-    .tick.major {
-      border-left-color: rgba(127, 127, 127, 0.35);
-    }
-
-    .tick-label {
-      position: absolute;
-      top: 4px;
-      left: 5px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      font-weight: 500;
-    }
-
-    .lanes-area {
-      position: relative;
-      overflow-y: auto;
-      overflow-x: hidden;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    .lanes-area.dragging {
-      cursor: grabbing;
-    }
-
-    .lane {
-      position: relative;
-      min-height: 58px;
-      border-bottom: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.12));
-      display: flex;
-      align-items: center;
-      box-sizing: border-box;
-      padding: 8px 0 14px;
-    }
-
-    .lane.has-badge {
-      padding-top: 26px;
-    }
-
-    .lane:last-child {
-      border-bottom: none;
-    }
-
-    .lane.focused {
-      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 5%, transparent);
-    }
-
-    .lane-label {
-      position: absolute;
-      left: 8px;
-      top: 5px;
-      z-index: 3;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--upt-bg, #ffffff);
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      pointer-events: none;
-      opacity: 0.92;
-    }
-
-    .lane-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--upt-success, #4caf50);
-    }
-
-    .lane-dot.offline {
-      background: var(--upt-danger, #ef4444);
-    }
-
-    .recording-bar {
-      position: absolute;
-      left: 0;
-      bottom: 5px;
-      height: 4px;
-      border-radius: 0 999px 999px 0;
-      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 38%, transparent);
-      pointer-events: none;
-    }
-
-    .track-stack {
-      position: relative;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4px;
-      z-index: 2;
-    }
-
-    .detection-track {
-      position: relative;
-      width: 100%;
-      flex-shrink: 0;
-    }
-
-    .event-bar {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      min-width: 3px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 3px;
-      box-sizing: border-box;
-      color: #ffffff;
-      cursor: pointer;
-      opacity: 0.92;
-      transition: opacity 0.12s ease, filter 0.12s ease;
-    }
-
-    .event-bar::before {
-      content: "";
-      position: absolute;
-      inset: -3px -2px;
-    }
-
-    .event-bar:hover {
-      opacity: 1;
-      filter: brightness(1.12);
-      z-index: 4;
-    }
-
-    .event-bar.active {
-      opacity: 1;
-      z-index: 4;
-      box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--bar-color, #03a9f4);
-    }
-
-    .event-bar svg {
-      width: 11px;
-      height: 11px;
-      fill: currentColor;
-      flex-shrink: 0;
-      pointer-events: none;
-    }
-
-    .future-shade {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      pointer-events: none;
-      z-index: 1;
-      background: repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 6px,
-        rgba(127, 127, 127, 0.065) 6px,
-        rgba(127, 127, 127, 0.065) 12px
-      );
-    }
-
-    .now-marker {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--upt-live-red, #ef4444);
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0.85;
-    }
-
-    .center-needle {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 2px;
-      margin-left: -1px;
-      background: var(--upt-primary, #03a9f4);
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .center-needle-cap {
-      position: absolute;
-      top: 0;
-      left: -4px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--upt-primary, #03a9f4);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    .tooltip {
-      position: fixed;
-      z-index: 50;
-      width: 230px;
-      background: var(--upt-bg, #1c1c1c);
-      color: var(--upt-text, #f8fafc);
-      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
-      overflow: hidden;
-      pointer-events: none;
-      font-size: 12px;
-    }
-
-    .tooltip img {
-      width: 100%;
-      height: 120px;
-      object-fit: cover;
-      display: block;
-      background: #0f172a;
-    }
-
-    .tooltip-body {
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .tooltip-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .tooltip-badge {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      color: #ffffff;
-    }
-  `;
-T([
-  f({ attribute: !1 })
-], _.prototype, "cameras", 2);
-T([
-  f({ type: String })
-], _.prototype, "activeCameraId", 2);
-T([
-  f({ type: String })
-], _.prototype, "mode", 2);
-T([
-  f({ attribute: !1 })
-], _.prototype, "events", 2);
-T([
-  f({ attribute: !1 })
-], _.prototype, "activeFilters", 2);
-T([
-  f({ type: String })
-], _.prototype, "activeEventId", 2);
-T([
-  f({ type: Number })
-], _.prototype, "viewStart", 2);
-T([
-  f({ type: Number })
-], _.prototype, "viewEnd", 2);
-T([
-  f({ type: Number })
-], _.prototype, "playheadMs", 2);
-T([
-  f({ type: Number })
-], _.prototype, "nowMs", 2);
-T([
-  f({ type: Boolean })
-], _.prototype, "isLive", 2);
-T([
-  f({ type: String })
-], _.prototype, "activeZoom", 2);
-T([
-  f({ type: Number })
-], _.prototype, "heightPx", 2);
-T([
-  f({ type: String })
-], _.prototype, "dataMode", 2);
-T([
-  f({ type: Boolean })
-], _.prototype, "collapsed", 2);
-T([
-  f({ type: Boolean })
-], _.prototype, "compact", 2);
-T([
-  m()
-], _.prototype, "hoveredEvent", 2);
-T([
-  m()
-], _.prototype, "hoverX", 2);
-T([
-  m()
-], _.prototype, "hoverY", 2);
-T([
-  m()
-], _.prototype, "hoverThumbFailed", 2);
-T([
-  m()
-], _.prototype, "canvasWidth", 2);
-T([
-  m()
-], _.prototype, "zoomMenuOpen", 2);
-T([
-  m()
-], _.prototype, "jumpSheetOpen", 2);
-T([
-  m()
-], _.prototype, "isActivelyDragging", 2);
-T([
-  Q(".lanes-area")
-], _.prototype, "lanesEl", 2);
-_ = T([
-  J("upt-timeline-canvas")
-], _);
-const Xe = 60 * 1e3, re = 180 * 1e3, Ge = 25 * 1e3, qe = 4 * 1e3, Ke = 1500, Je = 5e3;
-function L(t, e) {
-  return e - t <= qe;
-}
-function ut(t, e, i, a = Ke) {
-  if (e <= 0 || i <= e) return !1;
-  const s = Math.max(e, i - a);
-  return t >= e && t <= s;
-}
-function Xt(t, e, i = re) {
-  const a = Math.max(0, Math.round(t));
-  if (L(a, e))
-    return null;
-  const s = Math.min(e, a + Math.max(3e4, i));
-  return s <= a ? null : { start: a, end: s };
-}
-function Qe(t, e, i) {
-  const a = Math.max(0, Math.round(i - Je)), s = Math.max(6e4, e - t);
-  let r, n, o;
-  s <= 5400 * 1e3 ? (r = 3600 * 1e3, n = 900 * 1e3, o = 4) : s <= 14400 * 1e3 ? (r = 10800 * 1e3, n = 1800 * 1e3, o = 8) : (r = 360 * 60 * 1e3, n = 3600 * 1e3, o = 20);
-  const c = Math.min(a, (t + e) / 2);
-  let d = Math.max(
-    0,
-    Math.floor((c - r / 2) / n) * n
-  ), l = Math.min(a, d + r);
-  return l - d < r && l === a && (d = Math.max(0, Math.floor((a - r) / n) * n), l = a), l === a && (l = Math.floor(a / 3e4) * 3e4), l - d < 6e4 ? null : {
-    start: Math.round(d),
-    end: Math.round(l),
-    fps: o
-  };
-}
-function ti(t, e, i) {
-  return L(e, i) ? !1 : e - t <= Ge;
-}
-function Gt(t, e, i) {
-  var o;
-  const a = (i == null ? void 0 : i.high_channel) ?? 0, s = (i == null ? void 0 : i.scrub_channel) ?? a, r = (i == null ? void 0 : i.channels) ?? [], n = ((o = r.find((c) => c.enabled && c.name.toLowerCase().includes("medium"))) == null ? void 0 : o.id) ?? (r.length > 1 ? r[1].id : a);
-  switch (e) {
-    case "high":
-      return a;
-    case "medium":
-      return n;
-    case "low":
-      return s;
-    case "auto":
-    default:
-      return t === "scrub" ? s : a;
-  }
-}
-var ei = Object.defineProperty, ii = Object.getOwnPropertyDescriptor, y = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? ii(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && ei(e, i, s), s;
-};
-const Mt = 1, _t = 5, si = 2.5, ai = 3500, qt = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
+const Be = 1, Re = 5, Bi = 2.5, Ri = 3500, xt = 2500, ji = 300, $t = {
+  "16:9": "16 / 9",
+  "4:3": "4 / 3",
+  "1:1": "1 / 1",
+  "21:9": "21 / 9"
+}, St = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
 let b = class extends I {
   constructor() {
-    super(...arguments), this.cameras = [], this.cardTitle = "", this.isLive = !0, this.playing = !0, this.showLiveGrid = !1, this.playheadMs = Date.now(), this.playbackUrl = null, this.downloadUrl = null, this.previewThumbnailUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.loadingChunk = !1, this.footageGap = !1, this.isScrubbing = !1, this.seekSeq = 0, this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0, this.dataMode = "enhanced", this.activeChannel = 0, this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.nowMs = Date.now(), this.activeZoom = "1h", this.muted = !0, this.speedIndex = 1, this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.isFullscreen = !1, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.zoomScale = 1, this.panX = 0, this.panY = 0, this.isPanningVideo = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.pendingScrubSeekSec = null, this.videoPointers = /* @__PURE__ */ new Map(), this.videoPinchStartDist = 0, this.videoPinchStartScale = 1, this.videoPinchStartPanX = 0, this.videoPinchStartPanY = 0, this.videoPinchStartMidX = 0, this.videoPinchStartMidY = 0, this.videoGestureMode = "none", this.videoPanPointerId = null, this.videoPanStartX = 0, this.videoPanStartY = 0, this.videoPanOriginX = 0, this.videoPanOriginY = 0, this.videoDidMove = !1, this.lastVideoTapTime = 0, this.lastVideoTapX = 0, this.lastVideoTapY = 0, this.fsHudHovered = !1, this.boundFullscreenChange = () => {
-      const t = this.isNativeFullscreenOnRoot;
-      if (this.isFullscreen = t, t)
+    super(...arguments), this.cameras = [], this.cardTitle = "", this.isLive = !0, this.playing = !0, this.showLiveGrid = !1, this.playheadMs = Date.now(), this.playbackUrl = null, this.downloadUrl = null, this.previewThumbnailUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.loadingChunk = !1, this.footageGap = !1, this.isScrubbing = !1, this.seekSeq = 0, this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0, this.dataMode = "enhanced", this.activeChannel = 0, this.controlsVisibility = "auto", this.controlsStyle = "full", this.idleControls = "none", this.showCameraName = !1, this.showLiveBadge = !0, this.showZoomControls = !0, this.showLastEvent = !1, this.lastEvent = null, this.enableZoom = !0, this.aspectRatio = "16:9", this.interactiveTap = !1, this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.nowMs = Date.now(), this.activeZoom = "1h", this.muted = !0, this.speedIndex = 1, this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.isFullscreen = !1, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.cardControlsVisible = !1, this.zoomScale = 1, this.panX = 0, this.panY = 0, this.isPanningVideo = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.pendingScrubSeekSec = null, this.videoPointers = /* @__PURE__ */ new Map(), this.videoPinchStartDist = 0, this.videoPinchStartScale = 1, this.videoPinchStartPanX = 0, this.videoPinchStartPanY = 0, this.videoPinchStartMidX = 0, this.videoPinchStartMidY = 0, this.videoGestureMode = "none", this.videoPanPointerId = null, this.videoPanStartX = 0, this.videoPanStartY = 0, this.videoPanOriginX = 0, this.videoPanOriginY = 0, this.videoDidMove = !1, this.lastVideoTapTime = 0, this.lastVideoTapX = 0, this.lastVideoTapY = 0, this.fsHudHovered = !1, this.cardHudHovered = !1, this.boundFullscreenChange = () => {
+      const e = this.isNativeFullscreenOnRoot;
+      if (this.isFullscreen = e, e)
         this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls();
       else {
         if (this.nativeFsRequestedAt > 0 && Date.now() - this.nativeFsRequestedAt < 400) {
@@ -3354,13 +1138,13 @@ let b = class extends I {
         }
         this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.clearFsHideTimer();
       }
-    }, this.boundKeyDown = (t) => {
-      const e = t.target;
-      if (e && (e.tagName === "INPUT" || e.tagName === "TEXTAREA" || e.tagName === "SELECT")) {
-        t.key === "Escape" && (this.cameraMenuOpen || this.speedMenuOpen) && (this.cameraMenuOpen = !1, this.speedMenuOpen = !1);
+    }, this.boundKeyDown = (e) => {
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
+        e.key === "Escape" && (this.cameraMenuOpen || this.speedMenuOpen) && (this.cameraMenuOpen = !1, this.speedMenuOpen = !1);
         return;
       }
-      if (t.key === "Escape") {
+      if (e.key === "Escape") {
         if (this.cameraMenuOpen || this.speedMenuOpen) {
           this.cameraMenuOpen = !1, this.speedMenuOpen = !1;
           return;
@@ -3371,40 +1155,52 @@ let b = class extends I {
         }
       }
       if (this.fullscreenActive)
-        switch (t.key) {
+        switch (e.key) {
           case " ":
-            t.preventDefault(), this.emitTogglePlayPause(), this.revealFsControls();
+            e.preventDefault(), this.emitTogglePlayPause(), this.revealFsControls();
             break;
           case "ArrowLeft":
-            t.preventDefault(), t.shiftKey ? this.emit("step-event", { direction: "prev" }) : this.emit("skip-seconds", { deltaSeconds: -10 }), this.revealFsControls();
+            e.preventDefault(), e.shiftKey ? this.emit("step-event", { direction: "prev" }) : this.emit("skip-seconds", { deltaSeconds: -10 }), this.revealFsControls();
             break;
           case "ArrowRight":
-            t.preventDefault(), t.shiftKey ? this.isLive || this.emit("step-event", { direction: "next" }) : this.isLive || this.emit("skip-seconds", { deltaSeconds: 10 }), this.revealFsControls();
+            e.preventDefault(), e.shiftKey ? this.isLive || this.emit("step-event", { direction: "next" }) : this.isLive || this.emit("skip-seconds", { deltaSeconds: 10 }), this.revealFsControls();
             break;
           case "t":
           case "T":
-            t.preventDefault(), this.toggleFsTimeline();
+            e.preventDefault(), this.toggleFsTimeline();
             break;
           case "m":
           case "M":
-            t.preventDefault(), this.toggleMute(), this.revealFsControls();
+            e.preventDefault(), this.toggleMute(), this.revealFsControls();
             break;
           case "f":
           case "F":
-            t.preventDefault(), this.toggleFullscreen();
+            e.preventDefault(), this.toggleFullscreen();
             break;
           case "+":
           case "=":
-            t.preventDefault(), this.stepZoom(0.5), this.revealFsControls();
+            e.preventDefault(), this.stepZoom(0.5), this.revealFsControls();
             break;
           case "-":
-            t.preventDefault(), this.stepZoom(-0.5), this.revealFsControls();
+            e.preventDefault(), this.stepZoom(-0.5), this.revealFsControls();
             break;
           case "0":
-            t.preventDefault(), this.resetZoom(), this.revealFsControls();
+            e.preventDefault(), this.resetZoom(), this.revealFsControls();
             break;
         }
-    }, this.nativeFsRequestedAt = 0;
+    }, this.handleRootPointerEnter = (e) => {
+      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || this.revealCardControls();
+    }, this.handleRootPointerMove = (e) => {
+      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || this.revealCardControls();
+    }, this.handleRootPointerLeave = (e) => {
+      this.fullscreenActive || this.controlsVisibility !== "auto" || e.pointerType === "touch" || (this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(this.cameraMenuOpen || this.speedMenuOpen) && (this.cardLeaveTimer !== void 0 && window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = window.setTimeout(() => {
+        this.cardLeaveTimer = void 0, !this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered && (this.cardControlsVisible = !1);
+      }, ji)));
+    }, this.stopOverlayPointer = (e) => {
+      e.stopPropagation(), !this.fullscreenActive && this.controlsVisibility === "auto" && this.revealCardControls();
+    }, this.nativeFsRequestedAt = 0, this.handleRootClick = () => {
+      this.enableZoom || this.fullscreenActive || this.interactiveTap || this.controlsVisibility !== "auto" || (this.cardControlsVisible && !this.isLive ? (this.emitTogglePlayPause(), this.revealCardControls()) : this.cardControlsVisible ? (this.clearCardTimers(), this.cardControlsVisible = !1) : this.revealCardControls(3e3));
+    };
   }
   get fullscreenActive() {
     return this.isFullscreen || this.pseudoFullscreen;
@@ -3425,16 +1221,27 @@ let b = class extends I {
     super.disconnectedCallback(), document.removeEventListener("fullscreenchange", this.boundFullscreenChange), this.renderRoot.removeEventListener(
       "fullscreenchange",
       this.boundFullscreenChange
-    ), document.removeEventListener("keydown", this.boundKeyDown), this.clearFsHideTimer(), this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
+    ), document.removeEventListener("keydown", this.boundKeyDown), this.clearFsHideTimer(), this.clearCardTimers(), this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
   }
-  updated(t) {
-    var e;
-    if (t.has("scrubTrackUrl") && (this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingScrubSeekSec = null, this.scrubTrackUrl && this.scrubVideoEl && this.scrubVideoEl.load()), t.has("playbackUrl") && (this.pendingMainSeekSec = null, !this.isLive && this.playbackUrl ? (this.videoBuffering = !0, this.hasVideoFrame = !1, this.videoEl && this.syncVideoOffsetAndPlay()) : (this.videoBuffering = !1, this.hasVideoFrame = !1)), t.has("isLive") && this.isLive && (this.speedMenuOpen = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.videoEl && this.videoEl.pause()), t.has("footageGap") && this.footageGap && (this.holdScrubFrame = !1), t.has("camera")) {
-      const i = t.get("camera");
-      i != null && i.camera_id && i.camera_id !== ((e = this.camera) == null ? void 0 : e.camera_id) && this.resetZoom();
+  clearCardTimers() {
+    this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), this.cardLeaveTimer !== void 0 && (window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = void 0);
+  }
+  scheduleCardHide(e = xt) {
+    this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0), !(this.controlsVisibility !== "auto" || this.fullscreenActive || this.cameraMenuOpen || this.speedMenuOpen || this.cardHudHovered) && (this.cardHideTimer = window.setTimeout(() => {
+      this.cardHideTimer = void 0, !this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered && (this.cardControlsVisible = !1);
+    }, e));
+  }
+  revealCardControls(e = xt) {
+    this.controlsVisibility !== "auto" || this.fullscreenActive || (this.cardLeaveTimer !== void 0 && (window.clearTimeout(this.cardLeaveTimer), this.cardLeaveTimer = void 0), this.cardControlsVisible = !0, this.scheduleCardHide(e));
+  }
+  updated(e) {
+    var t;
+    if (e.has("scrubTrackUrl") && (this.scrubTrackReady = !1, this.holdScrubFrame = !1, this.pendingScrubSeekSec = null, this.scrubTrackUrl && this.scrubVideoEl && this.scrubVideoEl.load()), e.has("playbackUrl") && (this.pendingMainSeekSec = null, !this.isLive && this.playbackUrl ? (this.videoBuffering = !0, this.hasVideoFrame = !1, this.videoEl && this.syncVideoOffsetAndPlay()) : (this.videoBuffering = !1, this.hasVideoFrame = !1)), e.has("isLive") && this.isLive && (this.speedMenuOpen = !1, this.videoBuffering = !1, this.hasVideoFrame = !1, this.holdScrubFrame = !1, this.pendingMainSeekSec = null, this.videoEl && this.videoEl.pause()), e.has("footageGap") && this.footageGap && (this.holdScrubFrame = !1), e.has("camera")) {
+      const i = e.get("camera");
+      i != null && i.camera_id && i.camera_id !== ((t = this.camera) == null ? void 0 : t.camera_id) && this.resetZoom();
     }
-    if (t.has("isScrubbing") && (this.isScrubbing ? (this.holdScrubFrame = !1, this.videoEl && this.videoEl.pause()) : this.isLive || (!this.isPlayheadInMainChunk() && this.scrubTrackReady ? this.holdScrubFrame = !0 : this.videoEl && this.playbackUrl && this.playing && this.videoEl.play().catch(() => {
-    }))), t.has("seekSeq") && !t.has("playbackUrl") && !this.isLive && this.playbackUrl && this.videoEl) {
+    if (e.has("isScrubbing") && (this.isScrubbing ? (this.holdScrubFrame = !1, this.videoEl && this.videoEl.pause()) : this.isLive || (!this.isPlayheadInMainChunk() && this.scrubTrackReady ? this.holdScrubFrame = !0 : this.videoEl && this.playbackUrl && this.playing && this.videoEl.play().catch(() => {
+    }))), e.has("seekSeq") && !e.has("playbackUrl") && !this.isLive && this.playbackUrl && this.videoEl) {
       const i = Math.max(
         0,
         (this.playheadMs - this.chunkStartMs) / 1e3
@@ -3442,11 +1249,11 @@ let b = class extends I {
       this.seekVideoElement(this.videoEl, i, "main"), !this.isScrubbing && this.playing && this.videoEl.paused && this.videoEl.play().catch(() => {
       });
     }
-    this.isScrubbing && !this.isLive && !this.isPlayheadInMainChunk() && (t.has("playheadMs") || t.has("isScrubbing") || t.has("scrubTrackReady") || t.has("scrubTrackStartMs") || t.has("scrubTrackEndMs")) && this.syncScrubVideoToPlayhead(), t.has("playing") && !this.isLive && !this.isScrubbing && this.videoEl && this.playbackUrl && (this.playing ? this.videoEl.play().catch(() => {
+    this.isScrubbing && !this.isLive && !this.isPlayheadInMainChunk() && (e.has("playheadMs") || e.has("isScrubbing") || e.has("scrubTrackReady") || e.has("scrubTrackStartMs") || e.has("scrubTrackEndMs")) && this.syncScrubVideoToPlayhead(), e.has("playing") && !this.isLive && !this.isScrubbing && this.videoEl && this.playbackUrl && (this.playing ? this.videoEl.play().catch(() => {
     }) : this.videoEl.pause());
   }
   isPlayheadInMainChunk() {
-    return !!this.playbackUrl && this.hasVideoFrame && ut(this.playheadMs, this.chunkStartMs, this.chunkEndMs);
+    return !!this.playbackUrl && this.hasVideoFrame && Se(this.playheadMs, this.chunkStartMs, this.chunkEndMs);
   }
   isPlayheadInScrubTrack() {
     return !!this.scrubTrackUrl && this.scrubTrackReady && this.scrubTrackEndMs > this.scrubTrackStartMs && this.playheadMs >= this.scrubTrackStartMs && this.playheadMs <= this.scrubTrackEndMs;
@@ -3454,51 +1261,51 @@ let b = class extends I {
   shouldShowScrubPreview() {
     return this.isLive || !this.scrubTrackReady ? !1 : this.isScrubbing ? !this.isPlayheadInMainChunk() && this.isPlayheadInScrubTrack() : this.holdScrubFrame;
   }
-  seekVideoElement(t, e, i) {
-    if (!t || t.readyState < 1 || !Number.isFinite(t.duration) || t.duration <= 0)
+  seekVideoElement(e, t, i) {
+    if (!e || e.readyState < 1 || !Number.isFinite(e.duration) || e.duration <= 0)
       return;
-    const a = Math.max(0, Math.min(t.duration, e));
-    if (!(Math.abs(t.currentTime - a) < 0.04)) {
-      if (t.seeking) {
-        i === "main" ? this.pendingMainSeekSec = a : this.pendingScrubSeekSec = a;
+    const s = Math.max(0, Math.min(e.duration, t));
+    if (!(Math.abs(e.currentTime - s) < 0.04)) {
+      if (e.seeking) {
+        i === "main" ? this.pendingMainSeekSec = s : this.pendingScrubSeekSec = s;
         return;
       }
       i === "main" ? this.pendingMainSeekSec = null : this.pendingScrubSeekSec = null;
       try {
-        const s = t;
-        i === "scrub" && typeof s.fastSeek == "function" ? s.fastSeek(a) : t.currentTime = a;
+        const a = e;
+        i === "scrub" && typeof a.fastSeek == "function" ? a.fastSeek(s) : e.currentTime = s;
       } catch {
       }
     }
   }
   syncScrubVideoToPlayhead() {
-    const t = this.scrubVideoEl;
-    if (!t || !this.scrubTrackReady || this.scrubTrackEndMs <= this.scrubTrackStartMs || !Number.isFinite(t.duration) || t.duration <= 0)
+    const e = this.scrubVideoEl;
+    if (!e || !this.scrubTrackReady || this.scrubTrackEndMs <= this.scrubTrackStartMs || !Number.isFinite(e.duration) || e.duration <= 0)
       return;
-    const e = Math.max(
+    const t = Math.max(
       0,
       Math.min(
         1,
         (this.playheadMs - this.scrubTrackStartMs) / (this.scrubTrackEndMs - this.scrubTrackStartMs)
       )
     );
-    this.seekVideoElement(t, e * t.duration, "scrub");
+    this.seekVideoElement(e, t * e.duration, "scrub");
   }
   handleMainSeeked() {
     if (this.pendingMainSeekSec !== null && this.videoEl) {
-      const t = this.pendingMainSeekSec;
-      this.pendingMainSeekSec = null, this.seekVideoElement(this.videoEl, t, "main");
+      const e = this.pendingMainSeekSec;
+      this.pendingMainSeekSec = null, this.seekVideoElement(this.videoEl, e, "main");
     }
   }
   handleScrubSeeked() {
     if (this.pendingScrubSeekSec !== null && this.scrubVideoEl) {
-      const t = this.pendingScrubSeekSec;
-      this.pendingScrubSeekSec = null, this.seekVideoElement(this.scrubVideoEl, t, "scrub");
+      const e = this.pendingScrubSeekSec;
+      this.pendingScrubSeekSec = null, this.seekVideoElement(this.scrubVideoEl, e, "scrub");
     }
   }
-  emit(t, e) {
+  emit(e, t) {
     this.dispatchEvent(
-      new CustomEvent(t, { detail: e, bubbles: !0, composed: !0 })
+      new CustomEvent(e, { detail: t, bubbles: !0, composed: !0 })
     );
   }
   clearFsHideTimer() {
@@ -3510,7 +1317,7 @@ let b = class extends I {
   scheduleFsHide() {
     this.clearFsHideTimer(), !(!this.fullscreenActive || this.fsHudHovered || this.fsTimelineOpen || this.cameraMenuOpen || this.speedMenuOpen) && (this.fsHideTimer = window.setTimeout(() => {
       this.fullscreenActive && !this.fsHudHovered && !this.fsTimelineOpen && !this.cameraMenuOpen && !this.speedMenuOpen && (this.fsControlsVisible = !1);
-    }, ai));
+    }, Ri));
   }
   toggleFsTimeline() {
     this.fsTimelineOpen = !this.fsTimelineOpen, this.fsControlsVisible = !0, this.fsTimelineOpen ? this.clearFsHideTimer() : this.scheduleFsHide();
@@ -3519,30 +1326,30 @@ let b = class extends I {
     this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.fsControlsVisible = !0, this.clearFsHideTimer();
   }
   syncVideoOffsetAndPlay() {
-    const t = this.videoEl;
-    if (!t) return;
-    t.playbackRate = F[this.speedIndex], t.muted = this.muted;
-    const e = Math.max(0, (this.playheadMs - this.chunkStartMs) / 1e3), i = () => {
-      Number.isFinite(t.duration) && e > 0.25 && e < t.duration && (t.currentTime = e), this.playing && !this.isScrubbing && t.play().catch(() => {
+    const e = this.videoEl;
+    if (!e) return;
+    e.playbackRate = U[this.speedIndex], e.muted = this.muted;
+    const t = Math.max(0, (this.playheadMs - this.chunkStartMs) / 1e3), i = () => {
+      Number.isFinite(e.duration) && t > 0.25 && t < e.duration && (e.currentTime = t), this.playing && !this.isScrubbing && e.play().catch(() => {
       });
     };
-    t.readyState >= 1 ? i() : t.addEventListener("loadedmetadata", i, { once: !0 });
+    e.readyState >= 1 ? i() : e.addEventListener("loadedmetadata", i, { once: !0 });
   }
   handleTimeUpdate() {
-    const t = this.videoEl;
-    if (!t || this.isLive || this.isScrubbing || !this.chunkStartMs) return;
-    const e = this.chunkStartMs + t.currentTime * 1e3;
-    this.emit("playback-progress", { playheadMs: Math.round(e) });
+    const e = this.videoEl;
+    if (!e || this.isLive || this.isScrubbing || !this.chunkStartMs) return;
+    const t = this.chunkStartMs + e.currentTime * 1e3;
+    this.emit("playback-progress", { playheadMs: Math.round(t) });
   }
   handleEnded() {
     this.isLive || this.emit("chunk-ended", { chunkEndMs: this.chunkEndMs });
   }
-  setSpeedIndex(t) {
-    const e = Math.max(
+  setSpeedIndex(e) {
+    const t = Math.max(
       0,
-      Math.min(F.length - 1, Math.round(t))
+      Math.min(U.length - 1, Math.round(e))
     );
-    this.speedIndex = e, this.videoEl && (this.videoEl.playbackRate = F[this.speedIndex]);
+    this.speedIndex = t, this.videoEl && (this.videoEl.playbackRate = U[this.speedIndex]);
   }
   toggleSpeedMenu() {
     this.speedMenuOpen = !this.speedMenuOpen, this.speedMenuOpen ? (this.cameraMenuOpen = !1, this.clearFsHideTimer()) : this.scheduleFsHide();
@@ -3554,8 +1361,8 @@ let b = class extends I {
     this.pseudoFullscreen = !0, this.fsTimelineOpen = !1, this.revealFsControls();
   }
   toggleFullscreen() {
-    const t = this.rootEl;
-    if (t) {
+    const e = this.rootEl;
+    if (e) {
       if (this.pseudoFullscreen) {
         this.exitPseudoFullscreen();
         return;
@@ -3565,52 +1372,52 @@ let b = class extends I {
         });
         return;
       }
-      if (document.fullscreenEnabled !== !1 && typeof t.requestFullscreen == "function") {
+      if (document.fullscreenEnabled !== !1 && typeof e.requestFullscreen == "function") {
         this.nativeFsRequestedAt = Date.now();
-        let e = !1;
+        let t = !1;
         const i = window.setTimeout(() => {
-          !e && !this.isNativeFullscreenOnRoot && (e = !0, this.enterPseudoFullscreen());
+          !t && !this.isNativeFullscreenOnRoot && (t = !0, this.enterPseudoFullscreen());
         }, 300);
-        t.requestFullscreen().then(() => {
-          window.clearTimeout(i), !e && (e = !0, this.isNativeFullscreenOnRoot ? (this.isFullscreen = !0, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls()) : this.enterPseudoFullscreen());
+        e.requestFullscreen().then(() => {
+          window.clearTimeout(i), !t && (t = !0, this.isNativeFullscreenOnRoot ? (this.isFullscreen = !0, this.pseudoFullscreen = !1, this.fsTimelineOpen = !1, this.revealFsControls()) : this.enterPseudoFullscreen());
         }).catch(() => {
-          window.clearTimeout(i), !e && (e = !0, this.enterPseudoFullscreen());
+          window.clearTimeout(i), !t && (t = !0, this.enterPseudoFullscreen());
         });
       } else
         this.enterPseudoFullscreen();
     }
   }
   // ---- Digital Zoom & Pan ----
-  clampPan(t, e, i) {
-    const a = this.viewportEl;
-    if (!a || i <= 1) return { x: 0, y: 0 };
-    const s = Math.max(0, (i - 1) * a.clientWidth / 2), r = Math.max(0, (i - 1) * a.clientHeight / 2);
+  clampPan(e, t, i) {
+    const s = this.viewportEl;
+    if (!s || i <= 1) return { x: 0, y: 0 };
+    const a = Math.max(0, (i - 1) * s.clientWidth / 2), r = Math.max(0, (i - 1) * s.clientHeight / 2);
     return {
-      x: Math.max(-s, Math.min(s, t)),
-      y: Math.max(-r, Math.min(r, e))
+      x: Math.max(-a, Math.min(a, e)),
+      y: Math.max(-r, Math.min(r, t))
     };
   }
-  setZoomAtPoint(t, e, i) {
-    const a = Math.max(
-      Mt,
-      Math.min(_t, Math.round(t * 100) / 100)
+  setZoomAtPoint(e, t, i) {
+    const s = Math.max(
+      Be,
+      Math.min(Re, Math.round(e * 100) / 100)
     );
-    if (a <= 1.02) {
+    if (s <= 1.02) {
       this.zoomScale = 1, this.panX = 0, this.panY = 0;
       return;
     }
-    const s = this.viewportEl, r = this.zoomScale || 1, n = a / r;
-    let o = this.panX * n, c = this.panY * n;
-    if (s && e !== void 0 && i !== void 0) {
-      const l = s.getBoundingClientRect(), u = e - (l.left + l.width / 2), g = i - (l.top + l.height / 2);
-      o = u - (u - this.panX) * n, c = g - (g - this.panY) * n;
+    const a = this.viewportEl, r = this.zoomScale || 1, n = s / r;
+    let c = this.panX * n, o = this.panY * n;
+    if (a && t !== void 0 && i !== void 0) {
+      const h = a.getBoundingClientRect(), d = t - (h.left + h.width / 2), u = i - (h.top + h.height / 2);
+      c = d - (d - this.panX) * n, o = u - (u - this.panY) * n;
     }
-    const d = this.clampPan(o, c, a);
-    this.zoomScale = a, this.panX = d.x, this.panY = d.y;
+    const l = this.clampPan(c, o, s);
+    this.zoomScale = s, this.panX = l.x, this.panY = l.y;
   }
-  stepZoom(t) {
-    const e = Math.round((this.zoomScale + t) * 2) / 2;
-    this.setZoomAtPoint(e);
+  stepZoom(e) {
+    const t = Math.round((this.zoomScale + e) * 2) / 2;
+    this.setZoomAtPoint(t);
   }
   resetZoom() {
     this.zoomScale = 1, this.panX = 0, this.panY = 0;
@@ -3618,107 +1425,108 @@ let b = class extends I {
   resetVideoGestureState() {
     this.videoPointers.clear(), this.videoGestureMode = "none", this.videoPanPointerId = null, this.videoDidMove = !1, this.isPanningVideo = !1;
   }
-  releaseVideoCaptureSafe(t) {
-    var e;
+  releaseVideoCaptureSafe(e) {
+    var t;
     try {
-      (e = this.viewportEl) != null && e.hasPointerCapture(t) && this.viewportEl.releasePointerCapture(t);
+      (t = this.viewportEl) != null && t.hasPointerCapture(e) && this.viewportEl.releasePointerCapture(e);
     } catch {
     }
   }
-  handleViewportPointerDown(t) {
-    var e, i;
-    if (!(this.showLiveGrid && this.isLive && this.cameras.length > 1) && !(t.pointerType === "mouse" && t.button !== 0)) {
-      if (t.pointerType === "mouse" && this.videoPointers.clear(), this.videoPointers.set(t.pointerId, { x: t.clientX, y: t.clientY }), this.videoPointers.size >= 2) {
-        const a = Array.from(this.videoPointers.values());
+  handleViewportPointerDown(e) {
+    var t, i;
+    if (this.enableZoom && !(this.showLiveGrid && this.isLive && this.cameras.length > 1) && !(e.pointerType === "mouse" && e.button !== 0)) {
+      if (e.pointerType === "mouse" && this.videoPointers.clear(), this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.videoPointers.size >= 2) {
+        const s = Array.from(this.videoPointers.values());
         this.videoPinchStartDist = Math.max(
           12,
-          Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y)
-        ), this.videoPinchStartScale = this.zoomScale, this.videoPinchStartPanX = this.panX, this.videoPinchStartPanY = this.panY, this.videoPinchStartMidX = (a[0].x + a[1].x) / 2, this.videoPinchStartMidY = (a[0].y + a[1].y) / 2, this.videoGestureMode = "pinch", this.videoPanPointerId = null, this.videoDidMove = !0, this.isPanningVideo = !0, this.lastVideoTapTime = 0, this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
+          Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y)
+        ), this.videoPinchStartScale = this.zoomScale, this.videoPinchStartPanX = this.panX, this.videoPinchStartPanY = this.panY, this.videoPinchStartMidX = (s[0].x + s[1].x) / 2, this.videoPinchStartMidY = (s[0].y + s[1].y) / 2, this.videoGestureMode = "pinch", this.videoPanPointerId = null, this.videoDidMove = !0, this.isPanningVideo = !0, this.lastVideoTapTime = 0, this.singleTapTimer && window.clearTimeout(this.singleTapTimer);
         try {
-          (e = this.viewportEl) == null || e.setPointerCapture(t.pointerId);
+          (t = this.viewportEl) == null || t.setPointerCapture(e.pointerId);
         } catch {
         }
         return;
       }
-      if (this.videoGestureMode = "pan", this.videoPanPointerId = t.pointerId, this.videoPanStartX = t.clientX, this.videoPanStartY = t.clientY, this.videoPanOriginX = this.panX, this.videoPanOriginY = this.panY, this.videoDidMove = !1, this.zoomScale > 1.02)
+      if (this.videoGestureMode = "pan", this.videoPanPointerId = e.pointerId, this.videoPanStartX = e.clientX, this.videoPanStartY = e.clientY, this.videoPanOriginX = this.panX, this.videoPanOriginY = this.panY, this.videoDidMove = !1, this.zoomScale > 1.02)
         try {
-          (i = this.viewportEl) == null || i.setPointerCapture(t.pointerId);
+          (i = this.viewportEl) == null || i.setPointerCapture(e.pointerId);
         } catch {
         }
     }
   }
-  handleViewportPointerMove(t) {
-    var a;
-    if (this.fullscreenActive && t.pointerType === "mouse" && this.revealFsControls(), t.pointerType === "mouse" && t.buttons === 0 && this.videoGestureMode !== "none") {
-      this.handleViewportPointerCancel(t);
+  handleViewportPointerMove(e) {
+    var s;
+    if (this.fullscreenActive && e.pointerType === "mouse" && this.revealFsControls(), e.pointerType === "mouse" && e.buttons === 0 && this.videoGestureMode !== "none") {
+      this.handleViewportPointerCancel(e);
       return;
     }
-    if (this.videoPointers.has(t.pointerId) && this.videoPointers.set(t.pointerId, { x: t.clientX, y: t.clientY }), this.videoGestureMode === "pinch" && this.videoPointers.size >= 2) {
-      const s = Array.from(this.videoPointers.values()), r = Math.max(
+    if (this.videoPointers.has(e.pointerId) && this.videoPointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.videoGestureMode === "pinch" && this.videoPointers.size >= 2) {
+      const a = Array.from(this.videoPointers.values()), r = Math.max(
         12,
-        Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y)
-      ), n = (s[0].x + s[1].x) / 2, o = (s[0].y + s[1].y) / 2, c = Math.max(
-        Mt,
+        Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y)
+      ), n = (a[0].x + a[1].x) / 2, c = (a[0].y + a[1].y) / 2, o = Math.max(
+        Be,
         Math.min(
-          _t,
+          Re,
           this.videoPinchStartScale * (r / this.videoPinchStartDist)
         )
       );
-      if (c <= 1.02) {
+      if (o <= 1.02) {
         this.zoomScale = 1, this.panX = 0, this.panY = 0;
         return;
       }
-      const d = this.viewportEl;
-      if (d) {
-        const l = d.getBoundingClientRect(), u = this.videoPinchStartMidX - (l.left + l.width / 2), g = this.videoPinchStartMidY - (l.top + l.height / 2), x = c / this.videoPinchStartScale, M = u - (u - this.videoPinchStartPanX) * x + (n - this.videoPinchStartMidX), h = g - (g - this.videoPinchStartPanY) * x + (o - this.videoPinchStartMidY), $ = this.clampPan(M, h, c);
-        this.zoomScale = Math.round(c * 100) / 100, this.panX = $.x, this.panY = $.y;
+      const l = this.viewportEl;
+      if (l) {
+        const h = l.getBoundingClientRect(), d = this.videoPinchStartMidX - (h.left + h.width / 2), u = this.videoPinchStartMidY - (h.top + h.height / 2), f = o / this.videoPinchStartScale, w = d - (d - this.videoPinchStartPanX) * f + (n - this.videoPinchStartMidX), g = u - (u - this.videoPinchStartPanY) * f + (c - this.videoPinchStartMidY), _ = this.clampPan(w, g, o);
+        this.zoomScale = Math.round(o * 100) / 100, this.panX = _.x, this.panY = _.y;
       }
       return;
     }
-    if (this.videoGestureMode !== "pan" || t.pointerId !== this.videoPanPointerId || this.zoomScale <= 1)
+    if (this.videoGestureMode !== "pan" || e.pointerId !== this.videoPanPointerId || this.zoomScale <= 1)
       return;
-    const e = t.clientX - this.videoPanStartX, i = t.clientY - this.videoPanStartY;
-    if (!this.videoDidMove && Math.hypot(e, i) > 5) {
+    const t = e.clientX - this.videoPanStartX, i = e.clientY - this.videoPanStartY;
+    if (!this.videoDidMove && Math.hypot(t, i) > 5) {
       this.videoDidMove = !0, this.isPanningVideo = !0;
       try {
-        (a = this.viewportEl) == null || a.setPointerCapture(t.pointerId);
+        (s = this.viewportEl) == null || s.setPointerCapture(e.pointerId);
       } catch {
       }
     }
     if (this.videoDidMove) {
-      const s = this.clampPan(
-        this.videoPanOriginX + e,
+      const a = this.clampPan(
+        this.videoPanOriginX + t,
         this.videoPanOriginY + i,
         this.zoomScale
       );
-      this.panX = s.x, this.panY = s.y;
+      this.panX = a.x, this.panY = a.y;
     }
   }
-  handleViewportPointerUp(t) {
-    if (this.releaseVideoCaptureSafe(t.pointerId), this.videoPointers.delete(t.pointerId), this.videoGestureMode === "pinch") {
+  handleViewportPointerUp(e) {
+    if (this.releaseVideoCaptureSafe(e.pointerId), this.videoPointers.delete(e.pointerId), this.videoGestureMode === "pinch") {
       this.videoPointers.size === 0 && this.resetVideoGestureState();
       return;
     }
-    if (this.videoGestureMode !== "pan" || t.pointerId !== this.videoPanPointerId) {
+    if (this.videoGestureMode !== "pan" || e.pointerId !== this.videoPanPointerId) {
       this.videoPointers.size === 0 && this.resetVideoGestureState();
       return;
     }
-    const e = this.videoDidMove;
-    if (this.resetVideoGestureState(), e) return;
+    const t = this.videoDidMove;
+    if (this.resetVideoGestureState(), t || !this.fullscreenActive && this.interactiveTap)
+      return;
     const i = Date.now();
-    if (i - this.lastVideoTapTime < 280 && Math.hypot(t.clientX - this.lastVideoTapX, t.clientY - this.lastVideoTapY) < 40) {
-      this.singleTapTimer && (window.clearTimeout(this.singleTapTimer), this.singleTapTimer = void 0), this.lastVideoTapTime = 0, this.zoomScale > 1.05 ? this.resetZoom() : this.setZoomAtPoint(si, t.clientX, t.clientY), this.fullscreenActive && this.revealFsControls();
+    if (this.enableZoom && i - this.lastVideoTapTime < 280 && Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40) {
+      this.singleTapTimer && (window.clearTimeout(this.singleTapTimer), this.singleTapTimer = void 0), this.lastVideoTapTime = 0, this.zoomScale > 1.05 ? this.resetZoom() : this.setZoomAtPoint(Bi, e.clientX, e.clientY), this.fullscreenActive && this.revealFsControls();
       return;
     }
-    this.lastVideoTapTime = i, this.lastVideoTapX = t.clientX, this.lastVideoTapY = t.clientY, this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.singleTapTimer = window.setTimeout(() => {
-      this.singleTapTimer = void 0, this.fullscreenActive ? (this.fsControlsVisible = !this.fsControlsVisible, this.fsControlsVisible ? this.scheduleFsHide() : this.clearFsHideTimer()) : this.isLive || this.emitTogglePlayPause();
-    }, 240);
+    this.lastVideoTapTime = i, this.lastVideoTapX = e.clientX, this.lastVideoTapY = e.clientY, this.singleTapTimer && window.clearTimeout(this.singleTapTimer), this.singleTapTimer = window.setTimeout(() => {
+      this.singleTapTimer = void 0, this.fullscreenActive ? (this.fsControlsVisible = !this.fsControlsVisible, this.fsControlsVisible ? this.scheduleFsHide() : this.clearFsHideTimer()) : this.controlsVisibility === "auto" ? this.cardControlsVisible && !this.isLive ? (this.emitTogglePlayPause(), this.revealCardControls()) : this.cardControlsVisible ? (this.clearCardTimers(), this.cardControlsVisible = !1) : this.revealCardControls(3e3) : this.isLive || this.emitTogglePlayPause();
+    }, this.enableZoom ? 240 : 0);
   }
-  handleViewportPointerCancel(t) {
-    this.releaseVideoCaptureSafe(t.pointerId), this.videoPointers.delete(t.pointerId), (this.videoPointers.size === 0 || t.pointerId === this.videoPanPointerId) && this.resetVideoGestureState();
+  handleViewportPointerCancel(e) {
+    this.releaseVideoCaptureSafe(e.pointerId), this.videoPointers.delete(e.pointerId), (this.videoPointers.size === 0 || e.pointerId === this.videoPanPointerId) && this.resetVideoGestureState();
   }
-  handleViewportLostPointerCapture(t) {
-    t.target === t.currentTarget && this.handleViewportPointerCancel(t);
+  handleViewportLostPointerCapture(e) {
+    e.target === e.currentTarget && this.handleViewportPointerCancel(e);
   }
   emitReturnToLive() {
     this.emit("return-to-live");
@@ -3726,12 +1534,12 @@ let b = class extends I {
   emitTogglePlayPause() {
     this.emit("toggle-play-pause");
   }
-  emitSelectCamera(t) {
-    this.cameraMenuOpen = !1, this.emit("select-camera", { cameraId: t });
+  emitSelectCamera(e) {
+    this.cameraMenuOpen = !1, this.emit("select-camera", { cameraId: e });
   }
-  renderHaStream(t) {
-    var r, n, o;
-    const e = (t == null ? void 0 : t.entity_id) ?? "", i = e ? (n = (r = this.hass) == null ? void 0 : r.states) == null ? void 0 : n[e] : void 0;
+  renderHaStream(e) {
+    var r, n, c;
+    const t = (e == null ? void 0 : e.entity_id) ?? "", i = t ? (n = (r = this.hass) == null ? void 0 : r.states) == null ? void 0 : n[t] : void 0;
     if (typeof customElements < "u" && !!customElements.get("ha-camera-stream") && this.hass && i)
       return p`
         <ha-camera-stream
@@ -3741,14 +1549,14 @@ let b = class extends I {
           allow-exoplayer
         ></ha-camera-stream>
       `;
-    const s = ((o = i == null ? void 0 : i.attributes) == null ? void 0 : o.entity_picture) ?? "";
+    const a = ((c = i == null ? void 0 : i.attributes) == null ? void 0 : c.entity_picture) ?? "";
     return p`
       <div class="mock-live-stage">
-        ${s ? p`<img src=${s} alt=${(t == null ? void 0 : t.name) ?? "Camera"} draggable="false" />` : v}
-        ${s ? v : p`
-              <div class="cam-label">${(t == null ? void 0 : t.name) ?? "No Camera Selected"}</div>
+        ${a ? p`<img src=${a} alt=${(e == null ? void 0 : e.name) ?? "Camera"} draggable="false" />` : m}
+        ${a ? m : p`
+              <div class="cam-label">${(e == null ? void 0 : e.name) ?? "No Camera Selected"}</div>
               <div class="cam-sub">
-                ${t ? `${t.model || "UniFi Protect"} • ${t.is_connected ? "Live Stream Ready" : "Camera Offline"}` : "Configure a camera entity in card settings"}
+                ${e ? `${e.model || "UniFi Protect"} • ${e.is_connected ? "Live Stream Ready" : "Camera Offline"}` : "Configure a camera entity in card settings"}
               </div>
             `}
       </div>
@@ -3756,7 +1564,7 @@ let b = class extends I {
   }
   renderZoomControls() {
     if (this.showLiveGrid && this.isLive && this.cameras.length > 1)
-      return v;
+      return m;
     if (this.zoomScale <= 1.02)
       return p`
         <div class="zoom-controls">
@@ -3768,25 +1576,25 @@ let b = class extends I {
             @click=${() => this.setZoomAtPoint(2)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.magnifyPlus}></path>
+              <path d=${x.magnifyPlus}></path>
             </svg>
           </button>
         </div>
       `;
-    const t = `${Number(this.zoomScale.toFixed(1))}x`;
+    const e = `${Number(this.zoomScale.toFixed(1))}x`;
     return p`
       <div class="zoom-controls">
         <div class="zoom-pill" role="group" aria-label="Video zoom controls">
           <button
             type="button"
             class="zoom-pill-btn"
-            ?disabled=${this.zoomScale <= Mt}
+            ?disabled=${this.zoomScale <= Be}
             aria-label="Zoom out video"
             title="Zoom out"
             @click=${() => this.stepZoom(-0.5)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.zoomOut}></path>
+              <path d=${x.zoomOut}></path>
             </svg>
           </button>
           <button
@@ -3796,18 +1604,18 @@ let b = class extends I {
             title="Reset zoom to 1x"
             @click=${this.resetZoom}
           >
-            ${t}
+            ${e}
           </button>
           <button
             type="button"
             class="zoom-pill-btn"
-            ?disabled=${this.zoomScale >= _t}
+            ?disabled=${this.zoomScale >= Re}
             aria-label="Zoom in video"
             title="Zoom in"
             @click=${() => this.stepZoom(0.5)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.zoomIn}></path>
+              <path d=${x.zoomIn}></path>
             </svg>
           </button>
           <button
@@ -3818,179 +1626,237 @@ let b = class extends I {
             @click=${this.resetZoom}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d=${w.close}></path>
+              <path d=${x.close}></path>
             </svg>
           </button>
         </div>
       </div>
     `;
   }
-  render() {
-    const t = this.camera, e = this.isLive && this.showLiveGrid && this.cameras.length > 1, i = F[this.speedIndex], a = (t == null ? void 0 : t.name) || this.cardTitle || "UniFi Protect", s = this.cameras.length > 1, r = this.fullscreenActive, n = this.zoomScale > 1.02, o = !e && this.shouldShowScrubPreview(), c = this.isScrubbing && (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack()), d = this.isScrubbing ? "SCRUBBING" : this.playing ? "PLAYBACK" : "PAUSED";
+  renderLastEventPill(e) {
+    if (!this.showLastEvent || !this.lastEvent) return m;
+    const t = j(this.lastEvent), i = T[t] ?? T.motion, s = Ii(this.lastEvent.start);
     return p`
       <div
-        class="player-root ${r ? "is-fullscreen" : ""} ${this.pseudoFullscreen ? "pseudo-fullscreen" : ""} ${r && !this.fsControlsVisible ? "hud-hidden" : ""}"
+        class="last-event-pill ${e ? "lifted" : ""}"
+        style="--ev-color: ${i.color}"
+        title=${`${i.label} at ${ke(this.lastEvent.start)}`}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d=${i.iconPath}></path>
+        </svg>
+        <span>${i.label} • ${s}</span>
+      </div>
+    `;
+  }
+  render() {
+    const e = this.camera, t = this.isLive && this.showLiveGrid && this.cameras.length > 1, i = U[this.speedIndex], s = (e == null ? void 0 : e.name) || this.cardTitle || "UniFi Protect", a = this.cameras.length > 1, r = this.fullscreenActive, n = this.zoomScale > 1.02, c = !t && this.shouldShowScrubPreview(), o = this.isScrubbing && (this.isPlayheadInMainChunk() || this.isPlayheadInScrubTrack()), l = this.isScrubbing ? "SCRUBBING" : this.playing ? "PLAYBACK" : "PAUSED", h = this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen, d = r ? "full" : zi(
+      this.controlsVisibility,
+      this.controlsStyle,
+      this.idleControls,
+      h
+    ), u = !r && this.controlsVisibility === "never", f = r ? !0 : d === "full" ? this.showCameraName || a : d === "minimal" ? this.showCameraName : u && this.showCameraName, w = r || d === "full" || d === "minimal", g = r || d === "full", _ = f || w, C = r ? !1 : d === "full" || d === "minimal" ? this.showLiveBadge || !this.isLive : u && (this.showLiveBadge || !this.isLive), E = this.enableZoom && (r ? !0 : d === "full" ? this.showZoomControls : this.zoomScale > 1.02), Q = !r && this.showLastEvent && !!this.lastEvent && (d !== "none" || u), ne = !r && this.aspectRatio !== "auto" && $t[this.aspectRatio] ? `aspect-ratio: ${$t[this.aspectRatio]};` : "";
+    return p`
+      <div
+        class="player-root ${!r && this.aspectRatio === "auto" ? "ratio-auto" : ""} ${r ? "is-fullscreen" : ""} ${this.pseudoFullscreen ? "pseudo-fullscreen" : ""} ${r && !this.fsControlsVisible ? "hud-hidden" : ""}"
+        style=${ne}
+        @pointerenter=${this.handleRootPointerEnter}
+        @pointermove=${this.handleRootPointerMove}
+        @pointerleave=${this.handleRootPointerLeave}
+        @click=${this.handleRootClick}
       >
         ${this.cameraMenuOpen || this.speedMenuOpen ? p`<div
               class="popover-backdrop"
-              @click=${() => {
-      this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.scheduleFsHide();
+              @pointerdown=${($) => $.stopPropagation()}
+              @click=${($) => {
+      $.stopPropagation(), this.cameraMenuOpen = !1, this.speedMenuOpen = !1, this.scheduleFsHide(), this.scheduleCardHide();
     }}
-            ></div>` : v}
+            ></div>` : m}
 
-        <div class="top-overlay">
-          <div class="cam-selector-wrap">
-            ${s ? p`
-                  <button
-                    class="glass-pill"
-                    type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded=${String(this.cameraMenuOpen)}
-                    aria-label="Switch camera"
-                    @click=${() => {
-      this.cameraMenuOpen = !this.cameraMenuOpen, this.cameraMenuOpen ? (this.speedMenuOpen = !1, this.clearFsHideTimer()) : this.scheduleFsHide();
+        ${_ ? p`
+              <div
+                class="top-overlay"
+                @pointerenter=${() => {
+      this.cardHudHovered = !0, this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0);
     }}
-                  >
-                    <span
-                      class="cam-status-dot ${(t == null ? void 0 : t.is_connected) === !1 ? "offline" : ""}"
-                    ></span>
-                    <span class="cam-name-text">${a}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.chevronDown}></path>
-                    </svg>
-                  </button>
-                  ${this.cameraMenuOpen ? p`
-                        <div class="camera-popover" role="listbox">
-                          ${this.cameras.map(
-      (l) => p`
+                @pointerleave=${() => {
+      this.cardHudHovered = !1, this.scheduleCardHide();
+    }}
+              >
+                <div class="cam-selector-wrap">
+                  ${f ? a ? p`
+                          <button
+                            class="glass-pill"
+                            type="button"
+                            aria-haspopup="listbox"
+                            aria-expanded=${String(this.cameraMenuOpen)}
+                            aria-label="Switch camera"
+                            @pointerdown=${this.stopOverlayPointer}
+                            @click=${($) => {
+      $.stopPropagation(), this.cameraMenuOpen = !this.cameraMenuOpen, this.cameraMenuOpen ? (this.speedMenuOpen = !1, this.clearFsHideTimer(), this.clearCardTimers()) : (this.scheduleFsHide(), this.scheduleCardHide());
+    }}
+                          >
+                            <span
+                              class="cam-status-dot ${(e == null ? void 0 : e.is_connected) === !1 ? "offline" : ""}"
+                            ></span>
+                            <span class="cam-name-text">${s}</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d=${x.chevronDown}></path>
+                            </svg>
+                          </button>
+                          ${this.cameraMenuOpen ? p`
+                                <div
+                                  class="camera-popover"
+                                  role="listbox"
+                                  @pointerdown=${($) => $.stopPropagation()}
+                                  @click=${($) => $.stopPropagation()}
+                                >
+                                  ${this.cameras.map(
+      ($) => p`
+                                      <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected=${String(
+        $.camera_id === (e == null ? void 0 : e.camera_id)
+      )}
+                                        class="camera-option ${$.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
+                                        @click=${() => this.emitSelectCamera($.camera_id)}
+                                      >
+                                        <span class="camera-option-left">
+                                          <span
+                                            class="cam-status-dot ${$.is_connected ? "" : "offline"}"
+                                          ></span>
+                                          <span class="camera-option-name"
+                                            >${$.name}</span
+                                          >
+                                        </span>
+                                      </button>
+                                    `
+    )}
+                                </div>
+                              ` : m}
+                        ` : p`
+                          <div class="glass-pill">
+                            <span
+                              class="cam-status-dot ${(e == null ? void 0 : e.is_connected) === !1 ? "offline" : ""}"
+                            ></span>
+                            <span class="cam-name-text">${s}</span>
+                          </div>
+                        ` : m}
+                </div>
+
+                ${w ? p`
+                      <div class="action-cluster">
+                        ${g && !this.isLive ? p`
                               <button
                                 type="button"
-                                role="option"
-                                aria-selected=${String(
-        l.camera_id === (t == null ? void 0 : t.camera_id)
-      )}
-                                class="camera-option ${l.camera_id === (t == null ? void 0 : t.camera_id) ? "active" : ""}"
-                                @click=${() => this.emitSelectCamera(l.camera_id)}
+                                class="speed-btn ${this.speedMenuOpen ? "active" : i !== 1 ? "modified" : ""}"
+                                aria-haspopup="dialog"
+                                aria-expanded=${String(this.speedMenuOpen)}
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${($) => {
+      $.stopPropagation(), this.toggleSpeedMenu();
+    }}
+                                title="Adjust playback speed"
+                                aria-label="Playback speed ${i}x"
                               >
-                                <span class="camera-option-left">
-                                  <span
-                                    class="cam-status-dot ${l.is_connected ? "" : "offline"}"
-                                  ></span>
-                                  <span class="camera-option-name"
-                                    >${l.name}</span
-                                  >
-                                </span>
+                                ${i}x
                               </button>
-                            `
-    )}
-                        </div>
-                      ` : v}
-                ` : p`
-                  <div class="glass-pill">
-                    <span
-                      class="cam-status-dot ${(t == null ? void 0 : t.is_connected) === !1 ? "offline" : ""}"
-                    ></span>
-                    <span class="cam-name-text">${a}</span>
-                  </div>
-                `}
-          </div>
+                            ` : m}
+                        ${g && !this.isLive && this.speedMenuOpen ? p`
+                              <div
+                                class="speed-popover"
+                                role="dialog"
+                                aria-label="Playback speed selector"
+                                @pointerdown=${($) => $.stopPropagation()}
+                                @click=${($) => $.stopPropagation()}
+                              >
+                                <div class="speed-popover-header">
+                                  <span>Playback speed</span>
+                                  <span class="speed-current-badge">${i}x</span>
+                                </div>
 
-          <div class="action-cluster">
-            ${this.isLive ? v : p`
-                  <button
-                    type="button"
-                    class="speed-btn ${this.speedMenuOpen ? "active" : i !== 1 ? "modified" : ""}"
-                    aria-haspopup="dialog"
-                    aria-expanded=${String(this.speedMenuOpen)}
-                    @click=${this.toggleSpeedMenu}
-                    title="Adjust playback speed"
-                    aria-label="Playback speed ${i}x"
-                  >
-                    ${i}x
-                  </button>
-                `}
-            ${!this.isLive && this.speedMenuOpen ? p`
-                  <div
-                    class="speed-popover"
-                    role="dialog"
-                    aria-label="Playback speed selector"
-                  >
-                    <div class="speed-popover-header">
-                      <span>Playback speed</span>
-                      <span class="speed-current-badge">${i}x</span>
-                    </div>
-
-                    <div class="speed-slider-shell">
-                      <div class="speed-track-bg"></div>
-                      <div
-                        class="speed-track-fill"
-                        style="width: ${(this.speedIndex / (F.length - 1) * 100).toFixed(2)}%"
-                      ></div>
-                      ${F.map(
-      (l, u) => p`
-                          <span
-                            class="speed-notch-dot ${u <= this.speedIndex ? "passed" : ""} ${u === this.speedIndex ? "selected" : ""}"
-                            style="left: ${(u / (F.length - 1) * 100).toFixed(2)}%"
-                          ></span>
-                        `
+                                <div class="speed-slider-shell">
+                                  <div class="speed-track-bg"></div>
+                                  <div
+                                    class="speed-track-fill"
+                                    style="width: ${(this.speedIndex / (U.length - 1) * 100).toFixed(2)}%"
+                                  ></div>
+                                  ${U.map(
+      ($, De) => p`
+                                      <span
+                                        class="speed-notch-dot ${De <= this.speedIndex ? "passed" : ""} ${De === this.speedIndex ? "selected" : ""}"
+                                        style="left: ${(De / (U.length - 1) * 100).toFixed(2)}%"
+                                      ></span>
+                                    `
     )}
-                      <input
-                        class="speed-range"
-                        type="range"
-                        min="0"
-                        max=${String(F.length - 1)}
-                        step="1"
-                        .value=${String(this.speedIndex)}
-                        aria-label="Playback speed"
-                        aria-valuetext="${i}x"
-                        @input=${(l) => this.setSpeedIndex(
-      Number(l.target.value)
+                                  <input
+                                    class="speed-range"
+                                    type="range"
+                                    min="0"
+                                    max=${String(U.length - 1)}
+                                    step="1"
+                                    .value=${String(this.speedIndex)}
+                                    aria-label="Playback speed"
+                                    aria-valuetext="${i}x"
+                                    @input=${($) => this.setSpeedIndex(
+      Number($.target.value)
     )}
-                      />
-                    </div>
-                  </div>
-                ` : v}
-            ${!this.isLive && this.downloadUrl && this.dataMode === "enhanced" ? p`
-                  <a
-                    class="icon-btn"
-                    href=${this.downloadUrl}
-                    download
-                    title="Download MP4 clip"
-                    aria-label="Download clip"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${w.download}></path>
-                    </svg>
-                  </a>
-                ` : v}
-            <button
-              type="button"
-              class="icon-btn"
-              @click=${this.toggleMute}
-              title=${this.muted ? "Unmute" : "Mute"}
-              aria-label=${this.muted ? "Unmute" : "Mute"}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d=${this.muted ? w.volumeOff : w.volumeHigh}
-                ></path>
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="icon-btn"
-              @click=${this.toggleFullscreen}
-              title=${r ? "Exit fullscreen" : "Fullscreen"}
-              aria-label=${r ? "Exit fullscreen" : "Fullscreen"}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d=${r ? w.fullscreenExit : w.fullscreen}
-                ></path>
-              </svg>
-            </button>
-          </div>
-        </div>
+                                  />
+                                </div>
+                              </div>
+                            ` : m}
+                        ${g && !this.isLive && this.downloadUrl && this.dataMode === "enhanced" ? p`
+                              <a
+                                class="icon-btn"
+                                href=${this.downloadUrl}
+                                download
+                                title="Download MP4 clip"
+                                aria-label="Download clip"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${($) => $.stopPropagation()}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path d=${x.download}></path>
+                                </svg>
+                              </a>
+                            ` : m}
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${($) => {
+      $.stopPropagation(), this.toggleMute();
+    }}
+                          title=${this.muted ? "Unmute" : "Mute"}
+                          aria-label=${this.muted ? "Unmute" : "Mute"}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                              d=${this.muted ? x.volumeOff : x.volumeHigh}
+                            ></path>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${($) => {
+      $.stopPropagation(), this.toggleFullscreen();
+    }}
+                          title=${r ? "Exit fullscreen" : "Fullscreen"}
+                          aria-label=${r ? "Exit fullscreen" : "Fullscreen"}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                              d=${r ? x.fullscreenExit : x.fullscreen}
+                            ></path>
+                          </svg>
+                        </button>
+                      </div>
+                    ` : m}
+              </div>
+            ` : m}
 
         <div
           class="media-viewport ${n ? "zoomed" : ""} ${this.isPanningVideo ? "panning" : ""}"
@@ -4006,25 +1872,25 @@ let b = class extends I {
       1
     )}px, 0) scale(${this.zoomScale});"
           >
-            ${e ? p`
+            ${t ? p`
                   <div class="live-grid">
                     ${this.cameras.map(
-      (l) => p`
+      ($) => p`
                         <div
-                          class="grid-tile ${l.camera_id === (t == null ? void 0 : t.camera_id) ? "active" : ""}"
-                          @click=${() => this.emitSelectCamera(l.camera_id)}
+                          class="grid-tile ${$.camera_id === (e == null ? void 0 : e.camera_id) ? "active" : ""}"
+                          @click=${() => this.emitSelectCamera($.camera_id)}
                         >
-                          ${this.renderHaStream(l)}
-                          <span class="grid-tile-label">${l.name}</span>
+                          ${this.renderHaStream($)}
+                          <span class="grid-tile-label">${$.name}</span>
                         </div>
                       `
     )}
                   </div>
-                ` : this.isLive ? this.renderHaStream(t) : p`
+                ` : this.isLive ? this.renderHaStream(e) : p`
                     <video
                       class="main-video"
                       .src=${this.playbackUrl ?? ""}
-                      poster=${qt}
+                      poster=${St}
                       ?muted=${this.muted}
                       playsinline
                       preload="auto"
@@ -4051,11 +1917,11 @@ let b = class extends I {
     }}
                     ></video>
                   `}
-            ${!e && this.scrubTrackUrl ? p`
+            ${!t && this.scrubTrackUrl ? p`
                   <video
-                    class="scrub-preview-video ${o ? "visible" : ""}"
+                    class="scrub-preview-video ${c ? "visible" : ""}"
                     .src=${this.scrubTrackUrl}
-                    poster=${qt}
+                    poster=${St}
                     muted
                     playsinline
                     preload="auto"
@@ -4068,32 +1934,32 @@ let b = class extends I {
       this.scrubTrackReady = !1, this.holdScrubFrame = !1;
     }}
                   ></video>
-                ` : v}
+                ` : m}
           </div>
         </div>
 
-        ${!this.isLive && !this.footageGap && !c && (this.loadingChunk || this.videoBuffering) ? p`
+        ${!this.isLive && !this.footageGap && !o && (this.loadingChunk || this.videoBuffering) ? p`
               <div
-                class="loading-overlay ${!this.hasVideoFrame && !o ? "opaque" : ""}"
+                class="loading-overlay ${!this.hasVideoFrame && !c ? "opaque" : ""}"
                 role="status"
                 aria-live="polite"
               >
-                ${!this.hasVideoFrame && !o && this.previewThumbnailUrl ? p`<img
+                ${!this.hasVideoFrame && !c && this.previewThumbnailUrl ? p`<img
                       class="loading-backdrop-img"
                       src=${this.previewThumbnailUrl}
                       alt=""
                       aria-hidden="true"
-                    />` : v}
+                    />` : m}
                 <div class="loading-pill">
                   <div class="spinner" aria-hidden="true"></div>
                   <span>Loading clip…</span>
                 </div>
               </div>
-            ` : v}
+            ` : m}
         ${!this.isLive && !this.loadingChunk && this.footageGap ? p`
               <div class="status-banner">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${w.alertCircle}></path>
+                  <path d=${x.alertCircle}></path>
                 </svg>
                 <strong>No footage at this timestamp</strong>
                 <span class="status-banner-sub">
@@ -4107,8 +1973,48 @@ let b = class extends I {
                   Return to Live
                 </button>
               </div>
-            ` : v}
+            ` : m}
 
+        ${Q ? this.renderLastEventPill(C) : m}
+
+        ${!r && (C || E) ? p`
+              <div
+                class="bottom-badge-row"
+                style=${C ? "" : "justify-content: flex-end;"}
+                @pointerenter=${() => {
+      this.cardHudHovered = !0, this.cardHideTimer !== void 0 && (window.clearTimeout(this.cardHideTimer), this.cardHideTimer = void 0);
+    }}
+                @pointerleave=${() => {
+      this.cardHudHovered = !1, this.scheduleCardHide();
+    }}
+              >
+                ${C ? this.isLive ? p`
+                        <div class="status-pill is-live">
+                          <span class="status-dot"></span>
+                          <span>LIVE</span>
+                        </div>
+                      ` : p`
+                        <button
+                          type="button"
+                          class="status-pill"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${($) => {
+      $.stopPropagation(), this.emitReturnToLive();
+    }}
+                          title="Jump back to Live"
+                        >
+                          <span class="status-dot"></span>
+                          <span>${l}</span>
+                        </button>
+                      ` : m}
+                ${E ? p`<div
+                      @pointerdown=${this.stopOverlayPointer}
+                      @click=${($) => $.stopPropagation()}
+                    >
+                      ${this.renderZoomControls()}
+                    </div>` : m}
+              </div>
+            ` : m}
         ${r ? p`
               <div
                 class="fs-hud"
@@ -4124,7 +2030,7 @@ let b = class extends I {
                         <upt-timeline-canvas
                           .compact=${!0}
                           .cameras=${this.cameras}
-                          .activeCameraId=${this.activeCameraId || (t == null ? void 0 : t.camera_id) || ""}
+                          .activeCameraId=${this.activeCameraId || (e == null ? void 0 : e.camera_id) || ""}
                           .mode=${this.mode}
                           .events=${this.events}
                           .activeFilters=${this.activeFilters}
@@ -4138,7 +2044,7 @@ let b = class extends I {
                           .dataMode=${this.dataMode}
                         ></upt-timeline-canvas>
                       </div>
-                    ` : v}
+                    ` : m}
 
                 <div class="fs-bar-row">
                   ${this.isLive ? p`
@@ -4154,7 +2060,7 @@ let b = class extends I {
                           title="Jump back to Live"
                         >
                           <span class="status-dot"></span>
-                          <span>${d}</span>
+                          <span>${l}</span>
                         </button>
                       `}
 
@@ -4171,7 +2077,7 @@ let b = class extends I {
                       aria-label="Previous detection"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.skipPrevious}></path>
+                        <path d=${x.skipPrevious}></path>
                       </svg>
                     </button>
 
@@ -4183,7 +2089,7 @@ let b = class extends I {
                       aria-label="Rewind 10 seconds"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.rewind10}></path>
+                        <path d=${x.rewind10}></path>
                       </svg>
                     </button>
 
@@ -4200,7 +2106,7 @@ let b = class extends I {
                           ` : p`
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                               <path
-                                d=${this.playing ? w.pause : w.play}
+                                d=${this.playing ? x.pause : x.play}
                               ></path>
                             </svg>
                             <span>${this.playing ? "Pause" : "Play"}</span>
@@ -4216,7 +2122,7 @@ let b = class extends I {
                       aria-label="Forward 10 seconds"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.forward10}></path>
+                        <path d=${x.forward10}></path>
                       </svg>
                     </button>
 
@@ -4229,7 +2135,7 @@ let b = class extends I {
                       aria-label="Next detection"
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.skipNext}></path>
+                        <path d=${x.skipNext}></path>
                       </svg>
                     </button>
 
@@ -4242,7 +2148,7 @@ let b = class extends I {
                       @click=${this.toggleFsTimeline}
                     >
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d=${w.timeline}></path>
+                        <path d=${x.timeline}></path>
                       </svg>
                     </button>
                   </div>
@@ -4250,34 +2156,16 @@ let b = class extends I {
                   ${this.renderZoomControls()}
                 </div>
               </div>
-            ` : p`
-              <div class="bottom-badge-row">
-                ${this.isLive ? p`
-                      <div class="status-pill is-live">
-                        <span class="status-dot"></span>
-                        <span>LIVE</span>
-                      </div>
-                    ` : p`
-                      <button
-                        type="button"
-                        class="status-pill"
-                        @click=${this.emitReturnToLive}
-                        title="Jump back to Live"
-                      >
-                        <span class="status-dot"></span>
-                        <span>${d}</span>
-                      </button>
-                    `}
-                ${this.renderZoomControls()}
-              </div>
-            `}
+            ` : m}
       </div>
     `;
   }
 };
-b.styles = K`
+b.styles = L`
     :host {
       display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .player-root {
@@ -4287,6 +2175,13 @@ b.styles = K`
       width: 100%;
       overflow: hidden;
       user-select: none;
+      container-type: inline-size;
+    }
+
+    .player-root.ratio-auto {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 120px;
     }
 
     .player-root.is-fullscreen {
@@ -5160,182 +3055,314 @@ b.styles = K`
       inset: 0;
       z-index: 4;
     }
+
+    .last-event-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      transition: bottom 0.2s ease;
+    }
+
+    .last-event-pill.lifted {
+      bottom: 48px;
+    }
+
+    .last-event-pill svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--ev-color, #41bdf5);
+      flex-shrink: 0;
+    }
+
+    @container (max-width: 380px) {
+      .top-overlay {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        gap: 6px;
+      }
+
+      .bottom-badge-row {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+      }
+
+      .glass-pill {
+        min-height: 32px;
+        padding: 0 9px;
+        font-size: 12px;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .speed-btn {
+        min-width: 34px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      .status-pill {
+        min-height: 26px;
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .zoom-trigger-btn {
+        width: 30px;
+        height: 30px;
+      }
+
+      .zoom-pill {
+        height: 30px;
+      }
+
+      .last-event-pill {
+        left: 6px;
+        bottom: 6px;
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+
+      .last-event-pill.lifted {
+        bottom: 38px;
+      }
+    }
   `;
 y([
-  f({ attribute: !1 })
+  v({ attribute: !1 })
 ], b.prototype, "hass", 2);
 y([
-  f({ attribute: !1 })
+  v({ attribute: !1 })
 ], b.prototype, "camera", 2);
 y([
-  f({ attribute: !1 })
+  v({ attribute: !1 })
 ], b.prototype, "cameras", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "cardTitle", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "isLive", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "playing", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "showLiveGrid", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "playheadMs", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "playbackUrl", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "downloadUrl", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "previewThumbnailUrl", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "chunkStartMs", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "chunkEndMs", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "loadingChunk", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "footageGap", 2);
 y([
-  f({ type: Boolean })
+  v({ type: Boolean })
 ], b.prototype, "isScrubbing", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "seekSeq", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "scrubTrackUrl", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "scrubTrackStartMs", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "scrubTrackEndMs", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "dataMode", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "activeChannel", 2);
 y([
-  f({ type: String })
+  v({ type: String })
+], b.prototype, "controlsVisibility", 2);
+y([
+  v({ type: String })
+], b.prototype, "controlsStyle", 2);
+y([
+  v({ type: String })
+], b.prototype, "idleControls", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "showCameraName", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "showLiveBadge", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "showZoomControls", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "showLastEvent", 2);
+y([
+  v({ attribute: !1 })
+], b.prototype, "lastEvent", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "enableZoom", 2);
+y([
+  v({ type: String })
+], b.prototype, "aspectRatio", 2);
+y([
+  v({ type: Boolean })
+], b.prototype, "interactiveTap", 2);
+y([
+  v({ type: String })
 ], b.prototype, "activeCameraId", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "mode", 2);
 y([
-  f({ attribute: !1 })
+  v({ attribute: !1 })
 ], b.prototype, "events", 2);
 y([
-  f({ attribute: !1 })
+  v({ attribute: !1 })
 ], b.prototype, "activeFilters", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "activeEventId", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "viewStart", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "viewEnd", 2);
 y([
-  f({ type: Number })
+  v({ type: Number })
 ], b.prototype, "nowMs", 2);
 y([
-  f({ type: String })
+  v({ type: String })
 ], b.prototype, "activeZoom", 2);
 y([
-  m()
+  S()
 ], b.prototype, "muted", 2);
 y([
-  m()
+  S()
 ], b.prototype, "speedIndex", 2);
 y([
-  m()
+  S()
 ], b.prototype, "cameraMenuOpen", 2);
 y([
-  m()
+  S()
 ], b.prototype, "speedMenuOpen", 2);
 y([
-  m()
+  S()
 ], b.prototype, "isFullscreen", 2);
 y([
-  m()
+  S()
 ], b.prototype, "pseudoFullscreen", 2);
 y([
-  m()
+  S()
 ], b.prototype, "fsTimelineOpen", 2);
 y([
-  m()
+  S()
 ], b.prototype, "fsControlsVisible", 2);
 y([
-  m()
+  S()
+], b.prototype, "cardControlsVisible", 2);
+y([
+  S()
 ], b.prototype, "zoomScale", 2);
 y([
-  m()
+  S()
 ], b.prototype, "panX", 2);
 y([
-  m()
+  S()
 ], b.prototype, "panY", 2);
 y([
-  m()
+  S()
 ], b.prototype, "isPanningVideo", 2);
 y([
-  m()
+  S()
 ], b.prototype, "videoBuffering", 2);
 y([
-  m()
+  S()
 ], b.prototype, "hasVideoFrame", 2);
 y([
-  m()
+  S()
 ], b.prototype, "scrubTrackReady", 2);
 y([
-  m()
+  S()
 ], b.prototype, "holdScrubFrame", 2);
 y([
-  Q(".main-video")
+  ae(".main-video")
 ], b.prototype, "videoEl", 2);
 y([
-  Q(".scrub-preview-video")
+  ae(".scrub-preview-video")
 ], b.prototype, "scrubVideoEl", 2);
 y([
-  Q(".player-root")
+  ae(".player-root")
 ], b.prototype, "rootEl", 2);
 y([
-  Q(".media-viewport")
+  ae(".media-viewport")
 ], b.prototype, "viewportEl", 2);
 b = y([
-  J("upt-video-player")
+  O("upt-video-player")
 ], b);
-function ri(t, e = "") {
-  const i = `${t} ${e}`.toLowerCase();
+function Zi(e, t = "") {
+  const i = `${e} ${t}`.toLowerCase();
   return i.includes("doorbell") || i.includes("ring") ? "ring" : i.includes("license_plate") || i.includes("vehicle_plate") ? "license_plate" : i.includes("face") ? "face" : i.includes("package") ? "package" : i.includes("person") || i.includes("human") ? "person" : i.includes("vehicle") || i.includes("car") ? "vehicle" : i.includes("animal") || i.includes("pet") ? "animal" : i.includes("audio") || i.includes("speak") || i.includes("bark") || i.includes("cry") || i.includes("alarm") ? "audio" : i.includes("motion") ? "motion" : null;
 }
-function ni(t) {
-  if (typeof t == "number" && Number.isFinite(t))
-    return t < 1e11 ? Math.round(t * 1e3) : Math.round(t);
-  if (typeof t == "string") {
-    const e = Date.parse(t);
-    return Number.isNaN(e) ? null : e;
+function Yi(e) {
+  if (typeof e == "number" && Number.isFinite(e))
+    return e < 1e11 ? Math.round(e * 1e3) : Math.round(e);
+  if (typeof e == "string") {
+    const t = Date.parse(e);
+    return Number.isNaN(t) ? null : t;
   }
   return null;
 }
-class oi {
-  constructor(e) {
-    this.hass = e, this.mode = "basic", this.sensorMap = /* @__PURE__ */ new Map(), this.mediaClipCache = null;
+class qi {
+  constructor(t) {
+    this.hass = t, this.mode = "basic", this.sensorMap = /* @__PURE__ */ new Map(), this.mediaClipCache = null;
   }
-  async initialize(e) {
-    var n, o;
+  async initialize(t) {
+    var n, c;
     let i = [];
     try {
       i = await this.hass.callWS({
@@ -5344,35 +3371,35 @@ class oi {
     } catch {
       i = [];
     }
-    const a = new Map(i.map((c) => [c.entity_id, c])), s = e.length > 0 ? e : Object.keys(this.hass.states).filter((c) => c.startsWith("camera.")), r = [];
+    const s = new Map(i.map((o) => [o.entity_id, o])), a = t.length > 0 ? t : Object.keys(this.hass.states).filter((o) => o.startsWith("camera.")), r = [];
     this.sensorMap.clear();
-    for (const c of s) {
-      const d = this.hass.states[c], l = a.get(c), u = (l == null ? void 0 : l.device_id) ?? null, g = String(
-        ((n = d == null ? void 0 : d.attributes) == null ? void 0 : n.friendly_name) ?? (l == null ? void 0 : l.name) ?? (l == null ? void 0 : l.original_name) ?? c
-      ), x = [], M = [];
-      for (const h of i) {
-        if (u && h.device_id !== u) continue;
-        if (!u) {
-          const E = c.replace(/^camera\./, "").split("_")[0];
-          if (!h.entity_id.includes(E)) continue;
+    for (const o of a) {
+      const l = this.hass.states[o], h = s.get(o), d = (h == null ? void 0 : h.device_id) ?? null, u = String(
+        ((n = l == null ? void 0 : l.attributes) == null ? void 0 : n.friendly_name) ?? (h == null ? void 0 : h.name) ?? (h == null ? void 0 : h.original_name) ?? o
+      ), f = [], w = [];
+      for (const g of i) {
+        if (d && g.device_id !== d) continue;
+        if (!d) {
+          const E = o.replace(/^camera\./, "").split("_")[0];
+          if (!g.entity_id.includes(E)) continue;
         }
-        if (!h.entity_id.startsWith("binary_sensor.") && !h.entity_id.startsWith("event."))
+        if (!g.entity_id.startsWith("binary_sensor.") && !g.entity_id.startsWith("event."))
           continue;
-        const $ = ((o = this.hass.states[h.entity_id]) == null ? void 0 : o.attributes) ?? {}, P = ri(
-          h.entity_id,
-          String($.friendly_name ?? h.original_name ?? "")
+        const _ = ((c = this.hass.states[g.entity_id]) == null ? void 0 : c.attributes) ?? {}, C = Zi(
+          g.entity_id,
+          String(_.friendly_name ?? g.original_name ?? "")
         );
-        P && (x.push({ entityId: h.entity_id, type: P }), M.includes(P) || M.push(P));
+        C && (f.push({ entityId: g.entity_id, type: C }), w.includes(C) || w.push(C));
       }
-      this.sensorMap.set(c, x), r.push({
-        camera_id: c,
-        entity_id: c,
-        entity_ids: [c],
-        name: g,
+      this.sensorMap.set(o, f), r.push({
+        camera_id: o,
+        entity_id: o,
+        entity_ids: [o],
+        name: u,
         model: "Home Assistant Camera (Basic Mode)",
-        is_connected: (d == null ? void 0 : d.state) !== "unavailable",
-        is_recording: (d == null ? void 0 : d.state) === "recording",
-        smart_detect_types: M.length > 0 ? M : ["motion", "person"],
+        is_connected: (l == null ? void 0 : l.state) !== "unavailable",
+        is_recording: (l == null ? void 0 : l.state) === "recording",
+        smart_detect_types: w.length > 0 ? w : ["motion", "person"],
         channels: [
           {
             id: 0,
@@ -5390,20 +3417,20 @@ class oi {
     }
     return r;
   }
-  async getEvents(e, i, a, s) {
-    var d;
+  async getEvents(t, i, s, a) {
+    var l;
     const r = /* @__PURE__ */ new Map();
-    for (const l of e)
-      for (const u of this.sensorMap.get(l) ?? [])
-        (!s || s.length === 0 || s.includes(u.type)) && r.set(u.entityId, { cameraId: l, type: u.type });
+    for (const h of t)
+      for (const d of this.sensorMap.get(h) ?? [])
+        (!a || a.length === 0 || a.includes(d.type)) && r.set(d.entityId, { cameraId: h, type: d.type });
     const n = Array.from(r.keys());
     if (n.length === 0) return [];
-    let o = {};
+    let c = {};
     try {
-      o = await this.hass.callWS({
+      c = await this.hass.callWS({
         type: "history/history_during_period",
         start_time: new Date(i).toISOString(),
-        end_time: new Date(a).toISOString(),
+        end_time: new Date(s).toISOString(),
         entity_ids: n,
         minimal_response: !1,
         significant_changes_only: !1
@@ -5411,63 +3438,63 @@ class oi {
     } catch {
       return [];
     }
-    const c = [];
-    for (const [l, u] of Object.entries(o)) {
-      const g = r.get(l);
-      if (!g || !Array.isArray(u)) continue;
-      let x = null;
-      for (let M = 0; M < u.length; M++) {
-        const h = u[M], $ = ni(h.lc ?? h.lu ?? ((d = h.a) == null ? void 0 : d.last_triggered));
-        if ($ !== null) {
-          if (l.startsWith("event.")) {
-            h.s && h.s !== "unavailable" && h.s !== "unknown" && c.push({
-              id: `${l}_${$}`,
-              camera_id: g.cameraId,
-              entity_id: g.cameraId,
-              type: g.type,
-              smart_detect_types: g.type === "motion" ? [] : [g.type],
-              start: $,
-              end: $ + 15e3,
+    const o = [];
+    for (const [h, d] of Object.entries(c)) {
+      const u = r.get(h);
+      if (!u || !Array.isArray(d)) continue;
+      let f = null;
+      for (let w = 0; w < d.length; w++) {
+        const g = d[w], _ = Yi(g.lc ?? g.lu ?? ((l = g.a) == null ? void 0 : l.last_triggered));
+        if (_ !== null) {
+          if (h.startsWith("event.")) {
+            g.s && g.s !== "unavailable" && g.s !== "unknown" && o.push({
+              id: `${h}_${_}`,
+              camera_id: u.cameraId,
+              entity_id: u.cameraId,
+              type: u.type,
+              smart_detect_types: u.type === "motion" ? [] : [u.type],
+              start: _,
+              end: _ + 15e3,
               score: null,
               thumbnail_url: null
             });
             continue;
           }
-          h.s === "on" ? x === null && (x = $) : x !== null && (c.push({
-            id: `${l}_${x}`,
-            camera_id: g.cameraId,
-            entity_id: g.cameraId,
-            type: g.type,
-            smart_detect_types: g.type === "motion" ? [] : [g.type],
-            start: x,
-            end: Math.max(x + 5e3, $),
+          g.s === "on" ? f === null && (f = _) : f !== null && (o.push({
+            id: `${h}_${f}`,
+            camera_id: u.cameraId,
+            entity_id: u.cameraId,
+            type: u.type,
+            smart_detect_types: u.type === "motion" ? [] : [u.type],
+            start: f,
+            end: Math.max(f + 5e3, _),
             score: null,
             thumbnail_url: null
-          }), x = null);
+          }), f = null);
         }
       }
-      x !== null && c.push({
-        id: `${l}_${x}`,
-        camera_id: g.cameraId,
-        entity_id: g.cameraId,
-        type: g.type,
-        smart_detect_types: g.type === "motion" ? [] : [g.type],
-        start: x,
-        end: Math.min(a, x + 2e4),
+      f !== null && o.push({
+        id: `${h}_${f}`,
+        camera_id: u.cameraId,
+        entity_id: u.cameraId,
+        type: u.type,
+        smart_detect_types: u.type === "motion" ? [] : [u.type],
+        start: f,
+        end: Math.min(s, f + 2e4),
         score: null,
         thumbnail_url: null
       });
     }
-    return c.sort((l, u) => l.start - u.start), c;
+    return o.sort((h, d) => h.start - d.start), o;
   }
   async _loadProtectMediaClips() {
     if (this.mediaClipCache && Date.now() < this.mediaClipCache.expiresAt)
       return this.mediaClipCache.clips;
-    const e = [], i = /* @__PURE__ */ new Set(), a = ["media-source://unifiprotect"];
-    let s = 0;
-    for (; a.length > 0 && s < 12; ) {
-      s++;
-      const r = a.shift();
+    const t = [], i = /* @__PURE__ */ new Set(), s = ["media-source://unifiprotect"];
+    let a = 0;
+    for (; s.length > 0 && a < 12; ) {
+      a++;
+      const r = s.shift();
       if (!i.has(r)) {
         i.add(r);
         try {
@@ -5475,437 +3502,758 @@ class oi {
             type: "media_source/browse_media",
             media_content_id: r
           });
-          for (const o of n.children ?? [])
-            o.can_play ? e.push({
-              title: o.title,
-              mediaContentId: o.media_content_id,
-              startMs: li(o.title)
-            }) : o.can_expand && a.length < 20 && a.push(o.media_content_id);
+          for (const c of n.children ?? [])
+            c.can_play ? t.push({
+              title: c.title,
+              mediaContentId: c.media_content_id,
+              startMs: Xi(c.title)
+            }) : c.can_expand && s.length < 20 && s.push(c.media_content_id);
         } catch {
         }
       }
     }
-    return this.mediaClipCache = { expiresAt: Date.now() + 6e4, clips: e }, e;
+    return this.mediaClipCache = { expiresAt: Date.now() + 6e4, clips: t }, t;
   }
-  async getVideoUrl(e, i, a, s, r, n) {
+  async getVideoUrl(t, i, s, a, r, n) {
     if (n !== void 0) return null;
-    const o = (r == null ? void 0 : r.start) ?? i;
-    let d = (r == null ? void 0 : r.media_content_id) ?? null;
-    if (!d) {
-      const l = await this._loadProtectMediaClips(), u = e.name.toLowerCase().split(/\s+/).filter(Boolean);
-      let g = 1 / 0;
-      for (const x of l) {
-        const M = x.title.toLowerCase();
-        if (!(u.length === 0 || u.some((P) => M.includes(P)))) continue;
-        const $ = x.startMs !== null ? Math.abs(x.startMs - o) : 6e4;
-        $ < 300 * 1e3 && $ < g && (g = $, d = x.mediaContentId);
+    const c = (r == null ? void 0 : r.start) ?? i;
+    let l = (r == null ? void 0 : r.media_content_id) ?? null;
+    if (!l) {
+      const h = await this._loadProtectMediaClips(), d = t.name.toLowerCase().split(/\s+/).filter(Boolean);
+      let u = 1 / 0;
+      for (const f of h) {
+        const w = f.title.toLowerCase();
+        if (!(d.length === 0 || d.some((C) => w.includes(C)))) continue;
+        const _ = f.startMs !== null ? Math.abs(f.startMs - c) : 6e4;
+        _ < 300 * 1e3 && _ < u && (u = _, l = f.mediaContentId);
       }
     }
-    if (!d) return null;
+    if (!l) return null;
     try {
-      const l = await this.hass.callWS({
+      const h = await this.hass.callWS({
         type: "media_source/resolve_media",
-        media_content_id: d
+        media_content_id: l
       });
-      return l != null && l.url ? {
-        url: l.url,
+      return h != null && h.url ? {
+        url: h.url,
         download_url: null,
         start: i,
-        end: a,
-        channel: s
+        end: s,
+        channel: a
       } : null;
     } catch {
       return null;
     }
   }
 }
-function li(t) {
-  const e = t.match(
+function Xi(e) {
+  const t = e.match(
     /\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?/
   );
-  if (!e) return null;
-  const i = Date.parse(e[0].replace(" ", "T"));
+  if (!t) return null;
+  const i = Date.parse(t[0].replace(" ", "T"));
   return Number.isNaN(i) ? null : i;
 }
-class ci {
-  constructor(e) {
-    this.hass = e, this.mode = "enhanced", this.status = null;
+class Wi {
+  constructor(t) {
+    this.hass = t, this.mode = "enhanced", this.status = null;
   }
   get isConnected() {
-    var e;
-    return !!((e = this.status) != null && e.connected);
+    var t;
+    return !!((t = this.status) != null && t.connected);
   }
-  async initialize(e) {
+  async initialize(t) {
     const i = await this.hass.callWS({
       type: "unifi_protect_timeline/status"
     });
-    if (this.status = i, e.length === 0)
+    if (this.status = i, t.length === 0)
       return i.cameras;
-    const a = new Set(e), s = i.cameras.filter(
-      (r) => r.entity_id && a.has(r.entity_id) || r.entity_ids.some((n) => a.has(n)) || a.has(r.camera_id)
+    const s = new Set(t), a = i.cameras.filter(
+      (r) => r.entity_id && s.has(r.entity_id) || r.entity_ids.some((n) => s.has(n)) || s.has(r.camera_id)
     );
-    return s.length === 0 ? i.cameras : s.sort((r, n) => {
-      const o = e.findIndex(
-        (d) => d === r.entity_id || r.entity_ids.includes(d) || d === r.camera_id
-      ), c = e.findIndex(
-        (d) => d === n.entity_id || n.entity_ids.includes(d) || d === n.camera_id
+    return a.length === 0 ? i.cameras : a.sort((r, n) => {
+      const c = t.findIndex(
+        (l) => l === r.entity_id || r.entity_ids.includes(l) || l === r.camera_id
+      ), o = t.findIndex(
+        (l) => l === n.entity_id || n.entity_ids.includes(l) || l === n.camera_id
       );
-      return o - c;
+      return c - o;
     });
   }
-  async getEvents(e, i, a, s) {
+  async getEvents(t, i, s, a) {
     const r = {
       type: "unifi_protect_timeline/events",
-      camera_ids: e,
+      camera_ids: t,
       start: Math.round(i),
-      end: Math.round(a)
+      end: Math.round(s)
     };
-    return s && s.length > 0 && (r.types = s), (await this.hass.callWS(r)).events ?? [];
+    return a && a.length > 0 && (r.types = a), (await this.hass.callWS(r)).events ?? [];
   }
-  async getVideoUrl(e, i, a, s, r, n) {
-    if (a <= i) return null;
-    const o = {
+  async getVideoUrl(t, i, s, a, r, n) {
+    if (s <= i) return null;
+    const c = {
       type: "unifi_protect_timeline/video_url",
-      camera_id: e.camera_id,
+      camera_id: t.camera_id,
       start: Math.round(i),
-      end: Math.round(a),
-      channel: s
+      end: Math.round(s),
+      channel: a
     };
-    return n !== void 0 && (o.fps = Math.round(n)), await this.hass.callWS(o);
+    return n !== void 0 && (c.fps = Math.round(n)), await this.hass.callWS(c);
   }
 }
-async function hi(t, e) {
-  const i = new ci(t);
+async function Gi(e, t) {
+  const i = new Wi(e);
   try {
-    const r = await i.initialize(e);
+    const r = await i.initialize(t);
     if (i.isConnected)
       return { source: i, cameras: r };
   } catch {
   }
-  const a = new oi(t), s = await a.initialize(e);
-  return { source: a, cameras: s };
+  const s = new qi(e), a = await s.initialize(t);
+  return { source: s, cameras: a };
 }
-var di = Object.defineProperty, pi = Object.getOwnPropertyDescriptor, Ft = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? pi(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && di(e, i, s), s;
-};
-let lt = class extends I {
-  constructor() {
-    super(...arguments), this._config = {
-      type: "custom:unifi-protect-timeline-card"
+const kt = /* @__PURE__ */ new Map();
+function _e(e) {
+  const t = e == null ? void 0 : e.trim();
+  if (!t)
+    return new Mt();
+  const i = kt.get(t);
+  if (i)
+    return i;
+  const s = new Mt(t);
+  return kt.set(t, s), s;
+}
+class Mt {
+  constructor(t) {
+    this.subscribers = /* @__PURE__ */ new Map(), this.dataSource = null, this.mergedEntityIds = [], this.initializedEntityKey = null, this.needsReinit = !1, this.prefetchedChunk = null, this.prefetchingStartMs = null, this.tickTimer = null, this.eventFetchTimer = null, this.scrubTrackTimer = null, this.lastEventFetchKey = "", this.lastScrubTrackKey = "", this.loadPlaybackSeq = 0, this.scrubTrackSeq = 0, this.userAdjustedWindow = !1, this.hasExplicitZoom = !1, this.drawerInitialized = !1, this.collapsedInitialized = !1, this.syncGroup = t;
+    const i = Date.now(), s = V["1h"], a = z(i, s);
+    this._state = {
+      dataMode: "enhanced",
+      cameras: [],
+      activeCameraId: "",
+      events: [],
+      activeFilters: ["all"],
+      drawerOpen: !1,
+      timelineCollapsed: !1,
+      isLive: !0,
+      playing: !0,
+      activeEventId: null,
+      nowMs: i,
+      spanMs: s,
+      viewStart: a.start,
+      viewEnd: a.end,
+      playheadMs: i,
+      activeZoom: "1h",
+      playbackUrl: null,
+      downloadUrl: null,
+      chunkStartMs: 0,
+      chunkEndMs: 0,
+      activeChannel: 0,
+      loadingChunk: !1,
+      footageGap: !1,
+      initializing: !1,
+      isScrubbing: !1,
+      seekSeq: 0,
+      scrubTrackUrl: null,
+      scrubTrackStartMs: 0,
+      scrubTrackEndMs: 0,
+      mode: "single",
+      playbackQuality: "auto"
     };
   }
-  setConfig(t) {
-    this._config = { ...t };
+  get state() {
+    return this._state;
   }
-  getCameraEntities() {
-    var e;
-    const t = ((e = this.hass) == null ? void 0 : e.states) ?? {};
-    return Object.keys(t).filter((i) => i.startsWith("camera.")).sort().map((i) => {
-      var a, s;
-      return {
-        entityId: i,
-        name: String(((s = (a = t[i]) == null ? void 0 : a.attributes) == null ? void 0 : s.friendly_name) ?? i)
-      };
-    });
+  get subscriberCount() {
+    return this.subscribers.size;
   }
-  updateConfig(t) {
-    this._config = { ...this._config, ...t }, this.dispatchEvent(
-      new CustomEvent("config-changed", {
-        detail: { config: this._config },
-        bubbles: !0,
-        composed: !0
-      })
+  get hasTickTimer() {
+    return this.tickTimer !== null;
+  }
+  attachSubscriber(t, i, s) {
+    return this.subscribers.set(t, { opts: { ...i }, listener: s }), this.reconcileConfig(), this.syncTimers(), this.maybeEnsureDataSource(), this.maybeFetchEventsIfNeeded(), this.maybeFetchScrubTrackIfNeeded(), () => {
+      this.subscribers.delete(t), this.subscribers.size === 0 ? this.clearAllTimers() : (this.reconcileConfig(), this.syncTimers());
+    };
+  }
+  updateSubscriber(t, i) {
+    const s = this.subscribers.get(t);
+    s && (s.opts = { ...i }, this.reconcileConfig(), this.syncTimers(), this.maybeEnsureDataSource(), this.maybeFetchEventsIfNeeded(), this.maybeFetchScrubTrackIfNeeded());
+  }
+  dispose() {
+    this.clearAllTimers(), this.subscribers.clear();
+  }
+  clearAllTimers() {
+    this.tickTimer !== null && (globalThis.clearInterval(this.tickTimer), this.tickTimer = null), this.eventFetchTimer !== null && (globalThis.clearTimeout(this.eventFetchTimer), this.eventFetchTimer = null), this.scrubTrackTimer !== null && (globalThis.clearTimeout(this.scrubTrackTimer), this.scrubTrackTimer = null);
+  }
+  anySubscriberNeedsDataSource() {
+    for (const { opts: t } of this.subscribers.values())
+      if (t.needsDataSource || t.needsEvents || t.needsScrubTrack)
+        return !0;
+    return !1;
+  }
+  anySubscriberNeedsEvents() {
+    for (const { opts: t } of this.subscribers.values())
+      if (t.needsEvents) return !0;
+    return !1;
+  }
+  anySubscriberNeedsScrubTrack() {
+    for (const { opts: t } of this.subscribers.values())
+      if (t.needsScrubTrack) return !0;
+    return !1;
+  }
+  syncTimers() {
+    const t = this.subscribers.size > 0 && (this.anySubscriberNeedsEvents() || this.anySubscriberNeedsScrubTrack() || !this._state.isLive || this.anySubscriberNeedsDataSource());
+    t && this.tickTimer === null ? this.tickTimer = globalThis.setInterval(() => this.handleClockTick(), 2e3) : !t && this.tickTimer !== null && (globalThis.clearInterval(this.tickTimer), this.tickTimer = null);
+  }
+  reconcileConfig() {
+    const t = [];
+    let i = "single", s = "auto", a, r = !1, n = this._state;
+    for (const { opts: l } of this.subscribers.values()) {
+      l.hass && (a = l.hass);
+      for (const h of l.entityIds) {
+        const d = h == null ? void 0 : h.trim();
+        d && !t.includes(d) && t.push(d);
+      }
+      if (l.mode === "multi" && (i = "multi"), l.playbackQuality && l.playbackQuality !== "auto" && s === "auto" && (s = l.playbackQuality), !this.userAdjustedWindow && l.defaultZoom && !this.hasExplicitZoom) {
+        const h = V[l.defaultZoom] ?? V["1h"], d = Date.now(), u = n.isLive ? d : n.playheadMs, f = z(u, h);
+        this.hasExplicitZoom = !0, n = {
+          ...n,
+          activeZoom: l.defaultZoom,
+          spanMs: h,
+          nowMs: d,
+          viewStart: f.start,
+          viewEnd: f.end,
+          playheadMs: u
+        }, r = !0;
+      }
+      !this.drawerInitialized && typeof l.drawerOpen == "boolean" && (this.drawerInitialized = !0, n = { ...n, drawerOpen: l.drawerOpen }, r = !0), !this.collapsedInitialized && typeof l.timelineCollapsed == "boolean" && (this.collapsedInitialized = !0, n = {
+        ...n,
+        timelineCollapsed: l.timelineCollapsed
+      }, r = !0);
+    }
+    a && (this.hass = a);
+    const c = i !== n.mode, o = s !== n.playbackQuality;
+    this.mergedEntityIds = t, (c || o) && (n = {
+      ...n,
+      mode: i,
+      playbackQuality: s
+    }, c && (this.lastEventFetchKey = ""), r = !0), r && (this._state = n, this.notify());
+  }
+  getEntityKey() {
+    return this.mergedEntityIds.join(",");
+  }
+  maybeEnsureDataSource() {
+    if (!this.hass || !this.anySubscriberNeedsDataSource()) return;
+    const t = this.getEntityKey();
+    if (!(this.dataSource && this.initializedEntityKey === t)) {
+      if (this._state.initializing) {
+        this.needsReinit = !0;
+        return;
+      }
+      this.initDataSource();
+    }
+  }
+  maybeFetchEventsIfNeeded() {
+    !this.dataSource || !this.anySubscriberNeedsEvents() || this._state.cameras.length !== 0 && this.lastEventFetchKey === "" && this.fetchEventsImmediate();
+  }
+  maybeFetchScrubTrackIfNeeded() {
+    !this.dataSource || this._state.dataMode !== "enhanced" || !this.anySubscriberNeedsScrubTrack() || this._state.cameras.length !== 0 && this.lastScrubTrackKey === "" && this.scrubTrackTimer === null && this.scheduleScrubTrackFetch(250);
+  }
+  async initDataSource() {
+    if (!this.hass || this._state.initializing) return;
+    const t = this.hass, i = [...this.mergedEntityIds], s = i.join(",");
+    this.needsReinit = !1, this.initializedEntityKey = s, this.setState({ initializing: !0 });
+    try {
+      const { source: a, cameras: r } = await Gi(t, i);
+      this.dataSource = a;
+      const n = r.length > 0 && !r.some((c) => c.camera_id === this._state.activeCameraId) ? r[0].camera_id : this._state.activeCameraId;
+      this.lastEventFetchKey = "", this.lastScrubTrackKey = "", this.setState({
+        dataMode: a.mode,
+        cameras: r,
+        activeCameraId: n,
+        initializing: !1
+      }), this.anySubscriberNeedsEvents() && await this.fetchEventsImmediate(), this.anySubscriberNeedsScrubTrack() && this.scheduleScrubTrackFetch(250);
+    } catch {
+      this.setState({ initializing: !1 });
+    } finally {
+      this.needsReinit && this.subscribers.size > 0 && (this.needsReinit = !1, this.maybeEnsureDataSource());
+    }
+  }
+  setState(t) {
+    this._state = { ...this._state, ...t }, this.notify();
+  }
+  notify() {
+    for (const { listener: t } of this.subscribers.values())
+      t();
+  }
+  getActiveCamera() {
+    return this._state.cameras.find((t) => t.camera_id === this._state.activeCameraId) ?? this._state.cameras[0];
+  }
+  getFilteredEvents() {
+    return We(this._state.events, this._state.activeFilters);
+  }
+  getWindowEvents() {
+    const t = Math.min(this._state.viewEnd, this._state.nowMs);
+    return this.getFilteredEvents().filter(
+      (i) => i.end >= this._state.viewStart && i.start <= t
     );
   }
-  toggleMultiCamera(t, e) {
-    const i = new Set(
-      this._config.cameras ?? (this._config.camera ? [this._config.camera] : [])
-    );
-    e ? i.add(t) : i.delete(t), this.updateConfig({ cameras: Array.from(i) });
+  getDisplayEvents(t = !0) {
+    const i = this.getFilteredEvents(), s = Math.min(this._state.viewEnd, this._state.nowMs), a = i.filter(
+      (n) => n.end >= this._state.viewStart && n.start <= s
+    ), r = a.length > 0 ? a : i;
+    return t ? Ti(r) : r;
   }
-  toggleVisibleFilter(t, e) {
-    const i = new Set(
-      this._config.visible_filters ?? W
-    );
-    e ? i.add(t) : i.delete(t), this.updateConfig({
-      visible_filters: W.filter((a) => i.has(a))
-    });
+  getLatestEvent(t) {
+    const i = t ? this._state.events.filter(
+      (s) => s.camera_id === t || s.entity_id === t
+    ) : this._state.events;
+    return i.length === 0 ? null : i.reduce((s, a) => a.start > s.start ? a : s);
   }
-  render() {
-    const t = this.getCameraEntities(), e = this._config.mode ?? "single", i = new Set(
-      this._config.cameras ?? (this._config.camera ? [this._config.camera] : [])
-    ), a = new Set(
-      this._config.visible_filters ?? W
+  getActiveEventThumb(t, i = []) {
+    var c, o, l, h, d;
+    const s = this.getActiveCamera(), a = this._state.activeEventId, r = a ? ((c = this._state.events.find((u) => u.id === a)) == null ? void 0 : c.thumbnail_url) ?? ((o = i.find((u) => u.id === a)) == null ? void 0 : o.thumbnail_url) : null;
+    return r || ((s != null && s.entity_id ? (d = (h = (l = t == null ? void 0 : t.states) == null ? void 0 : l[s.entity_id]) == null ? void 0 : h.attributes) == null ? void 0 : d.entity_picture : void 0) ?? null);
+  }
+  handleClockTick() {
+    const t = Date.now();
+    if (this._state.isLive) {
+      const i = z(t, this._state.spanMs);
+      this.setState({
+        nowMs: t,
+        playheadMs: t,
+        viewStart: i.start,
+        viewEnd: i.end
+      }), this._state.dataMode === "enhanced" && this.anySubscriberNeedsScrubTrack() && this._state.scrubTrackEndMs > 0 && t - this._state.scrubTrackEndMs > 9e4 && this.scheduleScrubTrackFetch(0);
+    } else
+      this.setState({ nowMs: t });
+  }
+  resetScrubTrack() {
+    return this.scrubTrackTimer !== null && (globalThis.clearTimeout(this.scrubTrackTimer), this.scrubTrackTimer = null), this.scrubTrackSeq += 1, this.lastScrubTrackKey = "", {
+      scrubTrackUrl: null,
+      scrubTrackStartMs: 0,
+      scrubTrackEndMs: 0
+    };
+  }
+  scheduleScrubTrackFetch(t = 500) {
+    this._state.dataMode !== "enhanced" || !this.anySubscriberNeedsScrubTrack() || (this.scrubTrackTimer !== null && globalThis.clearTimeout(this.scrubTrackTimer), this.scrubTrackTimer = globalThis.setTimeout(() => {
+      this.scrubTrackTimer = null, this.fetchScrubTrackImmediate();
+    }, t));
+  }
+  async fetchScrubTrackImmediate() {
+    if (this._state.dataMode !== "enhanced" || !this.dataSource || !this.anySubscriberNeedsScrubTrack())
+      return;
+    const t = this.getActiveCamera();
+    if (!t) return;
+    const i = Date.now(), s = _i(this._state.viewStart, this._state.viewEnd, i);
+    if (!s) return;
+    const a = t.scrub_channel ?? t.high_channel ?? 0, r = `${t.camera_id}:${s.start}:${s.end}:${a}:${s.fps}`;
+    if (r === this.lastScrubTrackKey) return;
+    this.lastScrubTrackKey = r;
+    const n = ++this.scrubTrackSeq;
+    try {
+      const c = await this.dataSource.getVideoUrl(
+        t,
+        s.start,
+        s.end,
+        a,
+        void 0,
+        s.fps
+      );
+      if (n !== this.scrubTrackSeq || t.camera_id !== this._state.activeCameraId)
+        return;
+      c && c.url ? this.setState({
+        scrubTrackUrl: c.url,
+        scrubTrackStartMs: c.start,
+        scrubTrackEndMs: c.end
+      }) : this.lastScrubTrackKey = "";
+    } catch {
+      n === this.scrubTrackSeq && (this.lastScrubTrackKey = "");
+    }
+  }
+  scheduleEventFetch() {
+    this.anySubscriberNeedsEvents() && (this.eventFetchTimer !== null && globalThis.clearTimeout(this.eventFetchTimer), this.eventFetchTimer = globalThis.setTimeout(() => {
+      this.eventFetchTimer = null, this.fetchEventsImmediate();
+    }, 220));
+  }
+  async fetchEventsImmediate() {
+    var o;
+    if (!this.dataSource || this._state.cameras.length === 0 || !this.anySubscriberNeedsEvents())
+      return;
+    const t = this._state.mode === "multi" ? this._state.cameras.map((l) => l.camera_id) : [((o = this.getActiveCamera()) == null ? void 0 : o.camera_id) ?? this._state.cameras[0].camera_id], i = this._state.viewEnd - this._state.viewStart, s = Math.min(
+      7200 * 1e3,
+      Math.max(1800 * 1e3, Math.round(i * 0.5))
+    ), a = Math.max(0, Math.round(this._state.viewStart - s)), r = Math.round(
+      Math.min(this._state.nowMs, this._state.viewEnd + s)
+    ), n = `${t.join(",")}:${Math.floor(a / 3e4)}:${Math.floor(
+      r / 3e4
+    )}`;
+    if (n === this.lastEventFetchKey) return;
+    this.lastEventFetchKey = n;
+    const c = await this.dataSource.getEvents(t, a, r);
+    this.setState({ events: Ge(c) });
+  }
+  async loadPlaybackAt(t, i, s) {
+    const a = this.getActiveCamera();
+    if (!this.dataSource || !a) return;
+    const r = Date.now();
+    if (B(t, r)) {
+      this.returnToLive();
+      return;
+    }
+    const n = wt(
+      i,
+      this._state.playbackQuality,
+      a
     );
-    return p`
-      <div class="editor-form">
-        <div class="field">
-          <label>Title (optional)</label>
-          <input
-            type="text"
-            .value=${this._config.title ?? ""}
-            placeholder="UniFi Protect Timeline"
-            @input=${(s) => this.updateConfig({
-      title: s.target.value
-    })}
-          />
-        </div>
-
-        <div class="field">
-          <label>View Mode</label>
-          <select
-            .value=${e}
-            @change=${(s) => this.updateConfig({
-      mode: s.target.value
-    })}
-          >
-            <option value="single">Single-Camera Timeline</option>
-            <option value="multi">Multi-Camera Stacked Lanes</option>
-          </select>
-        </div>
-
-        ${e === "single" ? p`
-              <div class="field">
-                <label>Primary Camera</label>
-                <select
-                  .value=${this._config.camera ?? ""}
-                  @change=${(s) => this.updateConfig({
-      camera: s.target.value
-    })}
-                >
-                  <option value="">Auto-select first camera</option>
-                  ${t.map(
-      (s) => p`
-                      <option value=${s.entityId}>
-                        ${s.name} (${s.entityId})
-                      </option>
-                    `
-    )}
-                </select>
-              </div>
-            ` : p`
-              <div class="field">
-                <label>Cameras (Multi-Lane)</label>
-                <div class="checkbox-grid">
-                  ${t.map(
-      (s) => p`
-                      <label class="check-item">
-                        <input
-                          type="checkbox"
-                          .checked=${i.has(s.entityId)}
-                          @change=${(r) => this.toggleMultiCamera(
-        s.entityId,
-        r.target.checked
-      )}
-                        />
-                        <span>${s.name}</span>
-                      </label>
-                    `
-    )}
-                </div>
-              </div>
-
-              <label class="check-item">
-                <input
-                  type="checkbox"
-                  .checked=${!!this._config.show_live_grid}
-                  @change=${(s) => this.updateConfig({
-      show_live_grid: s.target.checked
-    })}
-                />
-                <span>Show compact multi-camera live grid</span>
-              </label>
-            `}
-
-        <div class="field-row">
-          <div class="field" style="flex:1">
-            <label>Default Zoom</label>
-            <select
-              .value=${this._config.default_zoom ?? "1h"}
-              @change=${(s) => this.updateConfig({
-      default_zoom: s.target.value
-    })}
-            >
-              ${zt.map(
-      (s) => p`<option value=${s}>${s}</option>`
-    )}
-            </select>
-          </div>
-
-          <div class="field" style="flex:1">
-            <label>Playback Quality</label>
-            <select
-              .value=${this._config.playback_quality ?? "auto"}
-              @change=${(s) => this.updateConfig({
-      playback_quality: s.target.value
-    })}
-            >
-              <option value="auto">Auto (Low/Med scrub, High play)</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field" style="flex:1">
-            <label>Timeline Height (px)</label>
-            <input
-              type="number"
-              min="80"
-              max="500"
-              .value=${String(this._config.timeline_height ?? 150)}
-              @change=${(s) => this.updateConfig({
-      timeline_height: Number(
-        s.target.value || 150
-      )
-    })}
-            />
-          </div>
-
-          <div class="field" style="flex:1">
-            <label>Default Detections Layout</label>
-            <select
-              .value=${this._config.detections_view ?? (this._config.show_event_drawer ? "list" : "strip")}
-              @change=${(s) => {
-      const r = s.target.value;
-      this.updateConfig({
-        detections_view: r,
-        show_event_drawer: r === "list"
+    if (this._state.dataMode === "enhanced" && !this._state.isLive && this._state.playbackUrl && this._state.activeChannel === n && Se(
+      t,
+      this._state.chunkStartMs,
+      this._state.chunkEndMs
+    )) {
+      const h = z(t, this._state.spanMs);
+      this.setState({
+        nowMs: r,
+        playing: !0,
+        playheadMs: t,
+        activeEventId: (s == null ? void 0 : s.id) ?? null,
+        viewStart: h.start,
+        viewEnd: h.end,
+        footageGap: !1,
+        loadingChunk: !1,
+        seekSeq: this._state.seekSeq + 1
+      }), this.maybePrefetchNext(t);
+      return;
+    }
+    if (this._state.dataMode === "enhanced" && this.prefetchedChunk && this.prefetchedChunk.channel === n && Se(
+      t,
+      this.prefetchedChunk.start,
+      this.prefetchedChunk.end
+    )) {
+      const h = this.prefetchedChunk;
+      this.prefetchedChunk = null;
+      const d = z(t, this._state.spanMs);
+      this.setState({
+        nowMs: r,
+        isLive: !1,
+        playing: !0,
+        playheadMs: t,
+        activeEventId: (s == null ? void 0 : s.id) ?? null,
+        viewStart: d.start,
+        viewEnd: d.end,
+        playbackUrl: h.url,
+        downloadUrl: h.download_url,
+        chunkStartMs: h.start,
+        chunkEndMs: h.end,
+        activeChannel: h.channel,
+        footageGap: !1,
+        loadingChunk: !1
+      }), this.syncTimers(), this.maybePrefetchNext(t);
+      return;
+    }
+    const c = yt(t, r, vi);
+    if (!c) {
+      this.returnToLive();
+      return;
+    }
+    const o = ++this.loadPlaybackSeq, l = z(t, this._state.spanMs);
+    this.prefetchedChunk = null, this.prefetchingStartMs = null, this.setState({
+      nowMs: r,
+      isLive: !1,
+      playing: !0,
+      playheadMs: t,
+      activeEventId: (s == null ? void 0 : s.id) ?? null,
+      viewStart: l.start,
+      viewEnd: l.end,
+      activeChannel: n,
+      loadingChunk: !0,
+      footageGap: !1
+    }), this.syncTimers();
+    try {
+      const h = await this.dataSource.getVideoUrl(
+        a,
+        c.start,
+        c.end,
+        n,
+        s
+      );
+      if (o !== this.loadPlaybackSeq || this._state.isLive)
+        return;
+      if (!h || !h.url) {
+        this.setState({
+          playbackUrl: null,
+          downloadUrl: null,
+          chunkStartMs: 0,
+          chunkEndMs: 0,
+          footageGap: !0
+        });
+        return;
+      }
+      this.setState({
+        playbackUrl: h.url,
+        downloadUrl: h.download_url,
+        chunkStartMs: h.start,
+        chunkEndMs: h.end,
+        activeChannel: h.channel,
+        footageGap: !1
       });
-    }}
-            >
-              <option value="strip">Strip (Horizontal Filmstrip)</option>
-              <option value="list">List (Vertical Drawer)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${!!this._config.timeline_collapsed}
-              @change=${(s) => this.updateConfig({
-      timeline_collapsed: s.target.checked
-    })}
-            />
-            <span>Collapse timeline scrub bar by default</span>
-          </label>
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${this._config.show_filmstrip !== !1}
-              @change=${(s) => this.updateConfig({
-      show_filmstrip: s.target.checked
-    })}
-            />
-            <span>Show recent detections section</span>
-          </label>
-          <label class="check-item">
-            <input
-              type="checkbox"
-              .checked=${this._config.group_overlapping_events !== !1}
-              @change=${(s) => this.updateConfig({
-      group_overlapping_events: s.target.checked
-    })}
-            />
-            <span>Group overlapping detections in strip &amp; list</span>
-          </label>
-        </div>
-
-        ${t.length === 0 ? p`<small>No camera.* entities found in Home Assistant state.</small>` : v}
-
-        <div class="field">
-          <label>Visible Filter Chips</label>
-          <div class="checkbox-grid">
-            ${W.map(
-      (s) => p`
-                <label class="check-item">
-                  <input
-                    type="checkbox"
-                    .checked=${a.has(s)}
-                    @change=${(r) => this.toggleVisibleFilter(
-        s,
-        r.target.checked
-      )}
-                  />
-                  <span>${C[s].label}</span>
-                </label>
-              `
-    )}
-          </div>
-        </div>
-      </div>
-    `;
+    } catch {
+      if (o !== this.loadPlaybackSeq || this._state.isLive)
+        return;
+      this.setState({
+        playbackUrl: null,
+        downloadUrl: null,
+        chunkStartMs: 0,
+        chunkEndMs: 0,
+        footageGap: !0
+      });
+    } finally {
+      o === this.loadPlaybackSeq && this.setState({ loadingChunk: !1 });
+    }
   }
-};
-lt.styles = K`
-    .editor-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 8px 0;
-      color: var(--primary-text-color, inherit);
-      font-family: inherit;
+  async maybePrefetchNext(t) {
+    const i = this.getActiveCamera();
+    if (!this.dataSource || !i || !this._state.chunkEndMs || !xi(t, this._state.chunkEndMs, Date.now()) || this.prefetchedChunk && this.prefetchedChunk.start === this._state.chunkEndMs || this.prefetchingStartMs === this._state.chunkEndMs) return;
+    const s = yt(
+      this._state.chunkEndMs,
+      Date.now(),
+      Nt
+    );
+    if (!s) return;
+    this.prefetchingStartMs = s.start;
+    const a = wt(
+      "play",
+      this._state.playbackQuality,
+      i
+    );
+    try {
+      const r = await this.dataSource.getVideoUrl(
+        i,
+        s.start,
+        s.end,
+        a
+      );
+      r && r.url && (this.prefetchedChunk = r);
+    } catch {
+    } finally {
+      this.prefetchingStartMs = null;
     }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+  }
+  returnToLive() {
+    const t = Date.now();
+    this.loadPlaybackSeq += 1, this.prefetchedChunk = null, this.prefetchingStartMs = null;
+    const i = z(t, this._state.spanMs);
+    this.setState({
+      nowMs: t,
+      isLive: !0,
+      isScrubbing: !1,
+      playing: !0,
+      activeEventId: null,
+      playheadMs: t,
+      playbackUrl: null,
+      downloadUrl: null,
+      chunkStartMs: 0,
+      chunkEndMs: 0,
+      footageGap: !1,
+      loadingChunk: !1,
+      viewStart: i.start,
+      viewEnd: i.end
+    }), this.syncTimers(), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(300);
+  }
+  selectCamera(t) {
+    if (!t || t === this._state.activeCameraId) return;
+    this.lastEventFetchKey = "", this.prefetchedChunk = null, this.prefetchingStartMs = null;
+    const i = this.resetScrubTrack();
+    this.setState({
+      activeCameraId: t,
+      activeEventId: null,
+      isScrubbing: !1,
+      playbackUrl: null,
+      downloadUrl: null,
+      chunkStartMs: 0,
+      chunkEndMs: 0,
+      ...i
+    }), this.fetchEventsImmediate(), this.scheduleScrubTrackFetch(200), this._state.isLive || this.loadPlaybackAt(this._state.playheadMs, "play");
+  }
+  zoom(t) {
+    this.userAdjustedWindow = !0;
+    const i = Math.max(
+      ee,
+      Math.min(he, t)
+    ), s = this._state.isLive ? this._state.nowMs : this._state.playheadMs, a = z(s, i), r = Ht.find(
+      (n) => Math.abs(V[n] - i) < 2e3
+    ) ?? null;
+    this.setState({
+      spanMs: i,
+      viewStart: a.start,
+      viewEnd: a.end,
+      activeZoom: r
+    }), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(550);
+  }
+  selectZoomPreset(t) {
+    this.zoom(V[t]);
+  }
+  stepZoom(t) {
+    const i = t === "in" ? 0.5 : 2;
+    this.zoom(this._state.spanMs * i);
+  }
+  scrubMove(t) {
+    this.userAdjustedWindow = !0;
+    const i = Math.min(this._state.nowMs, Math.max(0, t)), s = z(i, this._state.spanMs), a = this._state.dataMode === "enhanced" && !!this._state.playbackUrl && Se(
+      i,
+      this._state.chunkStartMs,
+      this._state.chunkEndMs
+    );
+    this.setState({
+      isScrubbing: !0,
+      isLive: !1,
+      activeEventId: null,
+      footageGap: !1,
+      playheadMs: i,
+      viewStart: s.start,
+      viewEnd: s.end,
+      seekSeq: a ? this._state.seekSeq + 1 : this._state.seekSeq
+    }), this.syncTimers(), this.scheduleEventFetch(), this._state.dataMode === "enhanced" && !a && (!this._state.scrubTrackUrl || i < this._state.scrubTrackStartMs || i > this._state.scrubTrackEndMs) && this.scheduleScrubTrackFetch(450);
+  }
+  scrubEnd(t) {
+    const i = Date.now(), s = Math.min(i, Math.max(0, t));
+    if (this.setState({ isScrubbing: !1, nowMs: i }), B(s, i)) {
+      this.returnToLive();
+      return;
     }
-
-    .field-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    this.scheduleScrubTrackFetch(300), this.loadPlaybackAt(s, "play");
+  }
+  seekTime(t, i) {
+    const s = { isScrubbing: !1 };
+    i && i !== this._state.activeCameraId && (this.lastEventFetchKey = "", this.prefetchedChunk = null, this.prefetchingStartMs = null, Object.assign(s, {
+      activeCameraId: i,
+      playbackUrl: null,
+      downloadUrl: null,
+      chunkStartMs: 0,
+      chunkEndMs: 0,
+      ...this.resetScrubTrack()
+    }));
+    const a = Date.now(), r = Math.min(a, Math.max(0, t));
+    if (B(r, a)) {
+      Object.keys(s).length > 1 && this.setState(s), this.returnToLive();
+      return;
     }
-
-    label {
-      font-size: 12px;
-      font-weight: 600;
+    const n = z(r, this._state.spanMs);
+    this.setState({
+      ...s,
+      nowMs: a,
+      playheadMs: r,
+      viewStart: n.start,
+      viewEnd: n.end
+    }), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(450), this.loadPlaybackAt(r, "play");
+  }
+  selectEvent(t) {
+    const i = { isScrubbing: !1 };
+    t.camera_id && t.camera_id !== this._state.activeCameraId && (this.lastEventFetchKey = "", this.prefetchedChunk = null, this.prefetchingStartMs = null, Object.assign(i, {
+      activeCameraId: t.camera_id,
+      playbackUrl: null,
+      downloadUrl: null,
+      chunkStartMs: 0,
+      chunkEndMs: 0,
+      ...this.resetScrubTrack()
+    }));
+    const s = z(t.start, this._state.spanMs);
+    this.setState({
+      ...i,
+      activeEventId: t.id,
+      playheadMs: t.start,
+      viewStart: s.start,
+      viewEnd: s.end
+    }), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(450), this.loadPlaybackAt(t.start, "play", t);
+  }
+  stepEvent(t) {
+    const i = this.getActiveCamera(), s = this._state.mode === "multi" || !i ? this._state.events : this._state.events.filter((r) => r.camera_id === i.camera_id), a = Ei(
+      s,
+      this._state.isLive ? this._state.nowMs : this._state.playheadMs,
+      t,
+      this._state.activeFilters
+    );
+    a && this.selectEvent(a);
+  }
+  skipSeconds(t) {
+    const i = Date.now(), s = this._state.isLive ? this._state.nowMs : this._state.playheadMs, a = Math.min(i, Math.max(0, s + t * 1e3));
+    if (B(a, i)) {
+      this.returnToLive();
+      return;
     }
-
-    input[type="text"],
-    input[type="number"],
-    select {
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
-      background: var(--card-background-color, transparent);
-      color: inherit;
-      font-size: 13px;
+    const r = z(a, this._state.spanMs);
+    this.setState({
+      isScrubbing: !1,
+      nowMs: i,
+      playheadMs: a,
+      viewStart: r.start,
+      viewEnd: r.end
+    }), this.scheduleEventFetch(), this.loadPlaybackAt(a, "play");
+  }
+  togglePlayPause() {
+    if (this._state.isLive) {
+      this.skipSeconds(-10);
+      return;
     }
-
-    .checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 6px;
+    this.setState({ playing: !this._state.playing });
+  }
+  setFilters(t) {
+    this.setState({ activeFilters: t });
+  }
+  toggleDrawer() {
+    this.drawerInitialized = !0, this.setState({ drawerOpen: !this._state.drawerOpen });
+  }
+  setDrawerOpen(t) {
+    this.drawerInitialized = !0, this.setState({ drawerOpen: t });
+  }
+  toggleTimelineCollapsed() {
+    this.collapsedInitialized = !0, this.setState({ timelineCollapsed: !this._state.timelineCollapsed });
+  }
+  setTimelineCollapsed(t) {
+    this.collapsedInitialized = !0, this.setState({ timelineCollapsed: t });
+  }
+  reportPlaybackProgress(t) {
+    if (this._state.isScrubbing) return;
+    if (B(t, Date.now())) {
+      this.returnToLive();
+      return;
     }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 500;
+    const i = z(t, this._state.spanMs);
+    this.setState({
+      playheadMs: t,
+      viewStart: i.start,
+      viewEnd: i.end
+    }), this.maybePrefetchNext(t);
+  }
+  reportChunkEnded(t) {
+    const i = Date.now();
+    if (B(t, i)) {
+      this.returnToLive();
+      return;
     }
-  `;
-Ft([
-  f({ attribute: !1 })
-], lt.prototype, "hass", 2);
-Ft([
-  m()
-], lt.prototype, "_config", 2);
-lt = Ft([
-  J("unifi-protect-timeline-card-editor")
-], lt);
-const ui = K`
+    if (this.prefetchedChunk && this.prefetchedChunk.start === t) {
+      const s = this.prefetchedChunk;
+      this.prefetchedChunk = null;
+      const a = z(s.start, this._state.spanMs);
+      this.setState({
+        playbackUrl: s.url,
+        downloadUrl: s.download_url,
+        chunkStartMs: s.start,
+        chunkEndMs: s.end,
+        playheadMs: s.start,
+        viewStart: a.start,
+        viewEnd: a.end,
+        activeChannel: s.channel
+      });
+      return;
+    }
+    this.loadPlaybackAt(t, "play");
+  }
+  reportVideoError() {
+    this.setState({ footageGap: !0 });
+  }
+}
+const xe = L`
   :host {
     display: block;
     --upt-bg: var(--ha-card-background, var(--card-background-color, #ffffff));
@@ -6005,26 +4353,4513 @@ const ui = K`
     outline-offset: 2px;
   }
 `;
-var fi = Object.defineProperty, mi = Object.getOwnPropertyDescriptor, S = (t, e, i, a) => {
-  for (var s = a > 1 ? void 0 : a ? mi(e, i) : e, r = t.length - 1, n; r >= 0; r--)
-    (n = t[r]) && (s = (a ? n(e, i, s) : n(s)) || s);
-  return a && s && fi(e, i, s), s;
+var Ki = Object.defineProperty, Qi = Object.getOwnPropertyDescriptor, Qe = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? Qi(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && Ki(t, i, a), a;
+};
+let fe = class extends I {
+  constructor() {
+    super(), this.config = {
+      type: "custom:unifi-protect-camera-card"
+    }, this.subscriberId = `upt_cam_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Ut(
+      (e) => {
+        const t = this.getActiveEntityId();
+        Ke(this, t, e, {
+          tap_action: this.config.tap_action,
+          hold_action: this.config.hold_action,
+          double_tap_action: this.config.double_tap_action
+        });
+      },
+      () => ({
+        tap_action: this.config.tap_action,
+        hold_action: this.config.hold_action,
+        double_tap_action: this.config.double_tap_action
+      })
+    );
+  }
+  static getConfigElement() {
+    return document.createElement("unifi-protect-camera-card-editor");
+  }
+  static getStubConfig(e) {
+    return {
+      type: "custom:unifi-protect-camera-card",
+      camera: Pe(e),
+      aspect_ratio: "16:9",
+      controls_visibility: "never",
+      controls_style: "none",
+      idle_controls: "none",
+      show_camera_name: !1,
+      show_live_badge: !1,
+      show_zoom_controls: !1,
+      enable_zoom: !1,
+      show_last_event: !1
+    };
+  }
+  setConfig(e) {
+    var s, a;
+    const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
+    this.config = {
+      aspect_ratio: "16:9",
+      controls_visibility: "never",
+      controls_style: "none",
+      idle_controls: "none",
+      show_camera_name: !1,
+      show_live_badge: !1,
+      show_zoom_controls: !1,
+      enable_zoom: !1,
+      show_last_event: !1,
+      ...e
+    }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
+  }
+  getCardSize() {
+    return 3;
+  }
+  getGridOptions() {
+    return {
+      columns: 6,
+      rows: 3,
+      min_columns: 3,
+      min_rows: 2
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.syncSessionAttachment();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this.detachSession(), this.gestureHandler.destroy();
+  }
+  updated(e) {
+    e.has("hass") && this.hass && this.syncSessionAttachment();
+  }
+  getConfiguredEntityIds() {
+    const e = [];
+    this.config.camera && e.push(this.config.camera);
+    for (const t of this.config.cameras ?? [])
+      t && !e.includes(t) && e.push(t);
+    return e;
+  }
+  needsSession() {
+    var a, r;
+    const e = !!((a = this.config.sync_group) != null && a.trim()), t = !!this.config.show_last_event, i = (this.config.controls_style ?? "none") !== "none" && (this.config.controls_visibility ?? "never") !== "never", s = !!(this.config.show_live_grid && (((r = this.config.cameras) == null ? void 0 : r.length) ?? 0) > 1);
+    return e || t || i || s;
+  }
+  getSessionOptions() {
+    var e;
+    return {
+      hass: this.hass,
+      entityIds: this.getConfiguredEntityIds(),
+      mode: this.config.show_live_grid && (((e = this.config.cameras) == null ? void 0 : e.length) ?? 0) > 1 ? "multi" : "single",
+      playbackQuality: this.config.playback_quality ?? "auto",
+      needsEvents: !!this.config.show_last_event,
+      needsDataSource: this.needsSession(),
+      needsScrubTrack: !1
+    };
+  }
+  syncSessionAttachment() {
+    if (this.isConnected) {
+      if (!this.needsSession()) {
+        this.detachSession();
+        return;
+      }
+      this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+        this.subscriberId,
+        this.getSessionOptions(),
+        () => this.requestUpdate()
+      ));
+    }
+  }
+  detachSession() {
+    var e;
+    (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
+  }
+  buildDirectCamera() {
+    var i, s, a, r;
+    const e = this.config.camera ?? ((i = this.config.cameras) == null ? void 0 : i[0]) ?? "";
+    if (!e) return;
+    const t = (a = (s = this.hass) == null ? void 0 : s.states) == null ? void 0 : a[e];
+    return {
+      camera_id: e,
+      entity_id: e,
+      entity_ids: [e],
+      name: String(((r = t == null ? void 0 : t.attributes) == null ? void 0 : r.friendly_name) ?? e),
+      model: "UniFi Protect Camera",
+      is_connected: (t == null ? void 0 : t.state) !== "unavailable",
+      is_recording: (t == null ? void 0 : t.state) === "recording",
+      smart_detect_types: [],
+      channels: [
+        {
+          id: 0,
+          name: "Primary",
+          width: 1920,
+          height: 1080,
+          fps: 24,
+          enabled: !0
+        }
+      ],
+      high_channel: 0,
+      scrub_channel: 0,
+      earliest_recording: null
+    };
+  }
+  getActiveCamera() {
+    return this.session ? this.session.getActiveCamera() ?? this.buildDirectCamera() : this.buildDirectCamera();
+  }
+  getActiveEntityId() {
+    var e;
+    return ((e = this.getActiveCamera()) == null ? void 0 : e.entity_id) ?? this.config.camera;
+  }
+  render() {
+    var n, c;
+    const e = (n = this.session) == null ? void 0 : n.state, t = this.getActiveCamera(), i = (c = e == null ? void 0 : e.cameras) != null && c.length ? e.cameras : t ? [t] : [], s = D(this.config.tap_action) || D(this.config.hold_action) || D(this.config.double_tap_action), a = this.config.show_last_event && this.session ? this.session.getLatestEvent(t == null ? void 0 : t.camera_id) : null, r = this.session ? this.session.getActiveEventThumb(this.hass) : null;
+    return p`
+      <ha-card class="card-shell camera-shell">
+        <div
+          class="camera-tap-surface ${s ? "clickable" : ""}"
+          @pointerdown=${this.gestureHandler.handlePointerDown}
+          @pointermove=${this.gestureHandler.handlePointerMove}
+          @pointerup=${this.gestureHandler.handlePointerUp}
+          @pointercancel=${this.gestureHandler.handlePointerCancel}
+        >
+          <upt-video-player
+            .hass=${this.hass}
+            .camera=${t}
+            .cameras=${i}
+            .isLive=${(e == null ? void 0 : e.isLive) ?? !0}
+            .playing=${(e == null ? void 0 : e.playing) ?? !0}
+            .showLiveGrid=${!!(this.config.show_live_grid && i.length > 1)}
+            .playheadMs=${(e == null ? void 0 : e.playheadMs) ?? Date.now()}
+            .playbackUrl=${(e == null ? void 0 : e.playbackUrl) ?? null}
+            .downloadUrl=${(e == null ? void 0 : e.downloadUrl) ?? null}
+            .previewThumbnailUrl=${r}
+            .chunkStartMs=${(e == null ? void 0 : e.chunkStartMs) ?? 0}
+            .chunkEndMs=${(e == null ? void 0 : e.chunkEndMs) ?? 0}
+            .loadingChunk=${(e == null ? void 0 : e.loadingChunk) ?? !1}
+            .footageGap=${(e == null ? void 0 : e.footageGap) ?? !1}
+            .isScrubbing=${(e == null ? void 0 : e.isScrubbing) ?? !1}
+            .seekSeq=${(e == null ? void 0 : e.seekSeq) ?? 0}
+            .scrubTrackUrl=${(e == null ? void 0 : e.scrubTrackUrl) ?? null}
+            .scrubTrackStartMs=${(e == null ? void 0 : e.scrubTrackStartMs) ?? 0}
+            .scrubTrackEndMs=${(e == null ? void 0 : e.scrubTrackEndMs) ?? 0}
+            .dataMode=${(e == null ? void 0 : e.dataMode) ?? "enhanced"}
+            .activeChannel=${(e == null ? void 0 : e.activeChannel) ?? 0}
+            .activeCameraId=${(t == null ? void 0 : t.camera_id) ?? ""}
+            .mode=${(e == null ? void 0 : e.mode) ?? "single"}
+            .events=${(e == null ? void 0 : e.events) ?? []}
+            .activeFilters=${(e == null ? void 0 : e.activeFilters) ?? ["all"]}
+            .activeEventId=${(e == null ? void 0 : e.activeEventId) ?? null}
+            .viewStart=${(e == null ? void 0 : e.viewStart) ?? Date.now() - 18e5}
+            .viewEnd=${(e == null ? void 0 : e.viewEnd) ?? Date.now() + 18e5}
+            .nowMs=${(e == null ? void 0 : e.nowMs) ?? Date.now()}
+            .activeZoom=${(e == null ? void 0 : e.activeZoom) ?? "1h"}
+            .controlsVisibility=${this.config.controls_visibility ?? "never"}
+            .controlsStyle=${this.config.controls_style ?? "none"}
+            .idleControls=${this.config.idle_controls ?? "none"}
+            .showCameraName=${!!this.config.show_camera_name}
+            .showLiveBadge=${!!this.config.show_live_badge}
+            .showZoomControls=${!!this.config.show_zoom_controls}
+            .enableZoom=${!!this.config.enable_zoom}
+            .showLastEvent=${!!this.config.show_last_event}
+            .lastEvent=${a}
+            .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
+            .interactiveTap=${s}
+            @return-to-live=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.returnToLive();
+    }}
+            @toggle-play-pause=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.togglePlayPause();
+    }}
+            @skip-seconds=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.skipSeconds(o.detail.deltaSeconds);
+    }}
+            @step-event=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.stepEvent(o.detail.direction);
+    }}
+            @zoom-change=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.zoom(o.detail.targetSpanMs);
+    }}
+            @select-zoom=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.zoom(V[o.detail.preset]);
+    }}
+            @step-zoom=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.stepZoom(o.detail.direction);
+    }}
+            @scrub-move=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.scrubMove(o.detail.playheadMs);
+    }}
+            @scrub-end=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.scrubEnd(o.detail.playheadMs);
+    }}
+            @seek-time=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.playheadMs, o.detail.cameraId);
+    }}
+            @select-event=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+    }}
+            @select-camera=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.selectCamera(o.detail.cameraId);
+    }}
+            @playback-progress=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.reportPlaybackProgress(o.detail.playheadMs);
+    }}
+            @chunk-ended=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.reportChunkEnded(o.detail.chunkEndMs);
+    }}
+            @video-error=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.reportVideoError();
+    }}
+          ></upt-video-player>
+        </div>
+      </ha-card>
+    `;
+  }
+};
+fe.styles = [
+  xe,
+  L`
+      ha-card.camera-shell {
+        height: 100%;
+        padding: 0;
+        background: #0a0c10;
+      }
+
+      .camera-tap-surface {
+        width: 100%;
+        height: 100%;
+      }
+
+      .camera-tap-surface.clickable {
+        cursor: pointer;
+      }
+    `
+];
+Qe([
+  v({ attribute: !1 })
+], fe.prototype, "hass", 2);
+Qe([
+  S()
+], fe.prototype, "config", 2);
+fe = Qe([
+  O("unifi-protect-camera-card")
+], fe);
+window.customCards = window.customCards || [];
+window.customCards.some((e) => e.type === "unifi-protect-camera-card") || window.customCards.push({
+  type: "unifi-protect-camera-card",
+  name: "UniFi Protect Camera",
+  description: "Minimal blank-by-default UniFi Protect live viewer with optional badges, controls, Bubble Card-ready actions, and sync_group support.",
+  preview: !0
+});
+var Ji = Object.defineProperty, es = Object.getOwnPropertyDescriptor, K = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? es(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && Ji(t, i, a), a;
+};
+let N = class extends I {
+  constructor() {
+    super(...arguments), this.isLive = !0, this.playing = !0, this.visibleFilters = G, this.activeFilters = ["all"], this.showTransportDock = !0, this.showFilterChips = !0;
+  }
+  emit(e, t) {
+    this.dispatchEvent(
+      new CustomEvent(e, { detail: t, bubbles: !0, composed: !0 })
+    );
+  }
+  toggleFilter(e) {
+    if (e === "all") {
+      this.emit("filters-change", { filters: ["all"] });
+      return;
+    }
+    const t = new Set(this.activeFilters.filter((s) => s !== "all"));
+    t.has(e) ? t.delete(e) : t.add(e);
+    const i = t.size === 0 ? ["all"] : Array.from(t);
+    this.emit("filters-change", { filters: i });
+  }
+  handlePrimaryCenterClick() {
+    this.isLive ? this.emit("skip-seconds", { deltaSeconds: -10 }) : this.emit("toggle-play-pause");
+  }
+  handleFilterWheel(e) {
+    const t = e.currentTarget;
+    !t || t.scrollWidth <= t.clientWidth + 1 || Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0 && (e.preventDefault(), t.scrollLeft += e.deltaY);
+  }
+  render() {
+    if (!this.showTransportDock && !this.showFilterChips)
+      return m;
+    const e = this.activeFilters.length === 0 || this.activeFilters.includes("all");
+    return p`
+      <div class="controls-root">
+        ${this.showTransportDock ? p`
+              <div class="transport-dock" role="toolbar" aria-label="Playback controls">
+                <button
+                  type="button"
+                  class="dock-btn"
+                  @click=${() => this.emit("step-event", { direction: "prev" })}
+                  title="Previous detection"
+                  aria-label="Previous detection"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${x.skipPrevious}></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-btn"
+                  @click=${() => this.emit("skip-seconds", { deltaSeconds: -10 })}
+                  title="Rewind 10 seconds"
+                  aria-label="Rewind 10 seconds"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${x.rewind10}></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-btn dock-primary ${this.isLive ? "is-live" : ""}"
+                  @click=${this.handlePrimaryCenterClick}
+                  title=${this.isLive ? "Streaming Live (tap to instant-replay -10s)" : this.playing ? "Pause playback" : "Resume playback"}
+                  aria-label=${this.isLive ? "Live streaming, tap to replay 10 seconds" : this.playing ? "Pause" : "Play"}
+                >
+                  ${this.isLive ? p`
+                        <span class="live-dot"></span>
+                        <span>LIVE</span>
+                      ` : p`
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d=${this.playing ? x.pause : x.play}
+                          ></path>
+                        </svg>
+                        <span>${this.playing ? "Pause" : "Play"}</span>
+                      `}
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-btn"
+                  ?disabled=${this.isLive}
+                  @click=${() => this.emit("skip-seconds", { deltaSeconds: 10 })}
+                  title="Forward 10 seconds"
+                  aria-label="Forward 10 seconds"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${x.forward10}></path>
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="dock-btn"
+                  ?disabled=${this.isLive}
+                  @click=${() => this.emit("step-event", { direction: "next" })}
+                  title="Next detection"
+                  aria-label="Next detection"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d=${x.skipNext}></path>
+                  </svg>
+                </button>
+              </div>
+            ` : m}
+
+        ${this.showFilterChips ? p`
+              <div
+                class="filter-strip"
+                role="group"
+                aria-label="Detection filters"
+                @wheel=${this.handleFilterWheel}
+              >
+                <button
+                  type="button"
+                  class="chip ${e ? "all-active" : ""}"
+                  aria-pressed=${String(e)}
+                  @click=${() => this.toggleFilter("all")}
+                >
+                  All
+                </button>
+                ${this.visibleFilters.map((t) => {
+      const i = T[t], s = !e && this.activeFilters.includes(t);
+      return p`
+                    <button
+                      type="button"
+                      class="chip ${s ? "active" : ""}"
+                      style="--chip-color: ${i.color}"
+                      aria-pressed=${String(s)}
+                      @click=${() => this.toggleFilter(t)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${i.iconPath}></path>
+                      </svg>
+                      <span>${i.label}</span>
+                    </button>
+                  `;
+    })}
+              </div>
+            ` : m}
+      </div>
+    `;
+  }
+};
+N.styles = L`
+    :host {
+      display: block;
+    }
+
+    .controls-root {
+      padding: 6px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--upt-bg, #ffffff);
+    }
+
+    .transport-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--upt-control-radius, 12px);
+      border: none;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      color: var(--upt-text, inherit);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-sizing: border-box;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .dock-btn:hover:not(:disabled) {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
+    }
+
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .dock-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .dock-primary {
+      flex: 1 1 auto;
+      min-height: 44px;
+      border-radius: 999px;
+      background: var(--upt-primary, #03a9f4);
+      color: var(--upt-primary-text, #ffffff);
+      padding: 0 16px;
+    }
+
+    .dock-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 88%, #000000);
+    }
+
+    .dock-primary.is-live {
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+    }
+
+    .dock-primary.is-live:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 24%, transparent);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--upt-live-red, #ef4444);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      color: var(--upt-text, inherit);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
+    }
+
+    .chip.active {
+      border-color: var(--chip-color, var(--upt-primary, #03a9f4));
+      background: color-mix(
+        in srgb,
+        var(--chip-color, var(--upt-primary, #03a9f4)) 16%,
+        transparent
+      );
+      color: var(--upt-text, inherit);
+      font-weight: 600;
+    }
+
+    .chip.all-active {
+      border-color: var(--upt-primary, #03a9f4);
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+      font-weight: 600;
+    }
+
+    .chip svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--chip-color, currentColor);
+      flex-shrink: 0;
+    }
+  `;
+K([
+  v({ type: Boolean })
+], N.prototype, "isLive", 2);
+K([
+  v({ type: Boolean })
+], N.prototype, "playing", 2);
+K([
+  v({ attribute: !1 })
+], N.prototype, "visibleFilters", 2);
+K([
+  v({ attribute: !1 })
+], N.prototype, "activeFilters", 2);
+K([
+  v({ type: Boolean })
+], N.prototype, "showTransportDock", 2);
+K([
+  v({ type: Boolean })
+], N.prototype, "showFilterChips", 2);
+N = K([
+  O("upt-controls-bar")
+], N);
+var ts = Object.defineProperty, is = Object.getOwnPropertyDescriptor, Je = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? is(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && ts(t, i, a), a;
+};
+let ve = class extends I {
+  constructor() {
+    super(...arguments), this.config = {
+      type: "custom:unifi-protect-controls-card"
+    }, this.subscriberId = `upt_controls_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null;
+  }
+  static getConfigElement() {
+    return document.createElement("unifi-protect-controls-card-editor");
+  }
+  static getStubConfig() {
+    return {
+      type: "custom:unifi-protect-controls-card",
+      show_transport_dock: !0,
+      show_filter_chips: !0
+    };
+  }
+  setConfig(e) {
+    var s, a;
+    const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
+    this.config = {
+      show_transport_dock: !0,
+      show_filter_chips: !0,
+      ...e
+    }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
+  }
+  getCardSize() {
+    return 2;
+  }
+  getGridOptions() {
+    return {
+      columns: 12,
+      rows: "auto",
+      min_columns: 6
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.syncSessionAttachment();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this.detachSession();
+  }
+  updated(e) {
+    e.has("hass") && this.hass && this.syncSessionAttachment();
+  }
+  getConfiguredEntityIds() {
+    const e = [];
+    this.config.camera && e.push(this.config.camera);
+    for (const t of this.config.cameras ?? [])
+      t && !e.includes(t) && e.push(t);
+    return e;
+  }
+  getSessionOptions() {
+    return {
+      hass: this.hass,
+      entityIds: this.getConfiguredEntityIds(),
+      mode: this.config.mode,
+      needsEvents: this.config.show_transport_dock !== !1,
+      needsDataSource: !0,
+      needsScrubTrack: !1
+    };
+  }
+  syncSessionAttachment() {
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+      this.subscriberId,
+      this.getSessionOptions(),
+      () => this.requestUpdate()
+    )));
+  }
+  detachSession() {
+    var e;
+    (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
+  }
+  render() {
+    var i;
+    const e = (i = this.session) == null ? void 0 : i.state, t = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G;
+    return p`
+      <ha-card class="card-shell">
+        ${this.config.title ? p`
+              <div class="card-header">
+                <h2 class="card-title">${this.config.title}</h2>
+              </div>
+            ` : m}
+        <upt-controls-bar
+          .isLive=${(e == null ? void 0 : e.isLive) ?? !0}
+          .playing=${(e == null ? void 0 : e.playing) ?? !0}
+          .visibleFilters=${t}
+          .activeFilters=${(e == null ? void 0 : e.activeFilters) ?? ["all"]}
+          .showTransportDock=${this.config.show_transport_dock !== !1}
+          .showFilterChips=${this.config.show_filter_chips !== !1}
+          @skip-seconds=${(s) => {
+      var a;
+      return (a = this.session) == null ? void 0 : a.skipSeconds(s.detail.deltaSeconds);
+    }}
+          @toggle-play-pause=${() => {
+      var s;
+      return (s = this.session) == null ? void 0 : s.togglePlayPause();
+    }}
+          @filters-change=${(s) => {
+      var a;
+      return (a = this.session) == null ? void 0 : a.setFilters(s.detail.filters);
+    }}
+          @step-event=${(s) => {
+      var a;
+      return (a = this.session) == null ? void 0 : a.stepEvent(s.detail.direction);
+    }}
+        ></upt-controls-bar>
+      </ha-card>
+    `;
+  }
+};
+ve.styles = [
+  xe,
+  L`
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--upt-divider);
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+    `
+];
+Je([
+  v({ attribute: !1 })
+], ve.prototype, "hass", 2);
+Je([
+  S()
+], ve.prototype, "config", 2);
+ve = Je([
+  O("unifi-protect-controls-card")
+], ve);
+window.customCards = window.customCards || [];
+window.customCards.some((e) => e.type === "unifi-protect-controls-card") || window.customCards.push({
+  type: "unifi-protect-controls-card",
+  name: "UniFi Protect Controls",
+  description: "Standalone 5-button playback transport dock and scrollable detection filter strip synced via sync_group.",
+  preview: !0
+});
+var ss = Object.defineProperty, as = Object.getOwnPropertyDescriptor, A = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? as(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && ss(t, i, a), a;
+};
+let P = class extends I {
+  constructor() {
+    super(...arguments), this.visible = !0, this.listExpanded = !1, this.events = [], this.cameras = [], this.showCameraName = !1, this.activeEventId = null, this.standalone = !1, this.showHeader = !0, this.headerTitle = "Detections", this.maxHeightPx = 320, this.maxEvents = 0, this.canScrollLeft = !1, this.canScrollRight = !1, this.isDraggingStrip = !1, this.stripPointerId = null, this.stripDragStartX = 0, this.stripDragStartScrollLeft = 0, this.stripDidDrag = !1, this.suppressNextClick = !1;
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.resizeObserver = new ResizeObserver(() => {
+      this.updateStripScrollButtons();
+    });
+  }
+  disconnectedCallback() {
+    var e;
+    super.disconnectedCallback(), (e = this.resizeObserver) == null || e.disconnect(), this.observedStripEl = void 0;
+  }
+  updated() {
+    const e = this.filmstripEl;
+    e !== this.observedStripEl && (this.observedStripEl && this.resizeObserver && this.resizeObserver.unobserve(this.observedStripEl), this.observedStripEl = e, e && this.resizeObserver && this.resizeObserver.observe(e)), this.updateStripScrollButtons();
+  }
+  updateStripScrollButtons() {
+    const e = this.filmstripEl;
+    if (!e) {
+      this.canScrollLeft = !1, this.canScrollRight = !1;
+      return;
+    }
+    const t = Math.max(0, e.scrollWidth - e.clientWidth), i = e.scrollLeft > 2, s = t > 2 && e.scrollLeft < t - 2;
+    i !== this.canScrollLeft && (this.canScrollLeft = i), s !== this.canScrollRight && (this.canScrollRight = s);
+  }
+  scrollStripBy(e) {
+    const t = this.filmstripEl;
+    if (!t) return;
+    const i = Math.max(180, Math.round(t.clientWidth * 0.75));
+    t.scrollBy({ left: e * i, behavior: "smooth" });
+  }
+  handleStripWheel(e) {
+    const t = this.filmstripEl;
+    !t || t.scrollWidth <= t.clientWidth + 1 || Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0 && (e.preventDefault(), t.scrollLeft += e.deltaY, this.updateStripScrollButtons());
+  }
+  handleStripPointerDown(e) {
+    e.pointerType !== "mouse" || e.button !== 0 || !this.filmstripEl || this.filmstripEl.scrollWidth <= this.filmstripEl.clientWidth + 1 || (this.stripPointerId = e.pointerId, this.stripDragStartX = e.clientX, this.stripDragStartScrollLeft = this.filmstripEl.scrollLeft, this.stripDidDrag = !1, this.suppressNextClick = !1);
+  }
+  handleStripPointerMove(e) {
+    if (e.pointerType !== "mouse" || this.stripPointerId !== e.pointerId || !this.filmstripEl)
+      return;
+    if (e.buttons === 0) {
+      this.endStripDrag(e);
+      return;
+    }
+    const t = e.clientX - this.stripDragStartX;
+    if (!this.stripDidDrag && Math.abs(t) > 5) {
+      this.stripDidDrag = !0, this.isDraggingStrip = !0;
+      try {
+        this.filmstripEl.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    }
+    this.stripDidDrag && (this.filmstripEl.scrollLeft = this.stripDragStartScrollLeft - t, this.updateStripScrollButtons());
+  }
+  endStripDrag(e) {
+    var t;
+    if (this.stripPointerId === e.pointerId) {
+      try {
+        (t = this.filmstripEl) != null && t.hasPointerCapture(e.pointerId) && this.filmstripEl.releasePointerCapture(e.pointerId);
+      } catch {
+      }
+      this.stripDidDrag && (this.suppressNextClick = !0), this.stripPointerId = null, this.stripDidDrag = !1, this.isDraggingStrip = !1;
+    }
+  }
+  handleStripLostPointerCapture(e) {
+    e.target === e.currentTarget && this.endStripDrag(e);
+  }
+  handleStripCardClick(e) {
+    if (this.suppressNextClick) {
+      this.suppressNextClick = !1;
+      return;
+    }
+    this.emitSelect(e);
+  }
+  emitSelect(e) {
+    this.dispatchEvent(
+      new CustomEvent("select-event", {
+        detail: { event: e },
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
+  emitToggleMode() {
+    this.dispatchEvent(
+      new CustomEvent("toggle-drawer", {
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
+  formatShortClock(e) {
+    return new Date(e).toLocaleTimeString(void 0, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: !1
+    });
+  }
+  getDisplayTypes(e) {
+    return "merged_types" in e && e.merged_types.length > 0 ? e.merged_types : re(e);
+  }
+  isEventActive(e) {
+    return this.activeEventId ? e.id === this.activeEventId ? !0 : "member_event_ids" in e && e.member_event_ids.includes(this.activeEventId) : !1;
+  }
+  renderStripChips(e) {
+    const t = e.length <= 2 ? e : e.slice(0, 1), i = e.length - t.length, s = e.map((a) => {
+      var r;
+      return ((r = T[a]) == null ? void 0 : r.label) ?? a;
+    }).join(", ");
+    return p`
+      <div class="strip-tags-stack" title=${s}>
+        ${t.map((a) => {
+      const r = T[a] ?? T.motion;
+      return p`
+            <span class="strip-tag" style="background:${r.color}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${r.iconPath}></path>
+              </svg>
+              <span>${r.label}</span>
+            </span>
+          `;
+    })}
+        ${i > 0 ? p`<span class="strip-tag overflow">+${i}</span>` : m}
+      </div>
+    `;
+  }
+  renderListChips(e) {
+    const t = e.length <= 3 ? e : e.slice(0, 2), i = e.length - t.length, s = e.map((a) => {
+      var r;
+      return ((r = T[a]) == null ? void 0 : r.label) ?? a;
+    }).join(", ");
+    return p`
+      <div class="list-chips" title=${s}>
+        ${t.map((a) => {
+      const r = T[a] ?? T.motion;
+      return p`
+            <span class="list-chip" style="background:${r.color}">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${r.iconPath}></path>
+              </svg>
+              <span>${r.label}</span>
+            </span>
+          `;
+    })}
+        ${i > 0 ? p`<span class="list-chip overflow">+${i}</span>` : m}
+      </div>
+    `;
+  }
+  render() {
+    if (!this.visible) return m;
+    const e = new Map(this.cameras.map((a) => [a.camera_id, a.name])), t = [...this.events].reverse(), i = this.maxEvents > 0 ? t.slice(0, this.maxEvents) : t, s = this.maxHeightPx > 0 ? `max-height: ${this.maxHeightPx}px;` : "max-height: none;";
+    return p`
+      <div class="detections-section ${this.standalone ? "standalone" : ""}">
+        ${this.showHeader ? p`
+              <div class="section-header">
+                <div class="header-title">
+                  <span>${this.headerTitle}</span>
+                  <span class="count-badge">${i.length}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="mode-toggle-btn"
+                  @click=${this.emitToggleMode}
+                  aria-label=${this.listExpanded ? "Switch to filmstrip view" : "Switch to list view"}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d=${this.listExpanded ? x.viewCarousel : x.formatList}
+                    ></path>
+                  </svg>
+                  <span>${this.listExpanded ? "Strip" : "List"}</span>
+                </button>
+              </div>
+            ` : m}
+
+        ${i.length === 0 ? p`
+              <div class="empty">
+                No detections match the active filters in this window.
+              </div>
+            ` : this.listExpanded ? p`
+                <div class="list-drawer" style=${s}>
+                  ${i.map((a) => {
+      const r = this.getDisplayTypes(a), n = r[0] ?? j(a), c = T[n] ?? T.motion, o = r.map((d) => {
+        var u;
+        return ((u = T[d]) == null ? void 0 : u.label) ?? d;
+      }).join(", "), l = e.get(a.camera_id) ?? a.camera_id, h = this.isEventActive(a);
+      return p`
+                      <button
+                        type="button"
+                        class="event-row ${h ? "active" : ""}"
+                        @click=${() => this.emitSelect(a)}
+                      >
+                        ${a.thumbnail_url ? p`
+                              <img
+                                class="thumb"
+                                src=${a.thumbnail_url}
+                                alt=${o}
+                                loading="lazy"
+                                @error=${(d) => {
+        d.target.style.display = "none";
+      }}
+                              />
+                            ` : p`
+                              <div
+                                class="thumb-placeholder"
+                                style="background:${c.color}"
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path d=${c.iconPath}></path>
+                                </svg>
+                              </div>
+                            `}
+
+                        <div class="meta">
+                          ${this.renderListChips(r)}
+                          <div class="sub-line">
+                            ${Rt(a.start)} •
+                            ${je(a.end - a.start)}${this.showCameraName ? ` • ${l}` : ""}
+                          </div>
+                        </div>
+
+                        ${a.score !== null ? p`<span class="score">${a.score}%</span>` : m}
+                      </button>
+                    `;
+    })}
+                </div>
+              ` : p`
+                <div class="filmstrip-wrap">
+                  ${this.canScrollLeft ? p`
+                        <button
+                          type="button"
+                          class="strip-nav-btn prev"
+                          aria-label="Scroll detections left"
+                          @click=${() => this.scrollStripBy(-1)}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d=${x.chevronLeft}></path>
+                          </svg>
+                        </button>
+                      ` : m}
+
+                  <div
+                    class="filmstrip ${this.isDraggingStrip ? "dragging" : ""}"
+                    role="list"
+                    aria-label="Recent detections"
+                    @scroll=${this.updateStripScrollButtons}
+                    @wheel=${this.handleStripWheel}
+                    @pointerdown=${this.handleStripPointerDown}
+                    @pointermove=${this.handleStripPointerMove}
+                    @pointerup=${this.endStripDrag}
+                    @pointercancel=${this.endStripDrag}
+                    @lostpointercapture=${this.handleStripLostPointerCapture}
+                  >
+                    ${i.map((a) => {
+      const r = this.getDisplayTypes(a), n = r[0] ?? j(a), c = T[n] ?? T.motion, o = e.get(a.camera_id) ?? a.camera_id, l = this.isEventActive(a);
+      return p`
+                        <button
+                          type="button"
+                          role="listitem"
+                          class="strip-card ${l ? "active" : ""}"
+                          @click=${() => this.handleStripCardClick(a)}
+                        >
+                          <div class="strip-media">
+                            ${a.thumbnail_url ? p`
+                                  <img
+                                    src=${a.thumbnail_url}
+                                    alt=${c.label}
+                                    loading="lazy"
+                                    draggable="false"
+                                    @error=${(h) => {
+        h.target.style.display = "none";
+      }}
+                                  />
+                                ` : p`
+                                  <div
+                                    class="strip-fallback"
+                                    style="background:${c.color}"
+                                  >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                      <path d=${c.iconPath}></path>
+                                    </svg>
+                                  </div>
+                                `}
+                            ${this.renderStripChips(r)}
+                          </div>
+
+                          <div class="strip-info">
+                            <div class="strip-time-row">
+                              <span class="strip-time"
+                                >${this.formatShortClock(a.start)}</span
+                              >
+                              <span class="strip-dur"
+                                >${je(a.end - a.start)}</span
+                              >
+                            </div>
+                            ${this.showCameraName ? p`<div class="strip-cam">${o}</div>` : m}
+                          </div>
+                        </button>
+                      `;
+    })}
+                  </div>
+
+                  ${this.canScrollRight ? p`
+                        <button
+                          type="button"
+                          class="strip-nav-btn next"
+                          aria-label="Scroll detections right"
+                          @click=${() => this.scrollStripBy(1)}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d=${x.chevronRight}></path>
+                          </svg>
+                        </button>
+                      ` : m}
+                </div>
+              `}
+      </div>
+    `;
+  }
+};
+P.styles = L`
+    :host {
+      display: block;
+    }
+
+    button {
+      font-family: inherit;
+      color: var(--upt-text, inherit);
+      cursor: pointer;
+    }
+
+    .detections-section {
+      border-top: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
+      background: var(--upt-bg, #ffffff);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detections-section.standalone {
+      border-top: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px 4px;
+      gap: 8px;
+      min-height: 40px;
+      box-sizing: border-box;
+    }
+
+    .header-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--upt-text, inherit);
+    }
+
+    .count-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.1));
+      color: var(--upt-text-muted, #6b7280);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-toggle-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--upt-text-muted, #6b7280);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-toggle-btn:hover {
+      background: var(--upt-surface, rgba(127, 127, 127, 0.1));
+      color: var(--upt-text, inherit);
+    }
+
+    .mode-toggle-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .empty {
+      padding: 12px 12px 16px;
+      text-align: center;
+      color: var(--upt-text-muted, #6b7280);
+      font-size: 12px;
+    }
+
+    /* Horizontal swipeable / scrollable filmstrip */
+    .filmstrip-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .filmstrip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 12px 12px;
+      scroll-padding-inline: 12px;
+      box-sizing: border-box;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      user-select: none;
+    }
+
+    .filmstrip::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (pointer: fine) {
+      .filmstrip {
+        cursor: grab;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(127, 127, 127, 0.35) transparent;
+        padding-bottom: 10px;
+      }
+
+      .filmstrip::-webkit-scrollbar {
+        display: block;
+        height: 6px;
+      }
+
+      .filmstrip::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 0 12px;
+      }
+
+      .filmstrip::-webkit-scrollbar-thumb {
+        background: rgba(127, 127, 127, 0.32);
+        border-radius: 999px;
+      }
+
+      .filmstrip::-webkit-scrollbar-thumb:hover {
+        background: rgba(127, 127, 127, 0.52);
+      }
+    }
+
+    .filmstrip.dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+    }
+
+    .strip-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-56%);
+      z-index: 3;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
+      background: color-mix(in srgb, var(--upt-bg, #1c1c1c) 90%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--upt-text, inherit);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      opacity: 0.92;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .strip-nav-btn {
+        display: inline-flex;
+      }
+    }
+
+    .strip-nav-btn:hover {
+      opacity: 1;
+      background: var(--upt-bg, #1c1c1c);
+      transform: translateY(-56%) scale(1.06);
+    }
+
+    .strip-nav-btn.prev {
+      left: 6px;
+    }
+
+    .strip-nav-btn.next {
+      right: 6px;
+    }
+
+    .strip-nav-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .strip-card {
+      width: 134px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
+      background: var(--upt-surface, rgba(127, 127, 127, 0.06));
+      padding: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .strip-card:hover {
+      border-color: color-mix(in srgb, var(--upt-primary, #03a9f4) 55%, transparent);
+    }
+
+    .strip-card:active {
+      transform: scale(0.97);
+    }
+
+    .strip-card.active {
+      border-color: var(--upt-primary, #03a9f4);
+      box-shadow: 0 0 0 1px var(--upt-primary, #03a9f4);
+    }
+
+    .strip-media {
+      position: relative;
+      width: 100%;
+      height: 75px;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .strip-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .strip-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      opacity: 0.9;
+    }
+
+    .strip-fallback svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .strip-tags-stack {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .strip-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+
+    .strip-tag.overflow {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .strip-tag svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .strip-info {
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .strip-time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .strip-time {
+      font-weight: 600;
+      color: var(--upt-text, inherit);
+    }
+
+    .strip-dur {
+      font-size: 11px;
+      color: var(--upt-text-muted, #6b7280);
+    }
+
+    .strip-cam {
+      font-size: 11px;
+      color: var(--upt-text-muted, #6b7280);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Expanded vertical HA list view */
+    .list-drawer {
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 4px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      min-height: 56px;
+      border-radius: 12px;
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
+      background: var(--upt-surface, rgba(127, 127, 127, 0.06));
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      box-sizing: border-box;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .event-row:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.12));
+    }
+
+    .event-row.active {
+      border-color: var(--upt-primary, #03a9f4);
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.12));
+    }
+
+    .thumb {
+      width: 72px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .thumb-placeholder {
+      width: 72px;
+      height: 42px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .thumb-placeholder svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .list-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .list-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .list-chip.overflow {
+      background: var(--upt-surface-strong, rgba(127, 127, 127, 0.24));
+      color: var(--upt-text, inherit);
+    }
+
+    .list-chip svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .sub-line {
+      font-size: 11px;
+      color: var(--upt-text-muted, #6b7280);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .score {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--upt-bg, #ffffff);
+      color: var(--upt-text-muted, #6b7280);
+      flex-shrink: 0;
+    }
+
+    @container (min-width: 560px) {
+      .strip-card {
+        width: 156px;
+      }
+
+      .strip-media {
+        height: 88px;
+      }
+    }
+  `;
+A([
+  v({ type: Boolean })
+], P.prototype, "visible", 2);
+A([
+  v({ type: Boolean })
+], P.prototype, "listExpanded", 2);
+A([
+  v({ attribute: !1 })
+], P.prototype, "events", 2);
+A([
+  v({ attribute: !1 })
+], P.prototype, "cameras", 2);
+A([
+  v({ type: Boolean })
+], P.prototype, "showCameraName", 2);
+A([
+  v({ type: String })
+], P.prototype, "activeEventId", 2);
+A([
+  v({ type: Boolean })
+], P.prototype, "standalone", 2);
+A([
+  v({ type: Boolean })
+], P.prototype, "showHeader", 2);
+A([
+  v({ type: String })
+], P.prototype, "headerTitle", 2);
+A([
+  v({ type: Number })
+], P.prototype, "maxHeightPx", 2);
+A([
+  v({ type: Number })
+], P.prototype, "maxEvents", 2);
+A([
+  S()
+], P.prototype, "canScrollLeft", 2);
+A([
+  S()
+], P.prototype, "canScrollRight", 2);
+A([
+  S()
+], P.prototype, "isDraggingStrip", 2);
+A([
+  ae(".filmstrip")
+], P.prototype, "filmstripEl", 2);
+P = A([
+  O("upt-event-drawer")
+], P);
+var rs = Object.defineProperty, ns = Object.getOwnPropertyDescriptor, et = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ns(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && rs(t, i, a), a;
+};
+let be = class extends I {
+  constructor() {
+    super(...arguments), this.config = {
+      type: "custom:unifi-protect-events-card"
+    }, this.subscriberId = `upt_events_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null;
+  }
+  static getConfigElement() {
+    return document.createElement("unifi-protect-events-card-editor");
+  }
+  static getStubConfig(e) {
+    return {
+      type: "custom:unifi-protect-events-card",
+      camera: Pe(e),
+      mode: "single",
+      default_zoom: "6h",
+      detections_view: "strip",
+      group_overlapping_events: !0,
+      show_filters: !0,
+      max_height: 360,
+      max_events: 0
+    };
+  }
+  setConfig(e) {
+    var s, a;
+    const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
+    this.config = {
+      mode: "single",
+      default_zoom: "6h",
+      detections_view: "strip",
+      group_overlapping_events: !0,
+      show_filters: !0,
+      max_height: 360,
+      max_events: 0,
+      ...e
+    }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
+  }
+  getCardSize() {
+    return 5;
+  }
+  getGridOptions() {
+    return {
+      columns: 6,
+      rows: "auto",
+      min_columns: 4
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.syncSessionAttachment();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this.detachSession();
+  }
+  updated(e) {
+    e.has("hass") && this.hass && this.syncSessionAttachment();
+  }
+  getConfiguredEntityIds() {
+    const e = [];
+    this.config.camera && e.push(this.config.camera);
+    for (const t of this.config.cameras ?? [])
+      t && !e.includes(t) && e.push(t);
+    return e;
+  }
+  getSessionOptions() {
+    return {
+      hass: this.hass,
+      entityIds: this.getConfiguredEntityIds(),
+      mode: this.config.mode ?? "single",
+      defaultZoom: this.config.default_zoom ?? "6h",
+      drawerOpen: this.config.detections_view === "list",
+      needsEvents: !0,
+      needsDataSource: !0,
+      needsScrubTrack: !1
+    };
+  }
+  syncSessionAttachment() {
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+      this.subscriberId,
+      this.getSessionOptions(),
+      () => this.requestUpdate()
+    )));
+  }
+  detachSession() {
+    var e;
+    (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
+  }
+  toggleFilter(e) {
+    if (!this.session) return;
+    if (e === "all") {
+      this.session.setFilters(["all"]);
+      return;
+    }
+    const t = new Set(
+      this.session.state.activeFilters.filter((s) => s !== "all")
+    );
+    t.has(e) ? t.delete(e) : t.add(e);
+    const i = t.size === 0 ? ["all"] : Array.from(t);
+    this.session.setFilters(i);
+  }
+  handleSelectEvent(e) {
+    var t, i, s;
+    if ((t = this.session) == null || t.selectEvent(e), D(this.config.tap_action)) {
+      const a = e.entity_id ?? ((s = (i = this.session) == null ? void 0 : i.getActiveCamera()) == null ? void 0 : s.entity_id) ?? this.config.camera;
+      Ke(this, a ?? void 0, "tap", {
+        tap_action: this.config.tap_action
+      });
+    }
+  }
+  render() {
+    var n, c;
+    const e = (n = this.session) == null ? void 0 : n.state, t = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [], i = (e == null ? void 0 : e.activeFilters) ?? ["all"], s = i.length === 0 || i.includes("all"), a = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G, r = (this.config.mode ?? (e == null ? void 0 : e.mode) ?? "single") === "multi" || (((c = e == null ? void 0 : e.cameras) == null ? void 0 : c.length) ?? 0) > 1;
+    return p`
+      <ha-card class="card-shell">
+        ${this.config.title ? p`
+              <div class="card-header">
+                <h2 class="card-title">${this.config.title}</h2>
+              </div>
+            ` : m}
+        ${this.config.show_filters !== !1 ? p`
+              <div
+                class="filter-strip"
+                role="group"
+                aria-label="Detection filters"
+              >
+                <button
+                  type="button"
+                  class="chip ${s ? "all-active" : ""}"
+                  aria-pressed=${String(s)}
+                  @click=${() => this.toggleFilter("all")}
+                >
+                  All
+                </button>
+                ${a.map((o) => {
+      const l = T[o], h = !s && i.includes(o);
+      return p`
+                    <button
+                      type="button"
+                      class="chip ${h ? "active" : ""}"
+                      style="--chip-color: ${l.color}"
+                      aria-pressed=${String(h)}
+                      @click=${() => this.toggleFilter(o)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${l.iconPath}></path>
+                      </svg>
+                      <span>${l.label}</span>
+                    </button>
+                  `;
+    })}
+              </div>
+            ` : m}
+        <upt-event-drawer
+          .visible=${!0}
+          .standalone=${!0}
+          .showHeader=${!0}
+          .headerTitle=${"Detections"}
+          .listExpanded=${(e == null ? void 0 : e.drawerOpen) ?? this.config.detections_view === "list"}
+          .maxHeightPx=${this.config.max_height ?? 360}
+          .maxEvents=${this.config.max_events ?? 0}
+          .events=${t}
+          .cameras=${(e == null ? void 0 : e.cameras) ?? []}
+          .showCameraName=${r}
+          .activeEventId=${(e == null ? void 0 : e.activeEventId) ?? null}
+          @select-event=${(o) => this.handleSelectEvent(o.detail.event)}
+          @toggle-drawer=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.toggleDrawer();
+    }}
+        ></upt-event-drawer>
+      </ha-card>
+    `;
+  }
+};
+be.styles = [
+  xe,
+  L`
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--upt-divider);
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .filter-strip {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--upt-divider);
+      }
+
+      .filter-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip {
+        min-height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+        color: var(--upt-text, inherit);
+        font-size: 12px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        box-sizing: border-box;
+      }
+
+      .chip.active {
+        border-color: var(--chip-color, var(--upt-primary, #03a9f4));
+        background: color-mix(
+          in srgb,
+          var(--chip-color, var(--upt-primary, #03a9f4)) 16%,
+          transparent
+        );
+        font-weight: 600;
+      }
+
+      .chip.all-active {
+        border-color: var(--upt-primary, #03a9f4);
+        background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+        color: var(--upt-primary, #03a9f4);
+        font-weight: 600;
+      }
+
+      .chip svg {
+        width: 14px;
+        height: 14px;
+        fill: var(--chip-color, currentColor);
+        flex-shrink: 0;
+      }
+    `
+];
+et([
+  v({ attribute: !1 })
+], be.prototype, "hass", 2);
+et([
+  S()
+], be.prototype, "config", 2);
+be = et([
+  O("unifi-protect-events-card")
+], be);
+window.customCards = window.customCards || [];
+window.customCards.some((e) => e.type === "unifi-protect-events-card") || window.customCards.push({
+  type: "unifi-protect-events-card",
+  name: "UniFi Protect Events",
+  description: "Standalone Recent Detections filmstrip and list with overlapping event grouping, inline filters, tap actions, and sync_group support.",
+  preview: !0
+});
+var os = Object.defineProperty, ls = Object.getOwnPropertyDescriptor, M = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ls(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && os(t, i, a), a;
 };
 let k = class extends I {
   constructor() {
+    super(...arguments), this.cameras = [], this.activeCameraId = "", this.mode = "single", this.events = [], this.activeFilters = ["all"], this.activeEventId = null, this.viewStart = Date.now() - 18e5, this.viewEnd = Date.now() + 18e5, this.playheadMs = Date.now(), this.nowMs = Date.now(), this.isLive = !0, this.activeZoom = "1h", this.heightPx = 150, this.dataMode = "enhanced", this.collapsed = !1, this.compact = !1, this.hoveredEvent = null, this.hoverX = 0, this.hoverY = 0, this.hoverThumbFailed = !1, this.canvasWidth = 360, this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.isActivelyDragging = !1, this.activePointers = /* @__PURE__ */ new Map(), this.gestureMode = "none", this.dragPointerId = null, this.dragStartX = 0, this.dragStartTime = 0, this.dragStartEventId = null, this.didMove = !1, this.pinchStartDist = 0, this.pinchStartSpan = 0, this.doubleTapStartY = 0, this.doubleTapStartSpan = 0, this.lastTapTime = 0, this.lastTapX = 0, this.lastTapY = 0, this.eventLookup = /* @__PURE__ */ new Map();
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.resizeObserver = new ResizeObserver((e) => {
+      for (const t of e)
+        t.contentRect.width > 0 && (this.canvasWidth = t.contentRect.width);
+    });
+  }
+  updated() {
+    this.syncResizeObserver();
+  }
+  syncResizeObserver() {
+    const e = this.lanesEl;
+    e !== this.observedEl && (this.observedEl && this.resizeObserver && this.resizeObserver.unobserve(this.observedEl), this.observedEl = e, e && this.resizeObserver && (this.resizeObserver.observe(e), e.clientWidth > 0 && (this.canvasWidth = e.clientWidth)));
+  }
+  disconnectedCallback() {
+    var e;
+    super.disconnectedCallback(), (e = this.resizeObserver) == null || e.disconnect(), this.observedEl = void 0, this.resetGestureState();
+  }
+  emit(e, t) {
+    this.dispatchEvent(
+      new CustomEvent(e, { detail: t, bubbles: !0, composed: !0 })
+    );
+  }
+  resetGestureState() {
+    this.activePointers.clear(), this.gestureMode = "none", this.dragPointerId = null, this.dragStartEventId = null, this.dragStartCameraId = void 0, this.didMove = !1, this.isActivelyDragging = !1;
+  }
+  releaseCaptureSafe(e) {
+    var t;
+    try {
+      (t = this.lanesEl) != null && t.hasPointerCapture(e) && this.lanesEl.releasePointerCapture(e);
+    } catch {
+    }
+  }
+  getDisplayedCameras() {
+    if (!this.compact && this.mode === "multi" && this.cameras.length > 0)
+      return this.cameras;
+    const e = this.cameras.find((t) => t.camera_id === this.activeCameraId) ?? this.cameras[0];
+    return e ? [e] : [];
+  }
+  handleWheel(e) {
+    e.preventDefault();
+    const t = this.viewEnd - this.viewStart, i = e.deltaY > 0 ? 1.25 : 0.8, s = Math.max(
+      ee,
+      Math.min(he, t * i)
+    );
+    this.emit("zoom-change", { targetSpanMs: s, anchorRatio: 0.5 });
+  }
+  handlePointerDown(e) {
+    var n;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.pointerType === "mouse" && this.activePointers.clear();
+    try {
+      (n = this.lanesEl) == null || n.setPointerCapture(e.pointerId);
+    } catch {
+    }
+    if (this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.activePointers.size >= 2) {
+      const c = Array.from(this.activePointers.values());
+      this.pinchStartDist = Math.max(
+        12,
+        Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y)
+      ), this.pinchStartSpan = this.viewEnd - this.viewStart, this.gestureMode = "pinch", this.dragPointerId = null, this.dragStartEventId = null, this.didMove = !0, this.lastTapTime = 0, this.isActivelyDragging = !1, this.hoveredEvent = null;
+      return;
+    }
+    const t = e.target, i = t == null ? void 0 : t.closest(".lane"), s = t == null ? void 0 : t.closest(".event-bar");
+    this.dragStartCameraId = (i == null ? void 0 : i.dataset.cameraId) || void 0, this.dragStartEventId = (s == null ? void 0 : s.dataset.eventId) || null;
+    const a = Date.now(), r = !this.dragStartEventId && a - this.lastTapTime < 340 && Math.hypot(e.clientX - this.lastTapX, e.clientY - this.lastTapY) < 44;
+    if (this.dragPointerId = e.pointerId, this.didMove = !1, this.hoveredEvent = null, r) {
+      this.gestureMode = "double-tap-zoom", this.doubleTapStartY = e.clientY, this.doubleTapStartSpan = this.viewEnd - this.viewStart, this.isActivelyDragging = !0;
+      return;
+    }
+    this.gestureMode = "scrub", this.dragStartX = e.clientX, this.dragStartTime = this.isLive ? this.nowMs : this.playheadMs, this.isActivelyDragging = !0;
+  }
+  handlePointerMove(e) {
+    if (e.pointerType === "mouse" && e.buttons === 0 && this.gestureMode !== "none") {
+      this.handlePointerCancel(e);
+      return;
+    }
+    if (this.activePointers.has(e.pointerId) && this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY }), this.gestureMode === "pinch") {
+      if (this.activePointers.size >= 2 && this.pinchStartDist >= 12) {
+        const n = Array.from(this.activePointers.values()), c = Math.hypot(n[1].x - n[0].x, n[1].y - n[0].y), o = this.pinchStartDist / Math.max(12, c), l = Math.max(
+          ee,
+          Math.min(he, this.pinchStartSpan * o)
+        );
+        this.emit("zoom-change", { targetSpanMs: l, anchorRatio: 0.5 });
+      }
+      return;
+    }
+    if (this.gestureMode === "double-tap-zoom" && e.pointerId === this.dragPointerId) {
+      const n = e.clientY - this.doubleTapStartY;
+      if (Math.abs(n) > 5 && (this.didMove = !0), !this.didMove) return;
+      const c = Math.pow(2, -n / 90), o = Math.max(
+        ee,
+        Math.min(he, this.doubleTapStartSpan * c)
+      );
+      this.emit("zoom-change", { targetSpanMs: o, anchorRatio: 0.5 });
+      return;
+    }
+    if (this.gestureMode !== "scrub" || e.pointerId !== this.dragPointerId || !this.lanesEl)
+      return;
+    const t = e.clientX - this.dragStartX;
+    if (Math.abs(t) > 4 && (this.didMove = !0), !this.didMove) return;
+    const i = Math.max(100, this.lanesEl.clientWidth), s = this.viewEnd - this.viewStart, a = -(t / i) * s, r = Math.min(
+      this.nowMs,
+      Math.max(0, this.dragStartTime + a)
+    );
+    this.emit("scrub-move", {
+      playheadMs: Math.round(r),
+      panDeltaMs: a
+    });
+  }
+  handlePointerUp(e) {
+    if (this.releaseCaptureSafe(e.pointerId), this.activePointers.delete(e.pointerId), this.gestureMode === "pinch") {
+      this.activePointers.size === 0 && this.resetGestureState();
+      return;
+    }
+    if (this.gestureMode === "double-tap-zoom" && e.pointerId === this.dragPointerId) {
+      const c = this.didMove;
+      if (this.lastTapTime = 0, this.resetGestureState(), !c) {
+        const o = this.viewEnd - this.viewStart, l = Math.max(ee, o * 0.5);
+        this.emit("zoom-change", { targetSpanMs: l, anchorRatio: 0.5 });
+      }
+      return;
+    }
+    if (this.gestureMode !== "scrub" || e.pointerId !== this.dragPointerId) {
+      this.activePointers.size === 0 && this.resetGestureState();
+      return;
+    }
+    const t = this.didMove, i = this.dragStartEventId, s = this.dragStartCameraId;
+    if (this.resetGestureState(), t) {
+      this.lastTapTime = 0, this.emit("scrub-end", { playheadMs: this.playheadMs });
+      return;
+    }
+    if (this.lastTapTime = Date.now(), this.lastTapX = e.clientX, this.lastTapY = e.clientY, i) {
+      const c = this.eventLookup.get(i);
+      if (c) {
+        this.emit("select-event", { event: c });
+        return;
+      }
+    }
+    if (!this.lanesEl) return;
+    const a = this.lanesEl.getBoundingClientRect(), r = Math.max(0, Math.min(1, (e.clientX - a.left) / a.width)), n = Math.min(
+      this.nowMs,
+      Math.max(0, Oi(r, this.viewStart, this.viewEnd))
+    );
+    this.emit("seek-time", { playheadMs: n, cameraId: s });
+  }
+  handlePointerCancel(e) {
+    this.releaseCaptureSafe(e.pointerId), this.activePointers.delete(e.pointerId);
+    const t = this.gestureMode === "scrub" && e.pointerId === this.dragPointerId && this.didMove;
+    (this.activePointers.size === 0 || e.pointerId === this.dragPointerId) && this.resetGestureState(), t && this.emit("scrub-end", { playheadMs: this.playheadMs });
+  }
+  handleLostPointerCapture(e) {
+    e.target === e.currentTarget && this.handlePointerCancel(e);
+  }
+  handleEventHover(e, t) {
+    "ontouchstart" in window && t !== null || this.isActivelyDragging && t !== null || (this.hoveredEvent = t, this.hoverThumbFailed = !1, this.hoverX = Math.min(window.innerWidth - 245, Math.max(12, e.clientX - 115)), this.hoverY = Math.max(12, e.clientY - 190));
+  }
+  handleDateOrTimeChange() {
+    const e = this.renderRoot.querySelector("#upt-jump-date"), t = this.renderRoot.querySelector("#upt-jump-time"), i = Vi(
+      (e == null ? void 0 : e.value) ?? "",
+      (t == null ? void 0 : t.value) ?? "12:00"
+    );
+    i !== null && this.emit("jump-to-time", { timeMs: Math.min(this.nowMs, i) });
+  }
+  shiftFocus(e) {
+    const t = this.isLive ? this.nowMs : this.playheadMs, i = Math.min(this.nowMs, Math.max(0, t + e));
+    this.emit("jump-to-time", { timeMs: i });
+  }
+  handleToggleCollapse() {
+    this.collapsed || (this.zoomMenuOpen = !1, this.jumpSheetOpen = !1, this.hoveredEvent = null), this.emit("toggle-collapse");
+  }
+  render() {
+    const e = this.getDisplayedCameras(), t = Di(this.viewStart, this.viewEnd, this.canvasWidth), i = We(this.events, this.activeFilters), s = Bt(this.nowMs, this.viewStart, this.viewEnd), a = this.isLive ? this.nowMs : this.playheadMs;
+    this.eventLookup.clear();
+    for (const h of i)
+      this.eventLookup.set(h.id, h);
+    const r = !this.compact && this.collapsed, n = this.compact ? 44 : e.length > 1 ? Math.max(54, Math.floor(this.heightPx / e.length)) : Math.max(60, Math.min(92, this.heightPx - 58)), c = Math.max(0, Math.min(100, s * 100)), o = Li(a), l = Hi(a);
+    return p`
+      <div
+        class="scrubber-section ${r ? "collapsed" : ""} ${this.compact ? "compact" : ""}"
+      >
+        <div class="scrubber-header">
+          <div class="header-left">
+            ${this.compact ? p`
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only"
+                    aria-label="Zoom out timeline"
+                    title="Zoom out"
+                    @click=${() => this.emit("step-zoom", { direction: "out" })}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.zoomOut}></path>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only"
+                    aria-label="Zoom in timeline"
+                    title="Zoom in"
+                    @click=${() => this.emit("step-zoom", { direction: "in" })}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.zoomIn}></path>
+                    </svg>
+                  </button>
+                ` : r ? p`
+                    <button
+                      type="button"
+                      class="header-pill-btn"
+                      aria-expanded="false"
+                      aria-label="Expand timeline scrub bar"
+                      @click=${this.handleToggleCollapse}
+                    >
+                      <span>Timeline</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${x.chevronDown}></path>
+                      </svg>
+                    </button>
+                  ` : p`
+                    <button
+                      type="button"
+                      class="header-pill-btn ${this.zoomMenuOpen ? "active" : ""}"
+                      aria-expanded=${String(this.zoomMenuOpen)}
+                      aria-label="Timeline zoom range"
+                      @click=${() => {
+      this.zoomMenuOpen = !this.zoomMenuOpen, this.zoomMenuOpen && (this.jumpSheetOpen = !1);
+    }}
+                    >
+                      <span>${this.activeZoom ?? "Zoom"}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d=${x.chevronDown}></path>
+                      </svg>
+                    </button>
+                  `}
+          </div>
+
+          ${r ? p`
+                <button
+                  type="button"
+                  class="timestamp-pill"
+                  title=${`${ke(a)} — Click to expand timeline`}
+                  @click=${this.handleToggleCollapse}
+                >
+                  ${_t(a, this.nowMs)}
+                </button>
+              ` : p`
+                <div class="timestamp-pill" title=${ke(a)}>
+                  ${_t(a, this.nowMs)}
+                </div>
+              `}
+
+          <div class="header-right">
+            ${this.isLive ? m : p`
+                  <button
+                    type="button"
+                    class="live-jump-chip"
+                    @click=${() => this.emit("return-to-live")}
+                    title="Return to Live"
+                  >
+                    <span class="live-jump-dot"></span>
+                    <span>LIVE</span>
+                  </button>
+                `}
+            ${!this.compact && !r ? p`
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only ${this.jumpSheetOpen ? "active" : ""}"
+                    aria-expanded=${String(this.jumpSheetOpen)}
+                    aria-label="Jump to date and time"
+                    title="Jump to date & time"
+                    @click=${() => {
+      this.jumpSheetOpen = !this.jumpSheetOpen, this.jumpSheetOpen && (this.zoomMenuOpen = !1);
+    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.calendarClock}></path>
+                    </svg>
+                  </button>
+                ` : m}
+            ${this.compact ? m : p`
+                  <button
+                    type="button"
+                    class="header-pill-btn icon-only"
+                    aria-expanded=${String(!r)}
+                    aria-label=${r ? "Expand scrub bar" : "Collapse scrub bar"}
+                    title=${r ? "Expand scrub bar" : "Collapse scrub bar"}
+                    @click=${this.handleToggleCollapse}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d=${r ? x.chevronDown : x.chevronUp}
+                      ></path>
+                    </svg>
+                  </button>
+                `}
+          </div>
+        </div>
+
+        ${!this.compact && !r && this.zoomMenuOpen ? p`
+              <div class="inline-sheet">
+                <div class="sheet-row">
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    aria-label="Zoom out"
+                    @click=${() => this.emit("step-zoom", { direction: "out" })}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.zoomOut}></path>
+                    </svg>
+                  </button>
+                  ${Ht.map(
+      (h) => p`
+                      <button
+                        type="button"
+                        class="sheet-btn ${this.activeZoom === h ? "active" : ""}"
+                        @click=${() => {
+        this.emit("select-zoom", { preset: h }), this.zoomMenuOpen = !1;
+      }}
+                      >
+                        ${h}
+                      </button>
+                    `
+    )}
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    aria-label="Zoom in"
+                    @click=${() => this.emit("step-zoom", { direction: "in" })}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.zoomIn}></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ` : m}
+
+        ${!this.compact && !r && this.jumpSheetOpen ? p`
+              <div class="inline-sheet">
+                <div class="sheet-row">
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    @click=${() => {
+      this.emit("return-to-live"), this.jumpSheetOpen = !1;
+    }}
+                  >
+                    Live Now
+                  </button>
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    @click=${() => {
+      this.emit("jump-to-time", { timeMs: this.nowMs - 900 * 1e3 }), this.jumpSheetOpen = !1;
+    }}
+                  >
+                    -15m
+                  </button>
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    @click=${() => {
+      this.emit("jump-to-time", { timeMs: this.nowMs - 3600 * 1e3 }), this.jumpSheetOpen = !1;
+    }}
+                  >
+                    -1h
+                  </button>
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    @click=${() => {
+      this.emit("jump-to-time", {
+        timeMs: this.nowMs - 1440 * 60 * 1e3
+      }), this.jumpSheetOpen = !1;
+    }}
+                  >
+                    Yesterday
+                  </button>
+                </div>
+                <div class="sheet-grid-2">
+                  <input
+                    id="upt-jump-date"
+                    class="sheet-input"
+                    type="date"
+                    .value=${o}
+                    @change=${this.handleDateOrTimeChange}
+                    aria-label="Date picker"
+                  />
+                  <input
+                    id="upt-jump-time"
+                    class="sheet-input"
+                    type="time"
+                    .value=${l}
+                    @change=${this.handleDateOrTimeChange}
+                    aria-label="Time picker"
+                  />
+                </div>
+                <div class="sheet-grid-2">
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    aria-label="Previous day"
+                    @click=${() => this.shiftFocus(-1440 * 60 * 1e3)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.chevronLeft}></path>
+                    </svg>
+                    <span>Prev Day</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="sheet-btn"
+                    aria-label="Next day"
+                    @click=${() => this.shiftFocus(1440 * 60 * 1e3)}
+                  >
+                    <span>Next Day</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d=${x.chevronRight}></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ` : m}
+
+        ${r ? m : p`
+              <div class="timeline-well">
+                <div class="axis-row">
+                  ${t.map(
+      (h) => p`
+                      <div
+                        class="tick ${h.major ? "major" : ""}"
+                        style="left: ${(h.ratio * 100).toFixed(4)}%"
+                      >
+                        ${h.label ? p`<span class="tick-label">${h.label}</span>` : m}
+                      </div>
+                    `
+    )}
+                </div>
+
+                <div
+                  class="lanes-area ${this.isActivelyDragging ? "dragging" : ""}"
+                  style="max-height: ${Math.max(120, this.heightPx)}px"
+                  @wheel=${this.handleWheel}
+                  @pointerdown=${this.handlePointerDown}
+                  @pointermove=${this.handlePointerMove}
+                  @pointerup=${this.handlePointerUp}
+                  @pointercancel=${this.handlePointerCancel}
+                  @lostpointercapture=${this.handleLostPointerCapture}
+                >
+                  ${e.map((h) => {
+      const d = i.filter(
+        (g) => g.camera_id === h.camera_id || g.entity_id === h.entity_id
+      ), u = ki(
+        d,
+        this.activeFilters,
+        this.viewStart,
+        this.viewEnd,
+        this.canvasWidth
+      ), f = e.length > 1, w = u.length > 4;
+      return p`
+                      <div
+                        class="lane ${f ? "has-badge" : ""} ${h.camera_id === this.activeCameraId && e.length > 1 ? "focused" : ""}"
+                        data-camera-id=${h.camera_id}
+                        style="min-height: ${n}px"
+                      >
+                        ${f ? p`
+                              <div class="lane-label">
+                                <span
+                                  class="lane-dot ${h.is_connected ? "" : "offline"}"
+                                ></span>
+                                <span>${h.name}</span>
+                              </div>
+                            ` : m}
+
+                        ${this.dataMode === "enhanced" && h.is_recording ? p`<div
+                              class="recording-bar"
+                              style="width: ${c.toFixed(2)}%"
+                            ></div>` : m}
+
+                        <div class="track-stack">
+                          ${u.map((g) => {
+        const _ = T[g.type] ?? T.motion, C = g.hasIcons ? w ? 14 : 16 : w ? 5 : 7;
+        return p`
+                              <div
+                                class="detection-track"
+                                style="height: ${C}px"
+                                data-track-type=${g.type}
+                              >
+                                ${g.segments.map((E) => {
+          const Q = E.event.id === this.activeEventId;
+          return p`
+                                    <div
+                                      class="event-bar ${Q ? "active" : ""}"
+                                      data-event-id=${E.event.id}
+                                      style="left: ${E.leftPct.toFixed(
+            3
+          )}%; width: max(3px, ${E.widthPct.toFixed(
+            3
+          )}%); background: ${_.color}; --bar-color: ${_.color};"
+                                      @mousemove=${(ne) => this.handleEventHover(ne, E.event)}
+                                      @mouseleave=${(ne) => this.handleEventHover(ne, null)}
+                                    >
+                                      ${E.showIcon ? p`
+                                            <svg
+                                              viewBox="0 0 24 24"
+                                              aria-hidden="true"
+                                            >
+                                              <path d=${_.iconPath}></path>
+                                            </svg>
+                                          ` : m}
+                                    </div>
+                                  `;
+        })}
+                              </div>
+                            `;
+      })}
+                        </div>
+                      </div>
+                    `;
+    })}
+
+                  ${c < 100 ? p`<div
+                        class="future-shade"
+                        style="left: ${c.toFixed(3)}%"
+                      ></div>` : m}
+
+                  ${s >= 0 && s <= 1 ? p`<div
+                        class="now-marker"
+                        style="left: ${(s * 100).toFixed(3)}%"
+                      ></div>` : m}
+                </div>
+
+                <div class="center-needle">
+                  <div class="center-needle-cap"></div>
+                </div>
+              </div>
+            `}
+      </div>
+
+      ${!this.collapsed && this.hoveredEvent ? this.renderHoverTooltip(this.hoveredEvent) : m}
+    `;
+  }
+  renderHoverTooltip(e) {
+    const t = re(e);
+    return p`
+      <div class="tooltip" style="left:${this.hoverX}px; top:${this.hoverY}px;">
+        ${e.thumbnail_url && !this.hoverThumbFailed ? p`
+              <img
+                src=${e.thumbnail_url}
+                alt="Event preview"
+                @error=${() => {
+      this.hoverThumbFailed = !0;
+    }}
+              />
+            ` : m}
+        <div class="tooltip-body">
+          <strong>${ke(e.start)}</strong>
+          <span>Duration: ${je(e.end - e.start)}</span>
+          <div class="tooltip-badges">
+            ${t.map((i) => {
+      const s = T[i] ?? T.motion;
+      return p`
+                <span class="tooltip-badge" style="background:${s.color}">
+                  ${s.label}
+                </span>
+              `;
+    })}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+k.styles = L`
+    :host {
+      display: block;
+      position: relative;
+      user-select: none;
+    }
+
+    .scrubber-section {
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--upt-bg, #ffffff);
+    }
+
+    .scrubber-section.collapsed {
+      padding: 8px 12px 4px;
+      gap: 0;
+    }
+
+    .scrubber-section.compact {
+      padding: 0;
+      gap: 6px;
+      background: transparent;
+      color: #f8fafc;
+    }
+
+    .scrubber-section.compact .header-pill-btn {
+      min-height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 12px;
+    }
+
+    .scrubber-section.compact .header-pill-btn.icon-only {
+      width: 30px;
+      padding: 0;
+    }
+
+    .scrubber-section.compact .timestamp-pill {
+      min-height: 30px;
+      background: rgba(15, 18, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e2e8f0;
+    }
+
+    .scrubber-section.compact .live-jump-chip {
+      min-height: 30px;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .scrubber-section.compact .timeline-well {
+      background: rgba(12, 16, 23, 0.76);
+      border-color: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .scrubber-section.compact .axis-row {
+      height: 20px;
+      font-size: 10px;
+      color: rgba(241, 245, 249, 0.72);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .scrubber-section.compact .tick {
+      border-left-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .scrubber-section.compact .tick.major {
+      border-left-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .scrubber-section.compact .lane {
+      min-height: 44px;
+      padding: 6px 0 10px;
+    }
+
+    .scrubber-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .header-left,
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-pill-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      color: var(--upt-text, inherit);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .header-pill-btn.icon-only {
+      padding: 0;
+      width: 36px;
+    }
+
+    .header-pill-btn:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
+    }
+
+    .header-pill-btn.active {
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+    }
+
+    .header-pill-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .timestamp-pill {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--upt-primary-soft, rgba(3, 169, 244, 0.16));
+      color: var(--upt-primary, #03a9f4);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    button.timestamp-pill {
+      cursor: pointer;
+    }
+
+    .live-jump-chip {
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--upt-danger-soft, rgba(239, 68, 68, 0.16));
+      color: var(--upt-danger, #ef4444);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .live-jump-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .inline-sheet {
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sheet-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .sheet-btn {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
+      background: var(--upt-bg, #ffffff);
+      color: var(--upt-text, inherit);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1 1 auto;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sheet-btn:hover {
+      background: var(--upt-surface-hover, rgba(127, 127, 127, 0.14));
+    }
+
+    .sheet-btn.active {
+      background: var(--upt-primary, #03a9f4);
+      border-color: var(--upt-primary, #03a9f4);
+      color: var(--upt-primary-text, #ffffff);
+      font-weight: 600;
+    }
+
+    .sheet-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .sheet-input {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.2));
+      background: var(--upt-bg, #ffffff);
+      color: var(--upt-text, inherit);
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .timeline-well {
+      position: relative;
+      background: var(--upt-surface, rgba(127, 127, 127, 0.08));
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .axis-row {
+      position: relative;
+      height: 24px;
+      border-bottom: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.14));
+      overflow: hidden;
+      font-size: 11px;
+      color: var(--upt-text-muted, #6b7280);
+      pointer-events: none;
+    }
+
+    .tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
+    }
+
+    .tick.major {
+      border-left-color: rgba(127, 127, 127, 0.35);
+    }
+
+    .tick-label {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .lanes-area {
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .lanes-area.dragging {
+      cursor: grabbing;
+    }
+
+    .lane {
+      position: relative;
+      min-height: 58px;
+      border-bottom: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.12));
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
+      padding: 8px 0 14px;
+    }
+
+    .lane.has-badge {
+      padding-top: 26px;
+    }
+
+    .lane:last-child {
+      border-bottom: none;
+    }
+
+    .lane.focused {
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 5%, transparent);
+    }
+
+    .lane-label {
+      position: absolute;
+      left: 8px;
+      top: 5px;
+      z-index: 3;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--upt-bg, #ffffff);
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.16));
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .lane-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--upt-success, #4caf50);
+    }
+
+    .lane-dot.offline {
+      background: var(--upt-danger, #ef4444);
+    }
+
+    .recording-bar {
+      position: absolute;
+      left: 0;
+      bottom: 5px;
+      height: 4px;
+      border-radius: 0 999px 999px 0;
+      background: color-mix(in srgb, var(--upt-primary, #03a9f4) 38%, transparent);
+      pointer-events: none;
+    }
+
+    .track-stack {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .detection-track {
+      position: relative;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .event-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      min-width: 3px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      box-sizing: border-box;
+      color: #ffffff;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: opacity 0.12s ease, filter 0.12s ease;
+    }
+
+    .event-bar::before {
+      content: "";
+      position: absolute;
+      inset: -3px -2px;
+    }
+
+    .event-bar:hover {
+      opacity: 1;
+      filter: brightness(1.12);
+      z-index: 4;
+    }
+
+    .event-bar.active {
+      opacity: 1;
+      z-index: 4;
+      box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--bar-color, #03a9f4);
+    }
+
+    .event-bar svg {
+      width: 11px;
+      height: 11px;
+      fill: currentColor;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .future-shade {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgba(127, 127, 127, 0.065) 6px,
+        rgba(127, 127, 127, 0.065) 12px
+      );
+    }
+
+    .now-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--upt-live-red, #ef4444);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .center-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--upt-primary, #03a9f4);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .center-needle-cap {
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--upt-primary, #03a9f4);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 50;
+      width: 230px;
+      background: var(--upt-bg, #1c1c1c);
+      color: var(--upt-text, #f8fafc);
+      border: 1px solid var(--upt-divider, rgba(127, 127, 127, 0.25));
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .tooltip img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      background: #0f172a;
+    }
+
+    .tooltip-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tooltip-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tooltip-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+  `;
+M([
+  v({ attribute: !1 })
+], k.prototype, "cameras", 2);
+M([
+  v({ type: String })
+], k.prototype, "activeCameraId", 2);
+M([
+  v({ type: String })
+], k.prototype, "mode", 2);
+M([
+  v({ attribute: !1 })
+], k.prototype, "events", 2);
+M([
+  v({ attribute: !1 })
+], k.prototype, "activeFilters", 2);
+M([
+  v({ type: String })
+], k.prototype, "activeEventId", 2);
+M([
+  v({ type: Number })
+], k.prototype, "viewStart", 2);
+M([
+  v({ type: Number })
+], k.prototype, "viewEnd", 2);
+M([
+  v({ type: Number })
+], k.prototype, "playheadMs", 2);
+M([
+  v({ type: Number })
+], k.prototype, "nowMs", 2);
+M([
+  v({ type: Boolean })
+], k.prototype, "isLive", 2);
+M([
+  v({ type: String })
+], k.prototype, "activeZoom", 2);
+M([
+  v({ type: Number })
+], k.prototype, "heightPx", 2);
+M([
+  v({ type: String })
+], k.prototype, "dataMode", 2);
+M([
+  v({ type: Boolean })
+], k.prototype, "collapsed", 2);
+M([
+  v({ type: Boolean })
+], k.prototype, "compact", 2);
+M([
+  S()
+], k.prototype, "hoveredEvent", 2);
+M([
+  S()
+], k.prototype, "hoverX", 2);
+M([
+  S()
+], k.prototype, "hoverY", 2);
+M([
+  S()
+], k.prototype, "hoverThumbFailed", 2);
+M([
+  S()
+], k.prototype, "canvasWidth", 2);
+M([
+  S()
+], k.prototype, "zoomMenuOpen", 2);
+M([
+  S()
+], k.prototype, "jumpSheetOpen", 2);
+M([
+  S()
+], k.prototype, "isActivelyDragging", 2);
+M([
+  ae(".lanes-area")
+], k.prototype, "lanesEl", 2);
+k = M([
+  O("upt-timeline-canvas")
+], k);
+var cs = Object.defineProperty, ds = Object.getOwnPropertyDescriptor, tt = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ds(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && cs(t, i, a), a;
+};
+let ge = class extends I {
+  constructor() {
     super(...arguments), this.config = {
+      type: "custom:unifi-protect-scrubber-card"
+    }, this.subscriberId = `upt_scrubber_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null;
+  }
+  static getConfigElement() {
+    return document.createElement("unifi-protect-scrubber-card-editor");
+  }
+  static getStubConfig(e) {
+    return {
+      type: "custom:unifi-protect-scrubber-card",
+      camera: Pe(e),
+      mode: "single",
+      default_zoom: "1h",
+      timeline_height: 150,
+      timeline_collapsed: !1
+    };
+  }
+  setConfig(e) {
+    var s, a;
+    const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
+    this.config = {
+      mode: "single",
+      default_zoom: "1h",
+      timeline_height: 150,
+      timeline_collapsed: !1,
+      ...e
+    }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
+  }
+  getCardSize() {
+    var e;
+    return (e = this.session) != null && e.state.timelineCollapsed ? 1 : 3;
+  }
+  getGridOptions() {
+    return {
+      columns: 12,
+      rows: "auto",
+      min_columns: 6
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.syncSessionAttachment();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), this.detachSession();
+  }
+  updated(e) {
+    e.has("hass") && this.hass && this.syncSessionAttachment();
+  }
+  getConfiguredEntityIds() {
+    const e = [];
+    this.config.camera && e.push(this.config.camera);
+    for (const t of this.config.cameras ?? [])
+      t && !e.includes(t) && e.push(t);
+    return e;
+  }
+  getSessionOptions() {
+    return {
+      hass: this.hass,
+      entityIds: this.getConfiguredEntityIds(),
+      mode: this.config.mode ?? "single",
+      defaultZoom: this.config.default_zoom,
+      playbackQuality: this.config.playback_quality ?? "auto",
+      timelineCollapsed: typeof this.config.timeline_collapsed == "boolean" ? this.config.timeline_collapsed : void 0,
+      needsEvents: !0,
+      needsDataSource: !0,
+      needsScrubTrack: !0
+    };
+  }
+  syncSessionAttachment() {
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+      this.subscriberId,
+      this.getSessionOptions(),
+      () => this.requestUpdate()
+    )));
+  }
+  detachSession() {
+    var e;
+    (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
+  }
+  render() {
+    var i, s;
+    const e = (i = this.session) == null ? void 0 : i.state, t = (s = this.session) == null ? void 0 : s.getActiveCamera();
+    return p`
+      <ha-card class="card-shell">
+        ${this.config.title ? p`
+              <div class="card-header">
+                <h2 class="card-title">${this.config.title}</h2>
+              </div>
+            ` : m}
+        <upt-timeline-canvas
+          .cameras=${(e == null ? void 0 : e.cameras) ?? []}
+          .activeCameraId=${(t == null ? void 0 : t.camera_id) ?? ""}
+          .mode=${this.config.mode ?? (e == null ? void 0 : e.mode) ?? "single"}
+          .events=${(e == null ? void 0 : e.events) ?? []}
+          .activeFilters=${(e == null ? void 0 : e.activeFilters) ?? ["all"]}
+          .activeEventId=${(e == null ? void 0 : e.activeEventId) ?? null}
+          .viewStart=${(e == null ? void 0 : e.viewStart) ?? Date.now() - 18e5}
+          .viewEnd=${(e == null ? void 0 : e.viewEnd) ?? Date.now() + 18e5}
+          .playheadMs=${(e == null ? void 0 : e.playheadMs) ?? Date.now()}
+          .nowMs=${(e == null ? void 0 : e.nowMs) ?? Date.now()}
+          .isLive=${(e == null ? void 0 : e.isLive) ?? !0}
+          .activeZoom=${(e == null ? void 0 : e.activeZoom) ?? "1h"}
+          .heightPx=${this.config.timeline_height ?? 150}
+          .dataMode=${(e == null ? void 0 : e.dataMode) ?? "enhanced"}
+          .collapsed=${(e == null ? void 0 : e.timelineCollapsed) ?? !1}
+          @toggle-collapse=${() => {
+      var a;
+      return (a = this.session) == null ? void 0 : a.toggleTimelineCollapsed();
+    }}
+          @zoom-change=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.zoom(a.detail.targetSpanMs);
+    }}
+          @select-zoom=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.zoom(V[a.detail.preset]);
+    }}
+          @step-zoom=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.stepZoom(a.detail.direction);
+    }}
+          @jump-to-time=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.seekTime(a.detail.timeMs);
+    }}
+          @return-to-live=${() => {
+      var a;
+      return (a = this.session) == null ? void 0 : a.returnToLive();
+    }}
+          @scrub-move=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.scrubMove(a.detail.playheadMs);
+    }}
+          @scrub-end=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.scrubEnd(a.detail.playheadMs);
+    }}
+          @seek-time=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.seekTime(a.detail.playheadMs, a.detail.cameraId);
+    }}
+          @select-event=${(a) => {
+      var r;
+      return (r = this.session) == null ? void 0 : r.selectEvent(a.detail.event);
+    }}
+        ></upt-timeline-canvas>
+      </ha-card>
+    `;
+  }
+};
+ge.styles = [
+  xe,
+  L`
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--upt-divider);
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+    `
+];
+tt([
+  v({ attribute: !1 })
+], ge.prototype, "hass", 2);
+tt([
+  S()
+], ge.prototype, "config", 2);
+ge = tt([
+  O("unifi-protect-scrubber-card")
+], ge);
+window.customCards = window.customCards || [];
+window.customCards.some((e) => e.type === "unifi-protect-scrubber-card") || window.customCards.push({
+  type: "unifi-protect-scrubber-card",
+  name: "UniFi Protect Timeline Scrubber",
+  description: "Standalone center-locked timeline scrubber with multi-track detections, zoom/jump sheets, and sync_group support.",
+  preview: !0
+});
+var hs = Object.defineProperty, Ae = (e, t, i, s) => {
+  for (var a = void 0, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = n(t, i, a) || a);
+  return a && hs(t, i, a), a;
+};
+function ps(e, t) {
+  const i = (e == null ? void 0 : e.entities) ?? {};
+  if (Object.keys(i).some(
+    (a) => {
+      var r;
+      return a.startsWith("camera.") && ((r = i[a]) == null ? void 0 : r.platform) === "unifiprotect";
+    }
+  ))
+    return {
+      kind: "entity_integration",
+      filter: { domain: "camera", integration: "unifiprotect" }
+    };
+  if (t && t.length > 0) {
+    const a = (e == null ? void 0 : e.states) ?? {}, r = [];
+    for (const n of t) {
+      const c = [
+        ...n.entity_id ? [n.entity_id] : [],
+        ...n.entity_ids ?? []
+      ];
+      for (const o of c)
+        o && o in a && !r.includes(o) && r.push(o);
+    }
+    return r.length > 0 ? {
+      kind: "entity_include",
+      includeEntities: r
+    } : {
+      kind: "select_camera_id",
+      options: t.map((n) => ({
+        value: n.camera_id,
+        label: n.name || n.camera_id
+      }))
+    };
+  }
+  return {
+    kind: "entity_domain",
+    filter: { domain: "camera" }
+  };
+}
+function H(e, t) {
+  return e.kind === "entity_integration" ? {
+    entity: {
+      multiple: t,
+      filter: e.filter
+    }
+  } : e.kind === "entity_include" ? {
+    entity: {
+      multiple: t,
+      include_entities: e.includeEntities,
+      filter: { domain: "camera" }
+    }
+  } : e.kind === "select_camera_id" ? {
+    select: {
+      multiple: t,
+      mode: "dropdown",
+      options: e.options
+    }
+  } : {
+    entity: {
+      multiple: t,
+      filter: e.filter
+    }
+  };
+}
+let le = null;
+async function us() {
+  return typeof customElements > "u" ? !1 : customElements.get("ha-form") ? !0 : le || (le = (async () => {
+    var t, i, s;
+    try {
+      const a = await ((t = window.loadCardHelpers) == null ? void 0 : t.call(window));
+      if (a) {
+        const r = a.createCardElement({ type: "entities", entities: [] });
+        await ((s = (i = r == null ? void 0 : r.constructor) == null ? void 0 : i.getConfigElement) == null ? void 0 : s.call(i));
+      }
+    } catch {
+    }
+    const e = !!customElements.get("ha-form");
+    return e || (le = null), e;
+  })(), le);
+}
+const it = [
+  { value: "person", label: "Person" },
+  { value: "vehicle", label: "Vehicle" },
+  { value: "animal", label: "Animal" },
+  { value: "package", label: "Package" },
+  { value: "face", label: "Face" },
+  { value: "license_plate", label: "License Plate" },
+  { value: "ring", label: "Ring" },
+  { value: "motion", label: "Motion" },
+  { value: "audio", label: "Audio" }
+], st = [
+  { value: "24h", label: "24h" },
+  { value: "6h", label: "6h" },
+  { value: "1h", label: "1h" },
+  { value: "15m", label: "15m" },
+  { value: "5m", label: "5m" }
+], jt = [
+  { value: "16:9", label: "16:9 (Widescreen)" },
+  { value: "4:3", label: "4:3 (Standard)" },
+  { value: "1:1", label: "1:1 (Square)" },
+  { value: "21:9", label: "21:9 (Ultrawide)" },
+  { value: "auto", label: "Auto (Fill container)" }
+], at = [
+  { value: "auto", label: "Auto (Low/Med scrub, High play)" },
+  { value: "high", label: "High" },
+  { value: "medium", label: "Medium" },
+  { value: "low", label: "Low" }
+], rt = [
+  { value: "single", label: "Single Camera" },
+  { value: "multi", label: "Multi-Camera Stacked Lanes" }
+], Zt = [
+  { value: "auto", label: "Auto (Hover / Tap)" },
+  { value: "always", label: "Always visible" },
+  { value: "never", label: "Never" }
+], Yt = [
+  { value: "full", label: "Full toolbar" },
+  { value: "minimal", label: "Minimal corner icons" },
+  { value: "none", label: "None" }
+], qt = [
+  { value: "none", label: "Hide all" },
+  { value: "minimal", label: "Minimal corner icons" }
+], ms = [
+  { value: "none", label: "No action" },
+  { value: "navigate", label: "Navigate (supports Bubble Card #popup)" },
+  { value: "more-info", label: "More info" },
+  { value: "url", label: "Open URL" },
+  { value: "perform-action", label: "Perform action / Service" },
+  { value: "toggle", label: "Toggle" },
+  { value: "assist", label: "Assist" }
+], ot = class ot extends I {
+  constructor(t) {
+    super(), this._haFormReady = !1, this._protectCameras = [], this._probedStatus = !1, this.computeLabel = (i) => i.name ? this.getLabel(i.name) : "", this.computeHelper = (i) => i.name ? this.getHelper(i.name) : void 0, this.handleHaFormValueChanged = (i) => {
+      !i.detail || typeof i.detail.value != "object" || this.emitConfigValues(i.detail.value);
+    }, this._config = { type: t };
+  }
+  setConfig(t) {
+    this._config = { ...t };
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.initEditor();
+  }
+  updated(t) {
+    t.has("hass") && this.hass && !this._probedStatus && this.probeProtectStatus();
+  }
+  async initEditor() {
+    this._haFormReady = await us(), this.hass && !this._probedStatus && await this.probeProtectStatus();
+  }
+  async probeProtectStatus() {
+    if (!(!this.hass || this._probedStatus)) {
+      this._probedStatus = !0;
+      try {
+        const t = await this.hass.callWS({
+          type: "unifi_protect_timeline/status"
+        });
+        t != null && t.connected && Array.isArray(t.cameras) && (this._protectCameras = t.cameras);
+      } catch {
+      }
+    }
+  }
+  getHelper(t) {
+  }
+  emitConfigValues(t) {
+    const i = {
+      ...this._config,
+      ...t,
+      type: this._config.type
+    };
+    for (const [s, a] of Object.entries(i))
+      s !== "type" && (a === void 0 || a === "") && delete i[s];
+    JSON.stringify(i) !== JSON.stringify(this._config) && (this._config = i, this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config: this._config },
+        bubbles: !0,
+        composed: !0
+      })
+    ));
+  }
+  getFallbackCameraOptions(t) {
+    var r, n;
+    const i = ((r = this.hass) == null ? void 0 : r.states) ?? {}, s = ((n = this.hass) == null ? void 0 : n.entities) ?? {};
+    return t.kind === "select_camera_id" ? t.options : t.kind === "entity_include" ? t.includeEntities.map((c) => {
+      var o, l;
+      return {
+        value: c,
+        label: String(((l = (o = i[c]) == null ? void 0 : o.attributes) == null ? void 0 : l.friendly_name) ?? c)
+      };
+    }) : Object.keys(i).filter((c) => {
+      var o;
+      return c.startsWith("camera.") ? t.kind === "entity_integration" ? ((o = s[c]) == null ? void 0 : o.platform) === "unifiprotect" : !0 : !1;
+    }).sort().map((c) => {
+      var o, l;
+      return {
+        value: c,
+        label: String(((l = (o = i[c]) == null ? void 0 : o.attributes) == null ? void 0 : l.friendly_name) ?? c)
+      };
+    });
+  }
+  renderFallbackField(t, i, s) {
+    if ("type" in t && t.type === "grid")
+      return p`
+        <div class="fallback-grid">
+          ${t.schema.map(
+        (d) => this.renderFallbackField(d, i, s)
+      )}
+        </div>
+      `;
+    if ("type" in t && t.type === "expandable")
+      return p`
+        <details class="fallback-expand" ?open=${!!t.expanded}>
+          <summary>${t.title}</summary>
+          <div class="fallback-expand-body">
+            ${t.schema.map(
+        (d) => this.renderFallbackField(d, i, s)
+      )}
+          </div>
+        </details>
+      `;
+    const a = t, r = a.name, n = a.selector, c = this.getLabel(r), o = this.getHelper(r), l = i[r], h = (d) => {
+      this.emitConfigValues({ ...i, [r]: d });
+    };
+    if ("boolean" in n)
+      return p`
+        <div class="field">
+          <div class="bool-row">
+            <label for="f-${r}">${c}</label>
+            <input
+              id="f-${r}"
+              type="checkbox"
+              .checked=${!!l}
+              @change=${(d) => h(d.target.checked)}
+            />
+          </div>
+          ${o ? p`<span class="helper">${o}</span>` : m}
+        </div>
+      `;
+    if ("entity" in n) {
+      const d = n.entity, u = this.getFallbackCameraOptions(s);
+      if (d.multiple) {
+        const f = new Set(Array.isArray(l) ? l : []);
+        return p`
+          <div class="field">
+            <label>${c}</label>
+            <div class="check-grid">
+              ${u.map(
+          (w) => p`
+                  <label class="check-item">
+                    <input
+                      type="checkbox"
+                      .checked=${f.has(w.value)}
+                      @change=${(g) => {
+            const _ = new Set(f);
+            g.target.checked ? _.add(w.value) : _.delete(w.value), h(Array.from(_));
+          }}
+                    />
+                    <span>${w.label}</span>
+                  </label>
+                `
+        )}
+            </div>
+            ${o ? p`<span class="helper">${o}</span>` : m}
+          </div>
+        `;
+      }
+      return p`
+        <div class="field">
+          <label for="f-${r}">${c}</label>
+          <select
+            id="f-${r}"
+            .value=${String(l ?? "")}
+            @change=${(f) => h(f.target.value)}
+          >
+            <option value="">Auto-select UniFi camera</option>
+            ${u.map(
+        (f) => p`
+                <option value=${f.value} ?selected=${l === f.value}>
+                  ${f.label} (${f.value})
+                </option>
+              `
+      )}
+          </select>
+          ${o ? p`<span class="helper">${o}</span>` : m}
+        </div>
+      `;
+    }
+    if ("select" in n) {
+      const d = n.select, u = d.options ?? [];
+      if (d.multiple) {
+        const f = new Set(Array.isArray(l) ? l : []);
+        return p`
+          <div class="field">
+            <label>${c}</label>
+            <div class="check-grid">
+              ${u.map(
+          (w) => p`
+                  <label class="check-item">
+                    <input
+                      type="checkbox"
+                      .checked=${f.has(w.value)}
+                      @change=${(g) => {
+            const _ = new Set(f);
+            g.target.checked ? _.add(w.value) : _.delete(w.value), h(Array.from(_));
+          }}
+                    />
+                    <span>${w.label}</span>
+                  </label>
+                `
+        )}
+            </div>
+            ${o ? p`<span class="helper">${o}</span>` : m}
+          </div>
+        `;
+      }
+      return p`
+        <div class="field">
+          <label for="f-${r}">${c}</label>
+          <select
+            id="f-${r}"
+            .value=${String(l ?? "")}
+            @change=${(f) => h(f.target.value)}
+          >
+            ${u.map(
+        (f) => p`
+                <option value=${f.value} ?selected=${l === f.value}>
+                  ${f.label}
+                </option>
+              `
+      )}
+          </select>
+          ${o ? p`<span class="helper">${o}</span>` : m}
+        </div>
+      `;
+    }
+    if ("number" in n) {
+      const d = n.number;
+      return p`
+        <div class="field">
+          <label for="f-${r}">${c}</label>
+          <input
+            id="f-${r}"
+            type="number"
+            min=${d.min ?? m}
+            max=${d.max ?? m}
+            step=${d.step ?? 1}
+            .value=${l !== void 0 ? String(l) : ""}
+            @change=${(u) => {
+        const f = u.target.value;
+        h(f === "" ? void 0 : Number(f));
+      }}
+          />
+          ${o ? p`<span class="helper">${o}</span>` : m}
+        </div>
+      `;
+    }
+    if ("ui_action" in n) {
+      const d = l ?? { action: "none" }, u = d.action ?? "none";
+      return p`
+        <div class="field">
+          <label>${c}</label>
+          <div class="action-box">
+            <select
+              .value=${u}
+              @change=${(f) => {
+        const w = f.target.value;
+        h(
+          w === "none" ? void 0 : { action: w }
+        );
+      }}
+            >
+              ${ms.map(
+        (f) => p`
+                  <option value=${f.value} ?selected=${u === f.value}>
+                    ${f.label}
+                  </option>
+                `
+      )}
+            </select>
+            ${u === "navigate" ? p`
+                  <input
+                    type="text"
+                    placeholder="#popup-hash or /lovelace/cameras"
+                    .value=${d.navigation_path ?? ""}
+                    @change=${(f) => h({
+        ...d,
+        action: "navigate",
+        navigation_path: f.target.value
+      })}
+                  />
+                ` : m}
+            ${u === "url" ? p`
+                  <input
+                    type="text"
+                    placeholder="https://..."
+                    .value=${d.url_path ?? ""}
+                    @change=${(f) => h({
+        ...d,
+        action: "url",
+        url_path: f.target.value
+      })}
+                  />
+                ` : m}
+            ${u === "perform-action" || u === "call-service" ? p`
+                  <input
+                    type="text"
+                    placeholder="light.toggle"
+                    .value=${d.perform_action ?? d.service ?? ""}
+                    @change=${(f) => h({
+        ...d,
+        action: "perform-action",
+        perform_action: f.target.value
+      })}
+                  />
+                ` : m}
+          </div>
+          ${o ? p`<span class="helper">${o}</span>` : m}
+        </div>
+      `;
+    }
+    return p`
+      <div class="field">
+        <label for="f-${r}">${c}</label>
+        <input
+          id="f-${r}"
+          type="text"
+          .value=${String(l ?? "")}
+          @change=${(d) => h(d.target.value)}
+        />
+        ${o ? p`<span class="helper">${o}</span>` : m}
+      </div>
+    `;
+  }
+  render() {
+    const t = ps(
+      this.hass,
+      this._protectCameras
+    ), i = this.getSchema(this._config, t), s = this.getFormData(this._config);
+    return this._haFormReady ? p`
+        <ha-form
+          .hass=${this.hass}
+          .data=${s}
+          .schema=${i}
+          .computeLabel=${this.computeLabel}
+          .computeHelper=${this.computeHelper}
+          @value-changed=${this.handleHaFormValueChanged}
+        ></ha-form>
+      ` : p`
+      <div class="fallback-form">
+        <div class="preview-note">
+          Native Home Assistant &lt;ha-form&gt; preview fallback (uses HA form automatically inside Home Assistant).
+        </div>
+        ${i.map(
+      (a) => this.renderFallbackField(a, s, t)
+    )}
+      </div>
+    `;
+  }
+};
+ot.styles = L`
+    :host {
+      display: block;
+      color: var(--primary-text-color, inherit);
+      font-family: inherit;
+    }
+
+    ha-form {
+      display: block;
+    }
+
+    .fallback-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .fallback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    details.fallback-expand {
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25));
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--secondary-background-color, rgba(127, 127, 127, 0.05));
+    }
+
+    details.fallback-expand > summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    .fallback-expand-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .helper {
+      font-size: 11px;
+      color: var(--secondary-text-color, #6b7280);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.35));
+      background: var(--card-background-color, transparent);
+      color: inherit;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .bool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 0;
+      font-size: 13px;
+    }
+
+    .bool-row label {
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .action-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+    }
+
+    .preview-note {
+      font-size: 11px;
+      color: var(--secondary-text-color, #6b7280);
+      padding-bottom: 4px;
+    }
+  `;
+let F = ot;
+Ae([
+  v({ attribute: !1 })
+], F.prototype, "hass");
+Ae([
+  S()
+], F.prototype, "_config");
+Ae([
+  S()
+], F.prototype, "_haFormReady");
+Ae([
+  S()
+], F.prototype, "_protectCameras");
+var fs = Object.getOwnPropertyDescriptor, vs = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? fs(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = n(a) || a);
+  return a;
+};
+const bs = [
+  { value: "strip", label: "Strip (Horizontal Filmstrip)" },
+  { value: "list", label: "List (Vertical Drawer)" }
+], gs = {
+  mode: "View mode",
+  camera: "Camera",
+  cameras: "Cameras",
+  title: "Title (optional)",
+  show_video: "Show live / recorded viewer",
+  show_timeline: "Show timeline scrubber",
+  show_controls: "Show transport & filter bar",
+  show_events: "Show recent detections",
+  show_live_grid: "Show multi-camera live grid",
+  aspect_ratio: "Aspect ratio",
+  timeline_height: "Timeline height (px)",
+  timeline_collapsed: "Collapse timeline scrub bar by default",
+  detections_view: "Default detections layout",
+  group_overlapping_events: "Group overlapping detections in strip & list",
+  controls_visibility: "Controls visibility",
+  controls_style: "Active controls style",
+  idle_controls: "Idle controls (when auto-hidden)",
+  show_camera_name: "Show camera name overlay",
+  show_live_badge: "Show LIVE badge",
+  show_zoom_controls: "Show digital zoom button",
+  enable_zoom: "Enable pinch / double-tap zoom",
+  show_last_event: "Show last event badge",
+  default_zoom: "Default zoom",
+  playback_quality: "Playback quality",
+  visible_filters: "Visible detection filter chips",
+  sync_group: "Sync group (optional)",
+  tap_action: "Tap action",
+  hold_action: "Hold action",
+  double_tap_action: "Double-tap action"
+}, ys = {
+  camera: "Filtered to UniFi Protect cameras when available.",
+  cameras: "Select cameras for stacked lanes or quick switching.",
+  sync_group: "Cards sharing the same sync group stay synchronized (camera, playhead, filters, and events).",
+  tap_action: "Tip: Use Navigate with #popup-name to open a Bubble Card popup.",
+  controls_visibility: "Auto shows Active controls on hover/tap and reverts to Idle controls after inactivity."
+};
+let Tt = class extends F {
+  constructor() {
+    super("custom:unifi-protect-timeline-card");
+  }
+  getLabel(e) {
+    return gs[e] ?? e;
+  }
+  getHelper(e) {
+    return ys[e];
+  }
+  emitConfigValues(e) {
+    const t = { ...e };
+    (t.detections_view === "strip" || t.detections_view === "list") && (t.show_event_drawer = t.detections_view === "list"), typeof t.show_events == "boolean" && (t.show_filmstrip = t.show_events), super.emitConfigValues(t);
+  }
+  getFormData(e) {
+    const t = e.detections_view === "list" || !!e.show_event_drawer;
+    return {
+      mode: e.mode ?? "single",
+      camera: e.camera ?? "",
+      cameras: e.cameras ?? (e.camera ? [e.camera] : []),
+      title: e.title ?? "",
+      show_video: e.show_video ?? !0,
+      show_timeline: e.show_timeline ?? !0,
+      show_controls: e.show_controls ?? !0,
+      show_events: e.show_events ?? (e.show_filmstrip !== !1 || t),
+      show_live_grid: !!e.show_live_grid,
+      aspect_ratio: e.aspect_ratio ?? "16:9",
+      timeline_height: e.timeline_height ?? 150,
+      timeline_collapsed: !!e.timeline_collapsed,
+      detections_view: e.detections_view ?? (e.show_event_drawer ? "list" : "strip"),
+      group_overlapping_events: e.group_overlapping_events !== !1,
+      controls_visibility: e.controls_visibility ?? "auto",
+      controls_style: e.controls_style ?? "full",
+      idle_controls: e.idle_controls ?? "none",
+      show_camera_name: !!e.show_camera_name,
+      show_live_badge: e.show_live_badge ?? !0,
+      show_zoom_controls: e.show_zoom_controls ?? !0,
+      enable_zoom: e.enable_zoom ?? !0,
+      show_last_event: !!e.show_last_event,
+      default_zoom: e.default_zoom ?? "1h",
+      playback_quality: e.playback_quality ?? "auto",
+      visible_filters: e.visible_filters ?? G,
+      sync_group: e.sync_group ?? "",
+      tap_action: e.tap_action,
+      hold_action: e.hold_action,
+      double_tap_action: e.double_tap_action
+    };
+  }
+  getSchema(e, t) {
+    const i = e.mode ?? "single", s = e.controls_visibility ?? "auto", a = [
+      { name: "show_video", selector: { boolean: {} } },
+      { name: "show_timeline", selector: { boolean: {} } },
+      { name: "show_controls", selector: { boolean: {} } },
+      { name: "show_events", selector: { boolean: {} } },
+      ...i === "multi" ? [{ name: "show_live_grid", selector: { boolean: {} } }] : [],
+      {
+        name: "aspect_ratio",
+        selector: {
+          select: { mode: "dropdown", options: jt }
+        }
+      },
+      {
+        name: "timeline_height",
+        selector: {
+          number: {
+            min: 80,
+            max: 500,
+            step: 10,
+            mode: "slider",
+            unit_of_measurement: "px"
+          }
+        }
+      },
+      { name: "timeline_collapsed", selector: { boolean: {} } },
+      {
+        name: "detections_view",
+        selector: {
+          select: { mode: "dropdown", options: bs }
+        }
+      },
+      { name: "group_overlapping_events", selector: { boolean: {} } }
+    ], r = [
+      {
+        name: "controls_visibility",
+        selector: {
+          select: { mode: "dropdown", options: Zt }
+        }
+      },
+      {
+        name: "controls_style",
+        selector: {
+          select: { mode: "dropdown", options: Yt }
+        }
+      },
+      ...s === "auto" ? [
+        {
+          name: "idle_controls",
+          selector: {
+            select: { mode: "dropdown", options: qt }
+          }
+        }
+      ] : [],
+      { name: "show_camera_name", selector: { boolean: {} } },
+      { name: "show_live_badge", selector: { boolean: {} } },
+      { name: "show_zoom_controls", selector: { boolean: {} } },
+      { name: "enable_zoom", selector: { boolean: {} } },
+      { name: "show_last_event", selector: { boolean: {} } }
+    ];
+    return [
+      {
+        name: "mode",
+        selector: {
+          select: { mode: "dropdown", options: rt }
+        }
+      },
+      i === "single" ? {
+        name: "camera",
+        selector: H(t, !1)
+      } : {
+        name: "cameras",
+        selector: H(t, !0)
+      },
+      { name: "title", selector: { text: {} } },
+      {
+        type: "expandable",
+        title: "Sections & Layout",
+        icon: "mdi:view-dashboard-outline",
+        schema: a
+      },
+      {
+        type: "expandable",
+        title: "Viewer Overlays & Controls",
+        icon: "mdi:television-play",
+        schema: r
+      },
+      {
+        type: "expandable",
+        title: "Timeline & Playback",
+        icon: "mdi:timeline-clock-outline",
+        schema: [
+          {
+            type: "grid",
+            name: "",
+            schema: [
+              {
+                name: "default_zoom",
+                selector: {
+                  select: { mode: "dropdown", options: st }
+                }
+              },
+              {
+                name: "playback_quality",
+                selector: {
+                  select: { mode: "dropdown", options: at }
+                }
+              }
+            ]
+          },
+          {
+            name: "visible_filters",
+            selector: {
+              select: {
+                multiple: !0,
+                mode: "dropdown",
+                options: it
+              }
+            }
+          }
+        ]
+      },
+      {
+        type: "expandable",
+        title: "Interactions & Sync",
+        icon: "mdi:gesture-tap",
+        schema: [
+          { name: "sync_group", selector: { text: {} } },
+          { name: "tap_action", selector: { ui_action: {} } },
+          { name: "hold_action", selector: { ui_action: {} } },
+          { name: "double_tap_action", selector: { ui_action: {} } }
+        ]
+      }
+    ];
+  }
+};
+Tt = vs([
+  O("unifi-protect-timeline-card-editor")
+], Tt);
+var ws = Object.getOwnPropertyDescriptor, ze = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? ws(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = n(a) || a);
+  return a;
+};
+const _s = [
+  { value: "strip", label: "Strip (Horizontal Filmstrip)" },
+  { value: "list", label: "List (Vertical Drawer)" }
+], Ie = {
+  title: "Title (optional)",
+  camera: "Camera",
+  cameras: "Cameras",
+  mode: "View mode",
+  sync_group: "Sync group (optional)",
+  aspect_ratio: "Aspect ratio",
+  playback_quality: "Playback quality",
+  controls_visibility: "Controls visibility",
+  controls_style: "Active controls style",
+  idle_controls: "Idle controls (when auto-hidden)",
+  show_camera_name: "Show camera name overlay",
+  show_live_badge: "Show LIVE badge",
+  show_zoom_controls: "Show digital zoom button",
+  enable_zoom: "Enable pinch / double-tap zoom",
+  show_last_event: "Show last event badge",
+  show_live_grid: "Show multi-camera live grid",
+  default_zoom: "Default zoom",
+  timeline_height: "Timeline height (px)",
+  timeline_collapsed: "Collapse timeline scrub bar by default",
+  show_transport_dock: "Show 5-button transport dock",
+  show_filter_chips: "Show detection filter chips",
+  visible_filters: "Visible detection filter chips",
+  detections_view: "Default detections layout",
+  group_overlapping_events: "Group overlapping detections",
+  show_filters: "Show inline filter chips",
+  max_height: "Max list height (px, 0 = unlimited)",
+  max_events: "Max events shown (0 = unlimited)",
+  tap_action: "Tap action",
+  hold_action: "Hold action",
+  double_tap_action: "Double-tap action"
+}, Oe = {
+  camera: "Filtered to UniFi Protect cameras when available.",
+  sync_group: "Link this card with other UniFi Protect Timeline cards using the same group name.",
+  tap_action: "Use Navigate with #popup-name to open a Bubble Card popup directly."
+};
+let Ct = class extends F {
+  constructor() {
+    super("custom:unifi-protect-camera-card");
+  }
+  getLabel(e) {
+    return Ie[e] ?? e;
+  }
+  getHelper(e) {
+    return Oe[e];
+  }
+  getFormData(e) {
+    return {
+      camera: e.camera ?? "",
+      cameras: e.cameras ?? [],
+      aspect_ratio: e.aspect_ratio ?? "16:9",
+      tap_action: e.tap_action,
+      hold_action: e.hold_action,
+      double_tap_action: e.double_tap_action,
+      show_camera_name: !!e.show_camera_name,
+      show_live_badge: !!e.show_live_badge,
+      show_last_event: !!e.show_last_event,
+      controls_visibility: e.controls_visibility ?? "never",
+      controls_style: e.controls_style ?? "none",
+      idle_controls: e.idle_controls ?? "none",
+      enable_zoom: !!e.enable_zoom,
+      show_zoom_controls: !!e.show_zoom_controls,
+      show_live_grid: !!e.show_live_grid,
+      sync_group: e.sync_group ?? "",
+      playback_quality: e.playback_quality ?? "auto"
+    };
+  }
+  getSchema(e, t) {
+    const i = e.controls_visibility ?? "never";
+    return [
+      {
+        name: "camera",
+        selector: H(t, !1)
+      },
+      {
+        name: "aspect_ratio",
+        selector: {
+          select: { mode: "dropdown", options: jt }
+        }
+      },
+      {
+        type: "expandable",
+        title: "Interactions",
+        icon: "mdi:gesture-tap",
+        expanded: !0,
+        schema: [
+          { name: "tap_action", selector: { ui_action: {} } },
+          { name: "hold_action", selector: { ui_action: {} } },
+          { name: "double_tap_action", selector: { ui_action: {} } }
+        ]
+      },
+      {
+        type: "expandable",
+        title: "Overlays & Controls",
+        icon: "mdi:television-play",
+        schema: [
+          { name: "show_camera_name", selector: { boolean: {} } },
+          { name: "show_live_badge", selector: { boolean: {} } },
+          { name: "show_last_event", selector: { boolean: {} } },
+          {
+            name: "controls_visibility",
+            selector: {
+              select: { mode: "dropdown", options: Zt }
+            }
+          },
+          {
+            name: "controls_style",
+            selector: {
+              select: { mode: "dropdown", options: Yt }
+            }
+          },
+          ...i === "auto" ? [
+            {
+              name: "idle_controls",
+              selector: {
+                select: { mode: "dropdown", options: qt }
+              }
+            }
+          ] : [],
+          { name: "enable_zoom", selector: { boolean: {} } },
+          { name: "show_zoom_controls", selector: { boolean: {} } },
+          { name: "show_live_grid", selector: { boolean: {} } },
+          {
+            name: "cameras",
+            selector: H(t, !0)
+          }
+        ]
+      },
+      {
+        type: "expandable",
+        title: "Sync & Playback",
+        icon: "mdi:sync",
+        schema: [
+          { name: "sync_group", selector: { text: {} } },
+          {
+            name: "playback_quality",
+            selector: {
+              select: { mode: "dropdown", options: at }
+            }
+          }
+        ]
+      }
+    ];
+  }
+};
+Ct = ze([
+  O("unifi-protect-camera-card-editor")
+], Ct);
+let Et = class extends F {
+  constructor() {
+    super("custom:unifi-protect-scrubber-card");
+  }
+  getLabel(e) {
+    return Ie[e] ?? e;
+  }
+  getHelper(e) {
+    return Oe[e];
+  }
+  getFormData(e) {
+    return {
+      mode: e.mode ?? "single",
+      camera: e.camera ?? "",
+      cameras: e.cameras ?? (e.camera ? [e.camera] : []),
+      sync_group: e.sync_group ?? "",
+      title: e.title ?? "",
+      default_zoom: e.default_zoom ?? "1h",
+      timeline_height: e.timeline_height ?? 150,
+      timeline_collapsed: !!e.timeline_collapsed,
+      playback_quality: e.playback_quality ?? "auto"
+    };
+  }
+  getSchema(e, t) {
+    const i = e.mode ?? "single";
+    return [
+      {
+        name: "mode",
+        selector: {
+          select: { mode: "dropdown", options: rt }
+        }
+      },
+      i === "single" ? { name: "camera", selector: H(t, !1) } : { name: "cameras", selector: H(t, !0) },
+      { name: "sync_group", selector: { text: {} } },
+      {
+        type: "expandable",
+        title: "Timeline Options",
+        icon: "mdi:timeline-clock-outline",
+        schema: [
+          { name: "title", selector: { text: {} } },
+          {
+            name: "default_zoom",
+            selector: { select: { mode: "dropdown", options: st } }
+          },
+          {
+            name: "timeline_height",
+            selector: {
+              number: {
+                min: 80,
+                max: 500,
+                step: 10,
+                mode: "slider",
+                unit_of_measurement: "px"
+              }
+            }
+          },
+          { name: "timeline_collapsed", selector: { boolean: {} } },
+          {
+            name: "playback_quality",
+            selector: { select: { mode: "dropdown", options: at } }
+          }
+        ]
+      }
+    ];
+  }
+};
+Et = ze([
+  O("unifi-protect-scrubber-card-editor")
+], Et);
+let Pt = class extends F {
+  constructor() {
+    super("custom:unifi-protect-controls-card");
+  }
+  getLabel(e) {
+    return Ie[e] ?? e;
+  }
+  getHelper(e) {
+    return Oe[e];
+  }
+  getFormData(e) {
+    return {
+      sync_group: e.sync_group ?? "",
+      camera: e.camera ?? "",
+      cameras: e.cameras ?? [],
+      title: e.title ?? "",
+      show_transport_dock: e.show_transport_dock ?? !0,
+      show_filter_chips: e.show_filter_chips ?? !0,
+      visible_filters: e.visible_filters ?? G
+    };
+  }
+  getSchema(e, t) {
+    return [
+      { name: "sync_group", selector: { text: {} } },
+      { name: "camera", selector: H(t, !1) },
+      { name: "cameras", selector: H(t, !0) },
+      { name: "title", selector: { text: {} } },
+      {
+        type: "expandable",
+        title: "Visible Controls",
+        icon: "mdi:tune-variant",
+        schema: [
+          { name: "show_transport_dock", selector: { boolean: {} } },
+          { name: "show_filter_chips", selector: { boolean: {} } },
+          {
+            name: "visible_filters",
+            selector: {
+              select: {
+                multiple: !0,
+                mode: "dropdown",
+                options: it
+              }
+            }
+          }
+        ]
+      }
+    ];
+  }
+};
+Pt = ze([
+  O("unifi-protect-controls-card-editor")
+], Pt);
+let At = class extends F {
+  constructor() {
+    super("custom:unifi-protect-events-card");
+  }
+  getLabel(e) {
+    return Ie[e] ?? e;
+  }
+  getHelper(e) {
+    return e === "tap_action" ? "Optional action executed after selecting an event (e.g., navigate to a Bubble Card #popup)." : Oe[e];
+  }
+  getFormData(e) {
+    return {
+      camera: e.camera ?? "",
+      cameras: e.cameras ?? [],
+      sync_group: e.sync_group ?? "",
+      title: e.title ?? "",
+      mode: e.mode ?? "single",
+      detections_view: e.detections_view ?? "strip",
+      group_overlapping_events: e.group_overlapping_events !== !1,
+      default_zoom: e.default_zoom ?? "6h",
+      max_height: e.max_height ?? 360,
+      max_events: e.max_events ?? 0,
+      show_filters: e.show_filters ?? !0,
+      visible_filters: e.visible_filters ?? G,
+      tap_action: e.tap_action
+    };
+  }
+  getSchema(e, t) {
+    return [
+      { name: "camera", selector: H(t, !1) },
+      { name: "cameras", selector: H(t, !0) },
+      { name: "sync_group", selector: { text: {} } },
+      { name: "title", selector: { text: {} } },
+      {
+        type: "expandable",
+        title: "Display & Filters",
+        icon: "mdi:format-list-bulleted",
+        schema: [
+          {
+            name: "mode",
+            selector: {
+              select: { mode: "dropdown", options: rt }
+            }
+          },
+          {
+            name: "detections_view",
+            selector: {
+              select: { mode: "dropdown", options: _s }
+            }
+          },
+          { name: "group_overlapping_events", selector: { boolean: {} } },
+          {
+            name: "default_zoom",
+            selector: { select: { mode: "dropdown", options: st } }
+          },
+          {
+            name: "max_height",
+            selector: {
+              number: {
+                min: 0,
+                max: 1200,
+                step: 20,
+                mode: "box",
+                unit_of_measurement: "px"
+              }
+            }
+          },
+          {
+            name: "max_events",
+            selector: {
+              number: { min: 0, max: 500, step: 5, mode: "box" }
+            }
+          },
+          { name: "show_filters", selector: { boolean: {} } },
+          {
+            name: "visible_filters",
+            selector: {
+              select: {
+                multiple: !0,
+                mode: "dropdown",
+                options: it
+              }
+            }
+          }
+        ]
+      },
+      {
+        type: "expandable",
+        title: "Interactions",
+        icon: "mdi:gesture-tap",
+        schema: [{ name: "tap_action", selector: { ui_action: {} } }]
+      }
+    ];
+  }
+};
+At = ze([
+  O("unifi-protect-events-card-editor")
+], At);
+var xs = Object.defineProperty, $s = Object.getOwnPropertyDescriptor, nt = (e, t, i, s) => {
+  for (var a = s > 1 ? void 0 : s ? $s(t, i) : t, r = e.length - 1, n; r >= 0; r--)
+    (n = e[r]) && (a = (s ? n(t, i, a) : n(a)) || a);
+  return s && a && xs(t, i, a), a;
+};
+let ye = class extends I {
+  constructor() {
+    super(), this.config = {
       type: "custom:unifi-protect-timeline-card"
-    }, this.dataMode = "enhanced", this.cameras = [], this.activeCameraId = "", this.events = [], this.activeFilters = ["all"], this.drawerOpen = !1, this.timelineCollapsed = !1, this.isLive = !0, this.playing = !0, this.activeEventId = null, this.nowMs = Date.now(), this.spanMs = D["1h"], this.viewStart = Date.now() - D["1h"] / 2, this.viewEnd = Date.now() + D["1h"] / 2, this.playheadMs = Date.now(), this.activeZoom = "1h", this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.activeChannel = 0, this.loadingChunk = !1, this.footageGap = !1, this.initializing = !1, this.isScrubbing = !1, this.seekSeq = 0, this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0, this.dataSource = null, this.initializedHassRef = null, this.prefetchedChunk = null, this.prefetchingStartMs = null, this.lastEventFetchKey = "", this.lastScrubTrackKey = "", this.loadPlaybackSeq = 0, this.scrubTrackSeq = 0;
+    }, this.subscriberId = `upt_main_${Math.random().toString(36).slice(2)}`, this.session = null, this.unsubscribe = null, this.gestureHandler = new Ut(
+      (e) => {
+        var i, s;
+        const t = ((s = (i = this.session) == null ? void 0 : i.getActiveCamera()) == null ? void 0 : s.entity_id) ?? this.config.camera;
+        Ke(this, t ?? void 0, e, {
+          tap_action: this.config.tap_action,
+          hold_action: this.config.hold_action,
+          double_tap_action: this.config.double_tap_action
+        });
+      },
+      () => ({
+        tap_action: this.config.tap_action,
+        hold_action: this.config.hold_action,
+        double_tap_action: this.config.double_tap_action
+      })
+    );
   }
   static getConfigElement() {
     return document.createElement("unifi-protect-timeline-card-editor");
   }
-  static getStubConfig(t) {
+  static getStubConfig(e) {
     return {
       type: "custom:unifi-protect-timeline-card",
-      camera: Object.keys((t == null ? void 0 : t.states) ?? {}).find(
-        (i) => i.startsWith("camera.")
-      ) ?? "",
+      camera: Pe(e),
       mode: "single",
       default_zoom: "1h",
       playback_quality: "auto",
@@ -6033,11 +8868,21 @@ let k = class extends I {
       show_event_drawer: !1,
       group_overlapping_events: !0,
       timeline_collapsed: !1,
-      timeline_height: 150
+      timeline_height: 150,
+      controls_visibility: "auto",
+      controls_style: "full",
+      idle_controls: "none",
+      show_camera_name: !1,
+      show_live_badge: !0,
+      show_zoom_controls: !0,
+      enable_zoom: !0,
+      show_last_event: !1,
+      aspect_ratio: "16:9"
     };
   }
-  setConfig(t) {
-    const e = t.default_zoom ?? "1h", i = D[e] ?? D["1h"], a = Date.now();
+  setConfig(e) {
+    var s, a;
+    const t = ((s = this.config.sync_group) == null ? void 0 : s.trim()) ?? "", i = ((a = e.sync_group) == null ? void 0 : a.trim()) ?? "";
     this.config = {
       mode: "single",
       default_zoom: "1h",
@@ -6047,12 +8892,21 @@ let k = class extends I {
       group_overlapping_events: !0,
       timeline_collapsed: !1,
       timeline_height: 150,
-      ...t
-    }, this.activeZoom = e, this.spanMs = i, this.drawerOpen = t.detections_view ? t.detections_view === "list" : !!t.show_event_drawer, this.timelineCollapsed = !!t.timeline_collapsed, this.nowMs = a, this.playheadMs = a, this.playing = !0, this.syncCenteredWindow(a), this.initializedHassRef = null, this.hass && this.initDataSource();
+      controls_visibility: "auto",
+      controls_style: "full",
+      idle_controls: "none",
+      show_live_badge: !0,
+      show_zoom_controls: !0,
+      enable_zoom: !0,
+      aspect_ratio: "16:9",
+      ...e
+    }, this.session && t !== i && this.detachSession(), this.syncSessionAttachment();
   }
   getCardSize() {
-    let t = this.drawerOpen ? 9 : this.config.show_filmstrip === !1 ? 6 : 8;
-    return this.timelineCollapsed && (t -= 2), Math.max(4, t);
+    var i, s;
+    const e = Ne(this.config);
+    let t = 0;
+    return e.includes("video") && (t += 3), e.includes("timeline") && (t += (i = this.session) != null && i.state.timelineCollapsed ? 1 : 2), e.includes("controls") && (t += 1), e.includes("events") && (t += (s = this.session) != null && s.state.drawerOpen ? 3 : 2), Math.max(2, t);
   }
   getGridOptions() {
     return {
@@ -6062,502 +8916,317 @@ let k = class extends I {
     };
   }
   connectedCallback() {
-    super.connectedCallback(), this.tickTimer = window.setInterval(() => this.handleClockTick(), 2e3), this.hass && !this.dataSource && this.initDataSource();
+    super.connectedCallback(), this.syncSessionAttachment();
   }
   disconnectedCallback() {
-    super.disconnectedCallback(), this.tickTimer && window.clearInterval(this.tickTimer), this.eventFetchTimer && window.clearTimeout(this.eventFetchTimer), this.scrubTrackTimer && window.clearTimeout(this.scrubTrackTimer);
+    super.disconnectedCallback(), this.detachSession(), this.gestureHandler.destroy();
   }
-  updated(t) {
-    t.has("hass") && this.hass && this.hass !== this.initializedHassRef && (!this.dataSource || this.initializedHassRef === null) && this.initDataSource();
-  }
-  syncCenteredWindow(t) {
-    const e = Be(t, this.spanMs);
-    this.viewStart = e.start, this.viewEnd = e.end;
+  updated(e) {
+    e.has("hass") && this.hass && this.syncSessionAttachment();
   }
   getConfiguredEntityIds() {
-    const t = [];
-    this.config.camera && t.push(this.config.camera);
-    for (const e of this.config.cameras ?? [])
-      e && !t.includes(e) && t.push(e);
-    return t;
+    const e = [];
+    this.config.camera && e.push(this.config.camera);
+    for (const t of this.config.cameras ?? [])
+      t && !e.includes(t) && e.push(t);
+    return e;
   }
-  async initDataSource() {
-    if (!(!this.hass || this.initializing)) {
-      this.initializing = !0, this.initializedHassRef = this.hass;
-      try {
-        const { source: t, cameras: e } = await hi(
-          this.hass,
-          this.getConfiguredEntityIds()
-        );
-        this.dataSource = t, this.dataMode = t.mode, this.cameras = e, e.length > 0 && !e.some((i) => i.camera_id === this.activeCameraId) && (this.activeCameraId = e[0].camera_id), await this.fetchEventsImmediate(), this.scheduleScrubTrackFetch(250);
-      } finally {
-        this.initializing = !1;
-      }
+  getSessionOptions() {
+    const e = Ne(this.config), t = e.includes("timeline") || e.includes("events") || e.includes("controls") || !!this.config.show_last_event, i = e.includes("timeline") || e.includes("video"), s = this.config.detections_view ? this.config.detections_view === "list" : !!this.config.show_event_drawer;
+    return {
+      hass: this.hass,
+      entityIds: this.getConfiguredEntityIds(),
+      mode: this.config.mode ?? "single",
+      defaultZoom: this.config.default_zoom,
+      playbackQuality: this.config.playback_quality ?? "auto",
+      drawerOpen: s,
+      timelineCollapsed: !!this.config.timeline_collapsed,
+      needsEvents: t,
+      needsDataSource: !0,
+      needsScrubTrack: i
+    };
+  }
+  syncSessionAttachment() {
+    this.isConnected && (this.session ? this.session.updateSubscriber(this.subscriberId, this.getSessionOptions()) : (this.session = _e(this.config.sync_group), this.unsubscribe = this.session.attachSubscriber(
+      this.subscriberId,
+      this.getSessionOptions(),
+      () => this.requestUpdate()
+    )));
+  }
+  detachSession() {
+    var e;
+    (e = this.unsubscribe) == null || e.call(this), this.unsubscribe = null, this.session = null;
+  }
+  renderSection(e) {
+    var r, n, c;
+    const t = (r = this.session) == null ? void 0 : r.state, i = (n = this.session) == null ? void 0 : n.getActiveCamera(), s = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : G, a = this.session ? this.session.getDisplayEvents(this.config.group_overlapping_events !== !1) : [];
+    if (e === "video") {
+      const o = D(this.config.tap_action) || D(this.config.hold_action) || D(this.config.double_tap_action), l = this.config.show_last_event ? ((c = this.session) == null ? void 0 : c.getLatestEvent(i == null ? void 0 : i.camera_id)) ?? null : null, h = this.session ? this.session.getActiveEventThumb(this.hass, a) : null;
+      return p`
+        <div
+          class="video-tap-surface ${o ? "clickable" : ""}"
+          @pointerdown=${this.gestureHandler.handlePointerDown}
+          @pointermove=${this.gestureHandler.handlePointerMove}
+          @pointerup=${this.gestureHandler.handlePointerUp}
+          @pointercancel=${this.gestureHandler.handlePointerCancel}
+        >
+          <upt-video-player
+            .hass=${this.hass}
+            .camera=${i}
+            .cameras=${(t == null ? void 0 : t.cameras) ?? []}
+            .cardTitle=${this.config.title ?? ""}
+            .isLive=${(t == null ? void 0 : t.isLive) ?? !0}
+            .playing=${(t == null ? void 0 : t.playing) ?? !0}
+            .showLiveGrid=${!!((this.config.mode ?? (t == null ? void 0 : t.mode)) === "multi" && this.config.show_live_grid)}
+            .playheadMs=${(t == null ? void 0 : t.playheadMs) ?? Date.now()}
+            .playbackUrl=${(t == null ? void 0 : t.playbackUrl) ?? null}
+            .downloadUrl=${(t == null ? void 0 : t.downloadUrl) ?? null}
+            .previewThumbnailUrl=${h}
+            .chunkStartMs=${(t == null ? void 0 : t.chunkStartMs) ?? 0}
+            .chunkEndMs=${(t == null ? void 0 : t.chunkEndMs) ?? 0}
+            .loadingChunk=${(t == null ? void 0 : t.loadingChunk) ?? !1}
+            .footageGap=${(t == null ? void 0 : t.footageGap) ?? !1}
+            .isScrubbing=${(t == null ? void 0 : t.isScrubbing) ?? !1}
+            .seekSeq=${(t == null ? void 0 : t.seekSeq) ?? 0}
+            .scrubTrackUrl=${(t == null ? void 0 : t.scrubTrackUrl) ?? null}
+            .scrubTrackStartMs=${(t == null ? void 0 : t.scrubTrackStartMs) ?? 0}
+            .scrubTrackEndMs=${(t == null ? void 0 : t.scrubTrackEndMs) ?? 0}
+            .dataMode=${(t == null ? void 0 : t.dataMode) ?? "enhanced"}
+            .activeChannel=${(t == null ? void 0 : t.activeChannel) ?? 0}
+            .activeCameraId=${(i == null ? void 0 : i.camera_id) ?? ""}
+            .mode=${this.config.mode ?? (t == null ? void 0 : t.mode) ?? "single"}
+            .events=${(t == null ? void 0 : t.events) ?? []}
+            .activeFilters=${(t == null ? void 0 : t.activeFilters) ?? ["all"]}
+            .activeEventId=${(t == null ? void 0 : t.activeEventId) ?? null}
+            .viewStart=${(t == null ? void 0 : t.viewStart) ?? Date.now() - 18e5}
+            .viewEnd=${(t == null ? void 0 : t.viewEnd) ?? Date.now() + 18e5}
+            .nowMs=${(t == null ? void 0 : t.nowMs) ?? Date.now()}
+            .activeZoom=${(t == null ? void 0 : t.activeZoom) ?? "1h"}
+            .controlsVisibility=${this.config.controls_visibility ?? "auto"}
+            .controlsStyle=${this.config.controls_style ?? "full"}
+            .idleControls=${this.config.idle_controls ?? "none"}
+            .showCameraName=${!!this.config.show_camera_name}
+            .showLiveBadge=${this.config.show_live_badge ?? !0}
+            .showZoomControls=${this.config.show_zoom_controls ?? !0}
+            .enableZoom=${this.config.enable_zoom ?? !0}
+            .showLastEvent=${!!this.config.show_last_event}
+            .lastEvent=${l}
+            .aspectRatio=${this.config.aspect_ratio ?? "16:9"}
+            .interactiveTap=${o}
+            @return-to-live=${() => {
+        var d;
+        return (d = this.session) == null ? void 0 : d.returnToLive();
+      }}
+            @toggle-play-pause=${() => {
+        var d;
+        return (d = this.session) == null ? void 0 : d.togglePlayPause();
+      }}
+            @skip-seconds=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.skipSeconds(d.detail.deltaSeconds);
+      }}
+            @step-event=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.stepEvent(d.detail.direction);
+      }}
+            @zoom-change=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.zoom(d.detail.targetSpanMs);
+      }}
+            @select-zoom=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.zoom(V[d.detail.preset]);
+      }}
+            @step-zoom=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.stepZoom(d.detail.direction);
+      }}
+            @scrub-move=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.scrubMove(d.detail.playheadMs);
+      }}
+            @scrub-end=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.scrubEnd(d.detail.playheadMs);
+      }}
+            @seek-time=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.seekTime(d.detail.playheadMs, d.detail.cameraId);
+      }}
+            @select-event=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.selectEvent(d.detail.event);
+      }}
+            @select-camera=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.selectCamera(d.detail.cameraId);
+      }}
+            @playback-progress=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.reportPlaybackProgress(d.detail.playheadMs);
+      }}
+            @chunk-ended=${(d) => {
+        var u;
+        return (u = this.session) == null ? void 0 : u.reportChunkEnded(d.detail.chunkEndMs);
+      }}
+            @video-error=${() => {
+        var d;
+        return (d = this.session) == null ? void 0 : d.reportVideoError();
+      }}
+          ></upt-video-player>
+        </div>
+      `;
     }
-  }
-  getActiveCamera() {
-    return this.cameras.find((t) => t.camera_id === this.activeCameraId) ?? this.cameras[0];
-  }
-  handleClockTick() {
-    const t = Date.now();
-    this.nowMs = t, this.isLive && (this.playheadMs = t, this.syncCenteredWindow(t), this.dataMode === "enhanced" && this.scrubTrackEndMs > 0 && t - this.scrubTrackEndMs > 9e4 && this.scheduleScrubTrackFetch(0));
-  }
-  resetScrubTrack() {
-    this.scrubTrackTimer && (window.clearTimeout(this.scrubTrackTimer), this.scrubTrackTimer = void 0), this.scrubTrackSeq += 1, this.lastScrubTrackKey = "", this.scrubTrackUrl = null, this.scrubTrackStartMs = 0, this.scrubTrackEndMs = 0;
-  }
-  scheduleScrubTrackFetch(t = 500) {
-    this.dataMode === "enhanced" && (this.scrubTrackTimer && window.clearTimeout(this.scrubTrackTimer), this.scrubTrackTimer = window.setTimeout(() => {
-      this.scrubTrackTimer = void 0, this.fetchScrubTrackImmediate();
-    }, t));
-  }
-  async fetchScrubTrackImmediate() {
-    if (this.dataMode !== "enhanced" || !this.dataSource) return;
-    const t = this.getActiveCamera();
-    if (!t) return;
-    const e = Date.now(), i = Qe(this.viewStart, this.viewEnd, e);
-    if (!i) return;
-    const a = t.scrub_channel ?? t.high_channel ?? 0, s = `${t.camera_id}:${i.start}:${i.end}:${a}:${i.fps}`;
-    if (s === this.lastScrubTrackKey) return;
-    this.lastScrubTrackKey = s;
-    const r = ++this.scrubTrackSeq;
-    try {
-      const n = await this.dataSource.getVideoUrl(
-        t,
-        i.start,
-        i.end,
-        a,
-        void 0,
-        i.fps
-      );
-      if (r !== this.scrubTrackSeq || t.camera_id !== this.activeCameraId)
-        return;
-      n && n.url ? (this.scrubTrackUrl = n.url, this.scrubTrackStartMs = n.start, this.scrubTrackEndMs = n.end) : this.lastScrubTrackKey = "";
-    } catch {
-      r === this.scrubTrackSeq && (this.lastScrubTrackKey = "");
-    }
-  }
-  scheduleEventFetch() {
-    this.eventFetchTimer && window.clearTimeout(this.eventFetchTimer), this.eventFetchTimer = window.setTimeout(() => {
-      this.fetchEventsImmediate();
-    }, 220);
-  }
-  async fetchEventsImmediate() {
-    var o;
-    if (!this.dataSource || this.cameras.length === 0) return;
-    const t = this.config.mode === "multi" ? this.cameras.map((c) => c.camera_id) : [((o = this.getActiveCamera()) == null ? void 0 : o.camera_id) ?? this.cameras[0].camera_id], e = this.viewEnd - this.viewStart, i = Math.min(
-      7200 * 1e3,
-      Math.max(1800 * 1e3, Math.round(e * 0.5))
-    ), a = Math.max(0, Math.round(this.viewStart - i)), s = Math.round(Math.min(this.nowMs, this.viewEnd + i)), r = `${t.join(",")}:${Math.floor(a / 3e4)}:${Math.floor(
-      s / 3e4
-    )}`;
-    if (r === this.lastEventFetchKey) return;
-    this.lastEventFetchKey = r;
-    const n = await this.dataSource.getEvents(t, a, s);
-    this.events = Dt(n);
-  }
-  async loadPlaybackAt(t, e, i) {
-    const a = this.getActiveCamera();
-    if (!this.dataSource || !a) return;
-    const s = Date.now();
-    if (this.nowMs = s, L(t, s)) {
-      this.returnToLive();
-      return;
-    }
-    const r = this.config.playback_quality ?? "auto", n = Gt(e, r, a);
-    if (this.dataMode === "enhanced" && !this.isLive && this.playbackUrl && this.activeChannel === n && ut(t, this.chunkStartMs, this.chunkEndMs)) {
-      this.playing = !0, this.playheadMs = t, this.activeEventId = (i == null ? void 0 : i.id) ?? null, this.syncCenteredWindow(t), this.footageGap = !1, this.loadingChunk = !1, this.seekSeq += 1, this.maybePrefetchNext(t);
-      return;
-    }
-    if (this.dataMode === "enhanced" && this.prefetchedChunk && this.prefetchedChunk.channel === n && ut(
-      t,
-      this.prefetchedChunk.start,
-      this.prefetchedChunk.end
-    )) {
-      const d = this.prefetchedChunk;
-      this.prefetchedChunk = null, this.isLive = !1, this.playing = !0, this.playheadMs = t, this.activeEventId = (i == null ? void 0 : i.id) ?? null, this.syncCenteredWindow(t), this.playbackUrl = d.url, this.downloadUrl = d.download_url, this.chunkStartMs = d.start, this.chunkEndMs = d.end, this.activeChannel = d.channel, this.footageGap = !1, this.loadingChunk = !1, this.maybePrefetchNext(t);
-      return;
-    }
-    const o = Xt(t, s, Xe);
-    if (!o) {
-      this.returnToLive();
-      return;
-    }
-    const c = ++this.loadPlaybackSeq;
-    this.isLive = !1, this.playing = !0, this.playheadMs = t, this.activeEventId = (i == null ? void 0 : i.id) ?? null, this.syncCenteredWindow(t), this.activeChannel = n, this.loadingChunk = !0, this.footageGap = !1, this.prefetchedChunk = null, this.prefetchingStartMs = null;
-    try {
-      const d = await this.dataSource.getVideoUrl(
-        a,
-        o.start,
-        o.end,
-        n,
-        i
-      );
-      if (c !== this.loadPlaybackSeq || this.isLive)
-        return;
-      if (!d || !d.url) {
-        this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.footageGap = !0;
-        return;
-      }
-      this.playbackUrl = d.url, this.downloadUrl = d.download_url, this.chunkStartMs = d.start, this.chunkEndMs = d.end, this.activeChannel = d.channel, this.footageGap = !1;
-    } catch {
-      if (c !== this.loadPlaybackSeq || this.isLive)
-        return;
-      this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.footageGap = !0;
-    } finally {
-      c === this.loadPlaybackSeq && (this.loadingChunk = !1);
-    }
-  }
-  async maybePrefetchNext(t) {
-    const e = this.getActiveCamera();
-    if (!this.dataSource || !e || !this.chunkEndMs || !ti(t, this.chunkEndMs, Date.now()) || this.prefetchedChunk && this.prefetchedChunk.start === this.chunkEndMs || this.prefetchingStartMs === this.chunkEndMs) return;
-    const i = Xt(
-      this.chunkEndMs,
-      Date.now(),
-      re
-    );
-    if (!i) return;
-    this.prefetchingStartMs = i.start;
-    const a = Gt(
-      "play",
-      this.config.playback_quality ?? "auto",
-      e
-    );
-    try {
-      const s = await this.dataSource.getVideoUrl(
-        e,
-        i.start,
-        i.end,
-        a
-      );
-      s && s.url && (this.prefetchedChunk = s);
-    } catch {
-    } finally {
-      this.prefetchingStartMs = null;
-    }
-  }
-  returnToLive() {
-    const t = Date.now();
-    this.loadPlaybackSeq += 1, this.nowMs = t, this.isLive = !0, this.isScrubbing = !1, this.playing = !0, this.activeEventId = null, this.playheadMs = t, this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.footageGap = !1, this.loadingChunk = !1, this.prefetchedChunk = null, this.syncCenteredWindow(t), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(300);
-  }
-  handleSelectCamera(t) {
-    !t || t === this.activeCameraId || (this.activeCameraId = t, this.activeEventId = null, this.isScrubbing = !1, this.lastEventFetchKey = "", this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.prefetchedChunk = null, this.resetScrubTrack(), this.fetchEventsImmediate(), this.scheduleScrubTrackFetch(200), this.isLive || this.loadPlaybackAt(this.playheadMs, "play"));
-  }
-  handleZoomChange(t) {
-    const e = Math.max(
-      Y,
-      Math.min(at, t)
-    );
-    this.spanMs = e, this.syncCenteredWindow(this.isLive ? this.nowMs : this.playheadMs), this.activeZoom = zt.find(
-      (i) => Math.abs(D[i] - e) < 2e3
-    ) ?? null, this.scheduleEventFetch(), this.scheduleScrubTrackFetch(550);
-  }
-  handleScrubMove(t) {
-    const e = Math.min(this.nowMs, Math.max(0, t));
-    this.isScrubbing = !0, this.isLive = !1, this.activeEventId = null, this.footageGap = !1, this.playheadMs = e, this.syncCenteredWindow(e), this.scheduleEventFetch(), this.dataMode === "enhanced" && (this.playbackUrl && ut(e, this.chunkStartMs, this.chunkEndMs) ? this.seekSeq += 1 : (!this.scrubTrackUrl || e < this.scrubTrackStartMs || e > this.scrubTrackEndMs) && this.scheduleScrubTrackFetch(450));
-  }
-  handleScrubEnd(t) {
-    this.isScrubbing = !1;
-    const e = Date.now();
-    this.nowMs = e;
-    const i = Math.min(e, Math.max(0, t));
-    if (L(i, e)) {
-      this.returnToLive();
-      return;
-    }
-    this.scheduleScrubTrackFetch(300), this.loadPlaybackAt(i, "play");
-  }
-  handleSeekTime(t, e) {
-    this.isScrubbing = !1, e && e !== this.activeCameraId && (this.activeCameraId = e, this.lastEventFetchKey = "", this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.prefetchedChunk = null, this.resetScrubTrack());
-    const i = Math.min(Date.now(), Math.max(0, t));
-    if (L(i, Date.now())) {
-      this.returnToLive();
-      return;
-    }
-    this.playheadMs = i, this.syncCenteredWindow(i), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(450), this.loadPlaybackAt(i, "play");
-  }
-  handleSelectEvent(t) {
-    this.isScrubbing = !1, t.camera_id && t.camera_id !== this.activeCameraId && (this.activeCameraId = t.camera_id, this.lastEventFetchKey = "", this.playbackUrl = null, this.downloadUrl = null, this.chunkStartMs = 0, this.chunkEndMs = 0, this.prefetchedChunk = null, this.resetScrubTrack()), this.activeEventId = t.id, this.playheadMs = t.start, this.syncCenteredWindow(t.start), this.scheduleEventFetch(), this.scheduleScrubTrackFetch(450), this.loadPlaybackAt(t.start, "play", t);
-  }
-  handleStepEvent(t) {
-    const e = this.getActiveCamera(), i = this.config.mode === "multi" || !e ? this.events : this.events.filter((s) => s.camera_id === e.camera_id), a = Le(
-      i,
-      this.isLive ? this.nowMs : this.playheadMs,
-      t,
-      this.activeFilters
-    );
-    a && this.handleSelectEvent(a);
-  }
-  handleSkipSeconds(t) {
-    this.isScrubbing = !1;
-    const e = this.isLive ? this.nowMs : this.playheadMs, i = Math.min(Date.now(), Math.max(0, e + t * 1e3));
-    if (L(i, Date.now())) {
-      this.returnToLive();
-      return;
-    }
-    this.playheadMs = i, this.syncCenteredWindow(i), this.scheduleEventFetch(), this.loadPlaybackAt(i, "play");
-  }
-  handleTogglePlayPause() {
-    if (this.isLive) {
-      this.handleSkipSeconds(-10);
-      return;
-    }
-    this.playing = !this.playing;
-  }
-  handleChunkEnded(t) {
-    const e = Date.now();
-    if (L(t, e)) {
-      this.returnToLive();
-      return;
-    }
-    if (this.prefetchedChunk && this.prefetchedChunk.start === t) {
-      const i = this.prefetchedChunk;
-      this.prefetchedChunk = null, this.playbackUrl = i.url, this.downloadUrl = i.download_url, this.chunkStartMs = i.start, this.chunkEndMs = i.end, this.playheadMs = i.start, this.syncCenteredWindow(i.start), this.activeChannel = i.channel;
-      return;
-    }
-    this.loadPlaybackAt(t, "play");
+    return e === "timeline" ? p`
+        <upt-timeline-canvas
+          .cameras=${(t == null ? void 0 : t.cameras) ?? []}
+          .activeCameraId=${(i == null ? void 0 : i.camera_id) ?? ""}
+          .mode=${this.config.mode ?? (t == null ? void 0 : t.mode) ?? "single"}
+          .events=${(t == null ? void 0 : t.events) ?? []}
+          .activeFilters=${(t == null ? void 0 : t.activeFilters) ?? ["all"]}
+          .activeEventId=${(t == null ? void 0 : t.activeEventId) ?? null}
+          .viewStart=${(t == null ? void 0 : t.viewStart) ?? Date.now() - 18e5}
+          .viewEnd=${(t == null ? void 0 : t.viewEnd) ?? Date.now() + 18e5}
+          .playheadMs=${(t == null ? void 0 : t.playheadMs) ?? Date.now()}
+          .nowMs=${(t == null ? void 0 : t.nowMs) ?? Date.now()}
+          .isLive=${(t == null ? void 0 : t.isLive) ?? !0}
+          .activeZoom=${(t == null ? void 0 : t.activeZoom) ?? "1h"}
+          .heightPx=${this.config.timeline_height ?? 150}
+          .dataMode=${(t == null ? void 0 : t.dataMode) ?? "enhanced"}
+          .collapsed=${(t == null ? void 0 : t.timelineCollapsed) ?? !1}
+          @toggle-collapse=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.toggleTimelineCollapsed();
+    }}
+          @zoom-change=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.zoom(o.detail.targetSpanMs);
+    }}
+          @select-zoom=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.zoom(V[o.detail.preset]);
+    }}
+          @step-zoom=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.stepZoom(o.detail.direction);
+    }}
+          @jump-to-time=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.timeMs);
+    }}
+          @return-to-live=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.returnToLive();
+    }}
+          @scrub-move=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.scrubMove(o.detail.playheadMs);
+    }}
+          @scrub-end=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.scrubEnd(o.detail.playheadMs);
+    }}
+          @seek-time=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.seekTime(o.detail.playheadMs, o.detail.cameraId);
+    }}
+          @select-event=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+    }}
+        ></upt-timeline-canvas>
+      ` : e === "controls" ? p`
+        <upt-controls-bar
+          .isLive=${(t == null ? void 0 : t.isLive) ?? !0}
+          .playing=${(t == null ? void 0 : t.playing) ?? !0}
+          .visibleFilters=${s}
+          .activeFilters=${(t == null ? void 0 : t.activeFilters) ?? ["all"]}
+          @skip-seconds=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.skipSeconds(o.detail.deltaSeconds);
+    }}
+          @toggle-play-pause=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.togglePlayPause();
+    }}
+          @filters-change=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.setFilters(o.detail.filters);
+    }}
+          @step-event=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.stepEvent(o.detail.direction);
+    }}
+        ></upt-controls-bar>
+      ` : e === "events" ? p`
+        <upt-event-drawer
+          .visible=${!0}
+          .listExpanded=${(t == null ? void 0 : t.drawerOpen) ?? !1}
+          .events=${a}
+          .cameras=${(t == null ? void 0 : t.cameras) ?? []}
+          .showCameraName=${(this.config.mode ?? (t == null ? void 0 : t.mode)) === "multi"}
+          .activeEventId=${(t == null ? void 0 : t.activeEventId) ?? null}
+          @select-event=${(o) => {
+      var l;
+      return (l = this.session) == null ? void 0 : l.selectEvent(o.detail.event);
+    }}
+          @toggle-drawer=${() => {
+      var o;
+      return (o = this.session) == null ? void 0 : o.toggleDrawer();
+    }}
+        ></upt-event-drawer>
+      ` : m;
   }
   render() {
-    var d, l, u, g, x, M;
-    const t = this.getActiveCamera(), e = this.config.visible_filters && this.config.visible_filters.length > 0 ? this.config.visible_filters : W, i = It(this.events, this.activeFilters), a = Math.min(this.viewEnd, this.nowMs), s = i.filter(
-      (h) => h.end >= this.viewStart && h.start <= a
-    ), r = s.length > 0 ? s : i, n = this.config.group_overlapping_events !== !1 ? De(r) : r, o = this.config.show_filmstrip !== !1 || this.drawerOpen, c = (this.activeEventId ? ((d = this.events.find((h) => h.id === this.activeEventId)) == null ? void 0 : d.thumbnail_url) ?? ((l = n.find((h) => h.id === this.activeEventId)) == null ? void 0 : l.thumbnail_url) : null) ?? (t != null && t.entity_id ? (M = (x = (g = (u = this.hass) == null ? void 0 : u.states) == null ? void 0 : g[t.entity_id]) == null ? void 0 : x.attributes) == null ? void 0 : M.entity_picture : void 0) ?? null;
+    var i;
+    const e = (i = this.session) == null ? void 0 : i.state, t = Ne(this.config);
     return p`
       <ha-card class="card-shell">
-        ${this.dataMode === "basic" ? p`
+        ${(e == null ? void 0 : e.dataMode) === "basic" ? p`
               <div class="basic-notice">
                 <span class="basic-notice-left">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d=${w.alertCircle}></path>
+                    <path d=${x.alertCircle}></path>
                   </svg>
                   <span>Basic Mode — event clips only</span>
                 </span>
               </div>
-            ` : v}
-
-        <upt-video-player
-          .hass=${this.hass}
-          .camera=${t}
-          .cameras=${this.cameras}
-          .cardTitle=${this.config.title ?? ""}
-          .isLive=${this.isLive}
-          .playing=${this.playing}
-          .showLiveGrid=${!!(this.config.mode === "multi" && this.config.show_live_grid)}
-          .playheadMs=${this.playheadMs}
-          .playbackUrl=${this.playbackUrl}
-          .downloadUrl=${this.downloadUrl}
-          .previewThumbnailUrl=${c}
-          .chunkStartMs=${this.chunkStartMs}
-          .chunkEndMs=${this.chunkEndMs}
-          .loadingChunk=${this.loadingChunk}
-          .footageGap=${this.footageGap}
-          .isScrubbing=${this.isScrubbing}
-          .seekSeq=${this.seekSeq}
-          .scrubTrackUrl=${this.scrubTrackUrl}
-          .scrubTrackStartMs=${this.scrubTrackStartMs}
-          .scrubTrackEndMs=${this.scrubTrackEndMs}
-          .dataMode=${this.dataMode}
-          .activeChannel=${this.activeChannel}
-          .activeCameraId=${(t == null ? void 0 : t.camera_id) ?? ""}
-          .mode=${this.config.mode ?? "single"}
-          .events=${this.events}
-          .activeFilters=${this.activeFilters}
-          .activeEventId=${this.activeEventId}
-          .viewStart=${this.viewStart}
-          .viewEnd=${this.viewEnd}
-          .nowMs=${this.nowMs}
-          .activeZoom=${this.activeZoom}
-          @return-to-live=${this.returnToLive}
-          @toggle-play-pause=${this.handleTogglePlayPause}
-          @skip-seconds=${(h) => this.handleSkipSeconds(h.detail.deltaSeconds)}
-          @step-event=${(h) => this.handleStepEvent(h.detail.direction)}
-          @zoom-change=${(h) => this.handleZoomChange(h.detail.targetSpanMs)}
-          @select-zoom=${(h) => this.handleZoomChange(D[h.detail.preset])}
-          @step-zoom=${(h) => {
-      const $ = h.detail.direction === "in" ? 0.5 : 2;
-      this.handleZoomChange(this.spanMs * $);
-    }}
-          @scrub-move=${(h) => this.handleScrubMove(h.detail.playheadMs)}
-          @scrub-end=${(h) => this.handleScrubEnd(h.detail.playheadMs)}
-          @seek-time=${(h) => this.handleSeekTime(h.detail.playheadMs, h.detail.cameraId)}
-          @select-event=${(h) => this.handleSelectEvent(h.detail.event)}
-          @select-camera=${(h) => this.handleSelectCamera(h.detail.cameraId)}
-          @playback-progress=${(h) => {
-      this.isScrubbing || (this.playheadMs = h.detail.playheadMs, this.syncCenteredWindow(this.playheadMs), L(this.playheadMs, Date.now()) ? this.returnToLive() : this.maybePrefetchNext(this.playheadMs));
-    }}
-          @chunk-ended=${(h) => this.handleChunkEnded(h.detail.chunkEndMs)}
-          @video-error=${() => {
-      this.footageGap = !0;
-    }}
-        ></upt-video-player>
-
-        <upt-timeline-canvas
-          .cameras=${this.cameras}
-          .activeCameraId=${(t == null ? void 0 : t.camera_id) ?? ""}
-          .mode=${this.config.mode ?? "single"}
-          .events=${this.events}
-          .activeFilters=${this.activeFilters}
-          .activeEventId=${this.activeEventId}
-          .viewStart=${this.viewStart}
-          .viewEnd=${this.viewEnd}
-          .playheadMs=${this.playheadMs}
-          .nowMs=${this.nowMs}
-          .isLive=${this.isLive}
-          .activeZoom=${this.activeZoom}
-          .heightPx=${this.config.timeline_height ?? 150}
-          .dataMode=${this.dataMode}
-          .collapsed=${this.timelineCollapsed}
-          @toggle-collapse=${() => {
-      this.timelineCollapsed = !this.timelineCollapsed;
-    }}
-          @zoom-change=${(h) => this.handleZoomChange(h.detail.targetSpanMs)}
-          @select-zoom=${(h) => this.handleZoomChange(D[h.detail.preset])}
-          @step-zoom=${(h) => {
-      const $ = h.detail.direction === "in" ? 0.5 : 2;
-      this.handleZoomChange(this.spanMs * $);
-    }}
-          @jump-to-time=${(h) => this.handleSeekTime(h.detail.timeMs)}
-          @return-to-live=${this.returnToLive}
-          @scrub-move=${(h) => this.handleScrubMove(h.detail.playheadMs)}
-          @scrub-end=${(h) => this.handleScrubEnd(h.detail.playheadMs)}
-          @seek-time=${(h) => this.handleSeekTime(h.detail.playheadMs, h.detail.cameraId)}
-          @select-event=${(h) => this.handleSelectEvent(h.detail.event)}
-        ></upt-timeline-canvas>
-
-        <upt-controls-bar
-          .isLive=${this.isLive}
-          .playing=${this.playing}
-          .visibleFilters=${e}
-          .activeFilters=${this.activeFilters}
-          @skip-seconds=${(h) => this.handleSkipSeconds(h.detail.deltaSeconds)}
-          @toggle-play-pause=${this.handleTogglePlayPause}
-          @filters-change=${(h) => {
-      this.activeFilters = h.detail.filters;
-    }}
-          @step-event=${(h) => this.handleStepEvent(h.detail.direction)}
-        ></upt-controls-bar>
-
-        <upt-event-drawer
-          .visible=${o}
-          .listExpanded=${this.drawerOpen}
-          .events=${n}
-          .cameras=${this.cameras}
-          .showCameraName=${this.config.mode === "multi"}
-          .activeEventId=${this.activeEventId}
-          @select-event=${(h) => this.handleSelectEvent(h.detail.event)}
-          @toggle-drawer=${() => {
-      this.drawerOpen = !this.drawerOpen;
-    }}
-        ></upt-event-drawer>
+            ` : m}
+        ${t.map((s) => this.renderSection(s))}
       </ha-card>
     `;
   }
 };
-k.styles = ui;
-S([
-  f({ attribute: !1 })
-], k.prototype, "hass", 2);
-S([
-  m()
-], k.prototype, "config", 2);
-S([
-  m()
-], k.prototype, "dataMode", 2);
-S([
-  m()
-], k.prototype, "cameras", 2);
-S([
-  m()
-], k.prototype, "activeCameraId", 2);
-S([
-  m()
-], k.prototype, "events", 2);
-S([
-  m()
-], k.prototype, "activeFilters", 2);
-S([
-  m()
-], k.prototype, "drawerOpen", 2);
-S([
-  m()
-], k.prototype, "timelineCollapsed", 2);
-S([
-  m()
-], k.prototype, "isLive", 2);
-S([
-  m()
-], k.prototype, "playing", 2);
-S([
-  m()
-], k.prototype, "activeEventId", 2);
-S([
-  m()
-], k.prototype, "nowMs", 2);
-S([
-  m()
-], k.prototype, "spanMs", 2);
-S([
-  m()
-], k.prototype, "viewStart", 2);
-S([
-  m()
-], k.prototype, "viewEnd", 2);
-S([
-  m()
-], k.prototype, "playheadMs", 2);
-S([
-  m()
-], k.prototype, "activeZoom", 2);
-S([
-  m()
-], k.prototype, "playbackUrl", 2);
-S([
-  m()
-], k.prototype, "downloadUrl", 2);
-S([
-  m()
-], k.prototype, "chunkStartMs", 2);
-S([
-  m()
-], k.prototype, "chunkEndMs", 2);
-S([
-  m()
-], k.prototype, "activeChannel", 2);
-S([
-  m()
-], k.prototype, "loadingChunk", 2);
-S([
-  m()
-], k.prototype, "footageGap", 2);
-S([
-  m()
-], k.prototype, "initializing", 2);
-S([
-  m()
-], k.prototype, "isScrubbing", 2);
-S([
-  m()
-], k.prototype, "seekSeq", 2);
-S([
-  m()
-], k.prototype, "scrubTrackUrl", 2);
-S([
-  m()
-], k.prototype, "scrubTrackStartMs", 2);
-S([
-  m()
-], k.prototype, "scrubTrackEndMs", 2);
-k = S([
-  J("unifi-protect-timeline-card")
-], k);
+ye.styles = [
+  xe,
+  L`
+      .video-tap-surface {
+        width: 100%;
+      }
+
+      .video-tap-surface.clickable {
+        cursor: pointer;
+      }
+    `
+];
+nt([
+  v({ attribute: !1 })
+], ye.prototype, "hass", 2);
+nt([
+  S()
+], ye.prototype, "config", 2);
+ye = nt([
+  O("unifi-protect-timeline-card")
+], ye);
 window.customCards = window.customCards || [];
 window.customCards.some(
-  (t) => t.type === "unifi-protect-timeline-card"
+  (e) => e.type === "unifi-protect-timeline-card"
 ) || window.customCards.push({
   type: "unifi-protect-timeline-card",
   name: "UniFi Protect Timeline Card",
-  description: "Home Assistant-native UniFi Protect live view with a center-locked mobile scrubber, smart-detection filters, and detections filmstrip.",
+  description: "Home Assistant-native UniFi Protect live view with a center-locked mobile scrubber, smart-detection filters, detections filmstrip, auto-hiding controls, and sync_group support.",
   preview: !0
 });
 export {
-  k as UnifiProtectTimelineCard
+  ye as UnifiProtectTimelineCard
 };

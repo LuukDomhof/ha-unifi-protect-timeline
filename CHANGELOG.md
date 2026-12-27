@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.8] - 2026-12-27
+
+### Added
+- **Modular Synced Lovelace Cards (`sync_group`)**: Added four standalone companion cards in the same bundle, all synchronized via a shared `TimelineStore` (`sync_group`) powered by the full `beta.7` playback/caching/timelapse engine:
+  - `custom:unifi-protect-camera-card` — Blank-by-default minimal live viewer with zero polling when standalone, optional badges (`show_camera_name`, `show_live_badge`, `show_last_event`), optional zoom/controls, and native Home Assistant / Bubble Card `#popup` actions (`tap_action`, `hold_action`, `double_tap_action`).
+  - `custom:unifi-protect-scrubber-card` — Standalone center-locked timeline scrubber with multi-track detections, inline zoom & jump-to-time sheets, and collapse toggle.
+  - `custom:unifi-protect-controls-card` — Standalone 5-button playback transport dock and scrollable detection filter strip (`show_transport_dock`, `show_filter_chips`).
+  - `custom:unifi-protect-events-card` — Standalone Recent Detections filmstrip/list with overlapping event grouping, optional inline filters, and post-select `tap_action`.
+- **Two-Tier Viewer Auto-Hide & Overlay Controls**: Extended auto-hide beyond fullscreen into normal card mode with `controls_visibility` (`auto` / `always` / `never`), `controls_style` (`full` / `minimal` / `none`), `idle_controls` (`none` to hide all, or `minimal` to drop from full to minimal), `aspect_ratio` (`16:9`, `4:3`, `1:1`, `21:9`, `auto`), `show_camera_name`, `show_live_badge`, `show_zoom_controls`, `enable_zoom`, `show_last_event`, and `@container (max-width: 380px)` compact tile scaling.
+- **Configurable Card Sections & Actions on Main Card**: Added `sections`, `show_video`, `show_timeline`, `show_controls`, `show_events`, `sync_group`, and HA `tap_action`/`hold_action`/`double_tap_action` to `unifi-protect-timeline-card` while keeping backwards compatibility with `show_filmstrip` and `show_event_drawer`.
+
+### Changed
+- **Native Home Assistant `<ha-form>` Editors with UniFi-Only Camera Filtering**: Replaced the raw HTML card editor with native `<ha-form>` visual editors for all five cards using collapsible sections and filtering camera pickers to `integration: "unifiprotect"` (with automatic fallback for `direct_nvr` setups). Default stub configs also prefer UniFi Protect cameras.
+
 ## [0.1.0-beta.7] - 2026-12-18
 
 ### Added

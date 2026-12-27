@@ -137,6 +137,32 @@ export function createMockHass(mode: "enhanced" | "basic", darkMode: boolean): H
 
   return {
     themes: { darkMode },
+    entities: {
+      "camera.front_door_high": {
+        entity_id: "camera.front_door_high",
+        platform: "unifiprotect",
+        device_id: "dev_front",
+        name: "Front Doorbell",
+      },
+      "camera.driveway_high": {
+        entity_id: "camera.driveway_high",
+        platform: "unifiprotect",
+        device_id: "dev_driveway",
+        name: "Driveway G5 Pro",
+      },
+      "camera.backyard_high": {
+        entity_id: "camera.backyard_high",
+        platform: "unifiprotect",
+        device_id: "dev_backyard",
+        name: "Backyard Bullet",
+      },
+      "camera.generic_garage": {
+        entity_id: "camera.generic_garage",
+        platform: "generic",
+        device_id: "dev_garage",
+        name: "Generic Garage Cam",
+      },
+    },
     states: {
       "camera.front_door_high": {
         entity_id: "camera.front_door_high",
@@ -160,6 +186,14 @@ export function createMockHass(mode: "enhanced" | "basic", darkMode: boolean): H
         attributes: {
           friendly_name: "Backyard Bullet",
           entity_picture: makeSvgDataUrl("Backyard Bullet (LIVE)", "UVC G5 Bullet • 2K", "#3b0764"),
+        },
+      },
+      "camera.generic_garage": {
+        entity_id: "camera.generic_garage",
+        state: "idle",
+        attributes: {
+          friendly_name: "Generic Garage Cam",
+          entity_picture: makeSvgDataUrl("Generic Garage Cam", "Non-UniFi camera (filtered out)", "#475569"),
         },
       },
       "binary_sensor.front_door_person_detected": {
@@ -222,11 +256,12 @@ export function createMockHass(mode: "enhanced" | "basic", darkMode: boolean): H
 
       if (type === "config/entity_registry/list") {
         return [
-          { entity_id: "camera.front_door_high", device_id: "dev_front" },
-          { entity_id: "binary_sensor.front_door_person_detected", device_id: "dev_front" },
-          { entity_id: "camera.driveway_high", device_id: "dev_driveway" },
-          { entity_id: "binary_sensor.driveway_vehicle_detected", device_id: "dev_driveway" },
-          { entity_id: "camera.backyard_high", device_id: "dev_backyard" },
+          { entity_id: "camera.front_door_high", device_id: "dev_front", platform: "unifiprotect" },
+          { entity_id: "binary_sensor.front_door_person_detected", device_id: "dev_front", platform: "unifiprotect" },
+          { entity_id: "camera.driveway_high", device_id: "dev_driveway", platform: "unifiprotect" },
+          { entity_id: "binary_sensor.driveway_vehicle_detected", device_id: "dev_driveway", platform: "unifiprotect" },
+          { entity_id: "camera.backyard_high", device_id: "dev_backyard", platform: "unifiprotect" },
+          { entity_id: "camera.generic_garage", device_id: "dev_garage", platform: "generic" },
         ] as T;
       }
 

@@ -1,21 +1,39 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
-import { PLAYBACK_SPEEDS, UI_ICONS } from "../constants";
+import { DETECTION_META, PLAYBACK_SPEEDS, UI_ICONS } from "../constants";
 import type {
+  AspectRatio,
+  ControlSet,
+  ControlsVisibility,
   DataMode,
   FilterValue,
   HomeAssistant,
+  IdleControlSet,
   ProtectCamera,
   TimelineEvent,
   ViewMode,
   ZoomPreset,
 } from "../types";
 import { isTimestampInLoadedChunk } from "../utils/chunk-planner";
+import { getEventPrimaryType } from "../utils/events";
+import {
+  formatRelativeAge,
+  resolveEffectiveControlSet,
+} from "../utils/ha-actions";
+import { formatTimeFull } from "../utils/time";
 
 const MIN_VIDEO_ZOOM = 1;
 const MAX_VIDEO_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
 const FS_HUD_HIDE_MS = 3500;
+const CARD_HUD_HIDE_MS = 2500;
+const CARD_HUD_LEAVE_MS = 300;
+const ASPECT_RATIO_MAP: Record<Exclude<AspectRatio, "auto">, string> = {
+  "16:9": "16 / 9",
+  "4:3": "4 / 3",
+  "1:1": "1 / 1",
+  "21:9": "21 / 9",
+};
 const BLANK_VIDEO_POSTER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%230a0c10'/%3E%3C/svg%3E";
 
@@ -44,6 +62,19 @@ export class UptVideoPlayer extends LitElement {
   @property({ type: String }) dataMode: DataMode = "enhanced";
   @property({ type: Number }) activeChannel = 0;
 
+  // Viewer overlay & two-tier auto-hide options
+  @property({ type: String }) controlsVisibility: ControlsVisibility = "auto";
+  @property({ type: String }) controlsStyle: ControlSet = "full";
+  @property({ type: String }) idleControls: IdleControlSet = "none";
+  @property({ type: Boolean }) showCameraName = false;
+  @property({ type: Boolean }) showLiveBadge = true;
+  @property({ type: Boolean }) showZoomControls = true;
+  @property({ type: Boolean }) showLastEvent = false;
+  @property({ attribute: false }) lastEvent: TimelineEvent | null = null;
+  @property({ type: Boolean }) enableZoom = true;
+  @property({ type: String }) aspectRatio: AspectRatio = "16:9";
+  @property({ type: Boolean }) interactiveTap = false;
+
   // Timeline state passed through for the optional fullscreen simplified timeline
   @property({ type: String }) activeCameraId = "";
   @property({ type: String }) mode: ViewMode = "single";
@@ -63,6 +94,7 @@ export class UptVideoPlayer extends LitElement {
   @state() private pseudoFullscreen = false;
   @state() private fsTimelineOpen = false;
   @state() private fsControlsVisible = true;
+  @state() private cardControlsVisible = false;
   @state() private zoomScale = 1;
   @state() private panX = 0;
   @state() private panY = 0;
@@ -100,6 +132,9 @@ export class UptVideoPlayer extends LitElement {
   private singleTapTimer?: number;
   private fsHideTimer?: number;
   private fsHudHovered = false;
+  private cardHideTimer?: number;
+  private cardLeaveTimer?: number;
+  private cardHudHovered = false;
 
   private get fullscreenActive(): boolean {
     return this.isFullscreen || this.pseudoFullscreen;
@@ -227,6 +262,8 @@ export class UptVideoPlayer extends LitElement {
   static styles = css`
     :host {
       display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .player-root {
@@ -236,6 +273,13 @@ export class UptVideoPlayer extends LitElement {
       width: 100%;
       overflow: hidden;
       user-select: none;
+      container-type: inline-size;
+    }
+
+    .player-root.ratio-auto {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 120px;
     }
 
     .player-root.is-fullscreen {
@@ -1109,6 +1153,102 @@ export class UptVideoPlayer extends LitElement {
       inset: 0;
       z-index: 4;
     }
+
+    .last-event-pill {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 24, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      transition: bottom 0.2s ease;
+    }
+
+    .last-event-pill.lifted {
+      bottom: 48px;
+    }
+
+    .last-event-pill svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--ev-color, #41bdf5);
+      flex-shrink: 0;
+    }
+
+    @container (max-width: 380px) {
+      .top-overlay {
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        gap: 6px;
+      }
+
+      .bottom-badge-row {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+      }
+
+      .glass-pill {
+        min-height: 32px;
+        padding: 0 9px;
+        font-size: 12px;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .speed-btn {
+        min-width: 34px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+
+      .status-pill {
+        min-height: 26px;
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .zoom-trigger-btn {
+        width: 30px;
+        height: 30px;
+      }
+
+      .zoom-pill {
+        height: 30px;
+      }
+
+      .last-event-pill {
+        left: 6px;
+        bottom: 6px;
+        font-size: 10px;
+        padding: 3px 8px;
+      }
+
+      .last-event-pill.lifted {
+        bottom: 38px;
+      }
+    }
   `;
 
   connectedCallback(): void {
@@ -1133,8 +1273,105 @@ export class UptVideoPlayer extends LitElement {
     );
     document.removeEventListener("keydown", this.boundKeyDown);
     this.clearFsHideTimer();
+    this.clearCardTimers();
     if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
   }
+
+  private clearCardTimers(): void {
+    if (this.cardHideTimer !== undefined) {
+      window.clearTimeout(this.cardHideTimer);
+      this.cardHideTimer = undefined;
+    }
+    if (this.cardLeaveTimer !== undefined) {
+      window.clearTimeout(this.cardLeaveTimer);
+      this.cardLeaveTimer = undefined;
+    }
+  }
+
+  private scheduleCardHide(delayMs = CARD_HUD_HIDE_MS): void {
+    if (this.cardHideTimer !== undefined) {
+      window.clearTimeout(this.cardHideTimer);
+      this.cardHideTimer = undefined;
+    }
+    if (
+      this.controlsVisibility !== "auto" ||
+      this.fullscreenActive ||
+      this.cameraMenuOpen ||
+      this.speedMenuOpen ||
+      this.cardHudHovered
+    ) {
+      return;
+    }
+    this.cardHideTimer = window.setTimeout(() => {
+      this.cardHideTimer = undefined;
+      if (!this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered) {
+        this.cardControlsVisible = false;
+      }
+    }, delayMs);
+  }
+
+  private revealCardControls(delayMs = CARD_HUD_HIDE_MS): void {
+    if (this.controlsVisibility !== "auto" || this.fullscreenActive) return;
+    if (this.cardLeaveTimer !== undefined) {
+      window.clearTimeout(this.cardLeaveTimer);
+      this.cardLeaveTimer = undefined;
+    }
+    this.cardControlsVisible = true;
+    this.scheduleCardHide(delayMs);
+  }
+
+  private handleRootPointerEnter = (e: PointerEvent): void => {
+    if (
+      this.fullscreenActive ||
+      this.controlsVisibility !== "auto" ||
+      e.pointerType === "touch"
+    ) {
+      return;
+    }
+    this.revealCardControls();
+  };
+
+  private handleRootPointerMove = (e: PointerEvent): void => {
+    if (
+      this.fullscreenActive ||
+      this.controlsVisibility !== "auto" ||
+      e.pointerType === "touch"
+    ) {
+      return;
+    }
+    this.revealCardControls();
+  };
+
+  private handleRootPointerLeave = (e: PointerEvent): void => {
+    if (
+      this.fullscreenActive ||
+      this.controlsVisibility !== "auto" ||
+      e.pointerType === "touch"
+    ) {
+      return;
+    }
+    if (this.cardHideTimer !== undefined) {
+      window.clearTimeout(this.cardHideTimer);
+      this.cardHideTimer = undefined;
+    }
+    if (this.cameraMenuOpen || this.speedMenuOpen) return;
+    if (this.cardLeaveTimer !== undefined) {
+      window.clearTimeout(this.cardLeaveTimer);
+    }
+    this.cardLeaveTimer = window.setTimeout(() => {
+      this.cardLeaveTimer = undefined;
+      if (!this.cameraMenuOpen && !this.speedMenuOpen && !this.cardHudHovered) {
+        this.cardControlsVisible = false;
+      }
+    }, CARD_HUD_LEAVE_MS);
+  };
+
+  private stopOverlayPointer = (e: Event): void => {
+    e.stopPropagation();
+    if (!this.fullscreenActive && this.controlsVisibility === "auto") {
+      this.revealCardControls();
+    }
+  };
 
   protected updated(changed: Map<string, unknown>): void {
     if (changed.has("scrubTrackUrl")) {
@@ -1623,6 +1860,7 @@ export class UptVideoPlayer extends LitElement {
   }
 
   private handleViewportPointerDown(e: PointerEvent): void {
+    if (!this.enableZoom) return;
     if (this.showLiveGrid && this.isLive && this.cameras.length > 1) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
 
@@ -1786,8 +2024,13 @@ export class UptVideoPlayer extends LitElement {
     this.resetVideoGestureState();
     if (moved) return;
 
+    if (!this.fullscreenActive && this.interactiveTap) {
+      return;
+    }
+
     const now = Date.now();
     const isDoubleTap =
+      this.enableZoom &&
       now - this.lastVideoTapTime < 280 &&
       Math.hypot(e.clientX - this.lastVideoTapX, e.clientY - this.lastVideoTapY) < 40;
 
@@ -1822,10 +2065,20 @@ export class UptVideoPlayer extends LitElement {
         } else {
           this.clearFsHideTimer();
         }
+      } else if (this.controlsVisibility === "auto") {
+        if (this.cardControlsVisible && !this.isLive) {
+          this.emitTogglePlayPause();
+          this.revealCardControls();
+        } else if (this.cardControlsVisible) {
+          this.clearCardTimers();
+          this.cardControlsVisible = false;
+        } else {
+          this.revealCardControls(3000);
+        }
       } else if (!this.isLive) {
         this.emitTogglePlayPause();
       }
-    }, 240);
+    }, this.enableZoom ? 240 : 0);
   }
 
   private handleViewportPointerCancel(e: PointerEvent): void {
@@ -1972,6 +2225,45 @@ export class UptVideoPlayer extends LitElement {
     `;
   }
 
+  private renderLastEventPill(lifted: boolean) {
+    if (!this.showLastEvent || !this.lastEvent) return nothing;
+    const primary = getEventPrimaryType(this.lastEvent);
+    const meta = DETECTION_META[primary] ?? DETECTION_META.motion;
+    const age = formatRelativeAge(this.lastEvent.start);
+    return html`
+      <div
+        class="last-event-pill ${lifted ? "lifted" : ""}"
+        style="--ev-color: ${meta.color}"
+        title=${`${meta.label} at ${formatTimeFull(this.lastEvent.start)}`}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d=${meta.iconPath}></path>
+        </svg>
+        <span>${meta.label} • ${age}</span>
+      </div>
+    `;
+  }
+
+  private handleRootClick = (): void => {
+    if (
+      this.enableZoom ||
+      this.fullscreenActive ||
+      this.interactiveTap ||
+      this.controlsVisibility !== "auto"
+    ) {
+      return;
+    }
+    if (this.cardControlsVisible && !this.isLive) {
+      this.emitTogglePlayPause();
+      this.revealCardControls();
+    } else if (this.cardControlsVisible) {
+      this.clearCardTimers();
+      this.cardControlsVisible = false;
+    } else {
+      this.revealCardControls(3000);
+    }
+  };
+
   protected render() {
     const activeCam = this.camera;
     const showGrid = this.isLive && this.showLiveGrid && this.cameras.length > 1;
@@ -1991,215 +2283,321 @@ export class UptVideoPlayer extends LitElement {
         ? "PLAYBACK"
         : "PAUSED";
 
+    const isCardActive =
+      this.cardControlsVisible || this.cameraMenuOpen || this.speedMenuOpen;
+    const effectiveSet = fsActive
+      ? "full"
+      : resolveEffectiveControlSet(
+          this.controlsVisibility,
+          this.controlsStyle,
+          this.idleControls,
+          isCardActive
+        );
+    const isStaticNever = !fsActive && this.controlsVisibility === "never";
+
+    const showCamPill = fsActive
+      ? true
+      : effectiveSet === "full"
+        ? this.showCameraName || hasMultipleCams
+        : effectiveSet === "minimal"
+          ? this.showCameraName
+          : isStaticNever && this.showCameraName;
+    const showActionCluster = fsActive || effectiveSet === "full" || effectiveSet === "minimal";
+    const showFullClusterExtras = fsActive || effectiveSet === "full";
+    const showTopOverlay = showCamPill || showActionCluster;
+    const showStatusPill = fsActive
+      ? false
+      : effectiveSet === "full" || effectiveSet === "minimal"
+        ? this.showLiveBadge || !this.isLive
+        : isStaticNever && (this.showLiveBadge || !this.isLive);
+    const showZoomRow =
+      this.enableZoom &&
+      (fsActive
+        ? true
+        : effectiveSet === "full"
+          ? this.showZoomControls
+          : this.zoomScale > 1.02);
+    const showLastEventNow =
+      !fsActive &&
+      this.showLastEvent &&
+      Boolean(this.lastEvent) &&
+      (effectiveSet !== "none" || isStaticNever);
+
+    const ratioStyle =
+      !fsActive && this.aspectRatio !== "auto" && ASPECT_RATIO_MAP[this.aspectRatio]
+        ? `aspect-ratio: ${ASPECT_RATIO_MAP[this.aspectRatio]};`
+        : "";
+
     return html`
       <div
-        class="player-root ${fsActive ? "is-fullscreen" : ""} ${this.pseudoFullscreen
+        class="player-root ${!fsActive && this.aspectRatio === "auto"
+          ? "ratio-auto"
+          : ""} ${fsActive ? "is-fullscreen" : ""} ${this.pseudoFullscreen
           ? "pseudo-fullscreen"
           : ""} ${fsActive && !this.fsControlsVisible ? "hud-hidden" : ""}"
+        style=${ratioStyle}
+        @pointerenter=${this.handleRootPointerEnter}
+        @pointermove=${this.handleRootPointerMove}
+        @pointerleave=${this.handleRootPointerLeave}
+        @click=${this.handleRootClick}
       >
         ${this.cameraMenuOpen || this.speedMenuOpen
           ? html`<div
               class="popover-backdrop"
-              @click=${() => {
+              @pointerdown=${(e: Event) => e.stopPropagation()}
+              @click=${(e: Event) => {
+                e.stopPropagation();
                 this.cameraMenuOpen = false;
                 this.speedMenuOpen = false;
                 this.scheduleFsHide();
+                this.scheduleCardHide();
               }}
             ></div>`
           : nothing}
 
-        <div class="top-overlay">
-          <div class="cam-selector-wrap">
-            ${hasMultipleCams
-              ? html`
-                  <button
-                    class="glass-pill"
-                    type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded=${String(this.cameraMenuOpen)}
-                    aria-label="Switch camera"
-                    @click=${() => {
-                      this.cameraMenuOpen = !this.cameraMenuOpen;
-                      if (this.cameraMenuOpen) {
-                        this.speedMenuOpen = false;
-                        this.clearFsHideTimer();
-                      } else {
-                        this.scheduleFsHide();
-                      }
-                    }}
-                  >
-                    <span
-                      class="cam-status-dot ${activeCam?.is_connected === false
-                        ? "offline"
-                        : ""}"
-                    ></span>
-                    <span class="cam-name-text">${displayName}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.chevronDown}></path>
-                    </svg>
-                  </button>
-                  ${this.cameraMenuOpen
-                    ? html`
-                        <div class="camera-popover" role="listbox">
-                          ${this.cameras.map(
-                            (cam) => html`
+        ${showTopOverlay
+          ? html`
+              <div
+                class="top-overlay"
+                @pointerenter=${() => {
+                  this.cardHudHovered = true;
+                  if (this.cardHideTimer !== undefined) {
+                    window.clearTimeout(this.cardHideTimer);
+                    this.cardHideTimer = undefined;
+                  }
+                }}
+                @pointerleave=${() => {
+                  this.cardHudHovered = false;
+                  this.scheduleCardHide();
+                }}
+              >
+                <div class="cam-selector-wrap">
+                  ${showCamPill
+                    ? hasMultipleCams
+                      ? html`
+                          <button
+                            class="glass-pill"
+                            type="button"
+                            aria-haspopup="listbox"
+                            aria-expanded=${String(this.cameraMenuOpen)}
+                            aria-label="Switch camera"
+                            @pointerdown=${this.stopOverlayPointer}
+                            @click=${(e: Event) => {
+                              e.stopPropagation();
+                              this.cameraMenuOpen = !this.cameraMenuOpen;
+                              if (this.cameraMenuOpen) {
+                                this.speedMenuOpen = false;
+                                this.clearFsHideTimer();
+                                this.clearCardTimers();
+                              } else {
+                                this.scheduleFsHide();
+                                this.scheduleCardHide();
+                              }
+                            }}
+                          >
+                            <span
+                              class="cam-status-dot ${activeCam?.is_connected === false
+                                ? "offline"
+                                : ""}"
+                            ></span>
+                            <span class="cam-name-text">${displayName}</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d=${UI_ICONS.chevronDown}></path>
+                            </svg>
+                          </button>
+                          ${this.cameraMenuOpen
+                            ? html`
+                                <div
+                                  class="camera-popover"
+                                  role="listbox"
+                                  @pointerdown=${(e: Event) => e.stopPropagation()}
+                                  @click=${(e: Event) => e.stopPropagation()}
+                                >
+                                  ${this.cameras.map(
+                                    (cam) => html`
+                                      <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected=${String(
+                                          cam.camera_id === activeCam?.camera_id
+                                        )}
+                                        class="camera-option ${cam.camera_id ===
+                                        activeCam?.camera_id
+                                          ? "active"
+                                          : ""}"
+                                        @click=${() =>
+                                          this.emitSelectCamera(cam.camera_id)}
+                                      >
+                                        <span class="camera-option-left">
+                                          <span
+                                            class="cam-status-dot ${cam.is_connected
+                                              ? ""
+                                              : "offline"}"
+                                          ></span>
+                                          <span class="camera-option-name"
+                                            >${cam.name}</span
+                                          >
+                                        </span>
+                                      </button>
+                                    `
+                                  )}
+                                </div>
+                              `
+                            : nothing}
+                        `
+                      : html`
+                          <div class="glass-pill">
+                            <span
+                              class="cam-status-dot ${activeCam?.is_connected === false
+                                ? "offline"
+                                : ""}"
+                            ></span>
+                            <span class="cam-name-text">${displayName}</span>
+                          </div>
+                        `
+                    : nothing}
+                </div>
+
+                ${showActionCluster
+                  ? html`
+                      <div class="action-cluster">
+                        ${showFullClusterExtras && !this.isLive
+                          ? html`
                               <button
                                 type="button"
-                                role="option"
-                                aria-selected=${String(
-                                  cam.camera_id === activeCam?.camera_id
-                                )}
-                                class="camera-option ${cam.camera_id ===
-                                activeCam?.camera_id
+                                class="speed-btn ${this.speedMenuOpen
                                   ? "active"
-                                  : ""}"
-                                @click=${() =>
-                                  this.emitSelectCamera(cam.camera_id)}
+                                  : currentSpeed !== 1
+                                    ? "modified"
+                                    : ""}"
+                                aria-haspopup="dialog"
+                                aria-expanded=${String(this.speedMenuOpen)}
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(e: Event) => {
+                                  e.stopPropagation();
+                                  this.toggleSpeedMenu();
+                                }}
+                                title="Adjust playback speed"
+                                aria-label="Playback speed ${currentSpeed}x"
                               >
-                                <span class="camera-option-left">
-                                  <span
-                                    class="cam-status-dot ${cam.is_connected
-                                      ? ""
-                                      : "offline"}"
-                                  ></span>
-                                  <span class="camera-option-name"
-                                    >${cam.name}</span
-                                  >
-                                </span>
+                                ${currentSpeed}x
                               </button>
                             `
-                          )}
-                        </div>
-                      `
-                    : nothing}
-                `
-              : html`
-                  <div class="glass-pill">
-                    <span
-                      class="cam-status-dot ${activeCam?.is_connected === false
-                        ? "offline"
-                        : ""}"
-                    ></span>
-                    <span class="cam-name-text">${displayName}</span>
-                  </div>
-                `}
-          </div>
+                          : nothing}
+                        ${showFullClusterExtras && !this.isLive && this.speedMenuOpen
+                          ? html`
+                              <div
+                                class="speed-popover"
+                                role="dialog"
+                                aria-label="Playback speed selector"
+                                @pointerdown=${(e: Event) => e.stopPropagation()}
+                                @click=${(e: Event) => e.stopPropagation()}
+                              >
+                                <div class="speed-popover-header">
+                                  <span>Playback speed</span>
+                                  <span class="speed-current-badge">${currentSpeed}x</span>
+                                </div>
 
-          <div class="action-cluster">
-            ${!this.isLive
-              ? html`
-                  <button
-                    type="button"
-                    class="speed-btn ${this.speedMenuOpen
-                      ? "active"
-                      : currentSpeed !== 1
-                        ? "modified"
-                        : ""}"
-                    aria-haspopup="dialog"
-                    aria-expanded=${String(this.speedMenuOpen)}
-                    @click=${this.toggleSpeedMenu}
-                    title="Adjust playback speed"
-                    aria-label="Playback speed ${currentSpeed}x"
-                  >
-                    ${currentSpeed}x
-                  </button>
-                `
-              : nothing}
-            ${!this.isLive && this.speedMenuOpen
-              ? html`
-                  <div
-                    class="speed-popover"
-                    role="dialog"
-                    aria-label="Playback speed selector"
-                  >
-                    <div class="speed-popover-header">
-                      <span>Playback speed</span>
-                      <span class="speed-current-badge">${currentSpeed}x</span>
-                    </div>
-
-                    <div class="speed-slider-shell">
-                      <div class="speed-track-bg"></div>
-                      <div
-                        class="speed-track-fill"
-                        style="width: ${(
-                          (this.speedIndex / (PLAYBACK_SPEEDS.length - 1)) *
-                          100
-                        ).toFixed(2)}%"
-                      ></div>
-                      ${PLAYBACK_SPEEDS.map(
-                        (_spd, idx) => html`
-                          <span
-                            class="speed-notch-dot ${idx <= this.speedIndex
-                              ? "passed"
-                              : ""} ${idx === this.speedIndex ? "selected" : ""}"
-                            style="left: ${(
-                              (idx / (PLAYBACK_SPEEDS.length - 1)) *
-                              100
-                            ).toFixed(2)}%"
-                          ></span>
-                        `
-                      )}
-                      <input
-                        class="speed-range"
-                        type="range"
-                        min="0"
-                        max=${String(PLAYBACK_SPEEDS.length - 1)}
-                        step="1"
-                        .value=${String(this.speedIndex)}
-                        aria-label="Playback speed"
-                        aria-valuetext="${currentSpeed}x"
-                        @input=${(e: Event) =>
-                          this.setSpeedIndex(
-                            Number((e.target as HTMLInputElement).value)
-                          )}
-                      />
-                    </div>
-                  </div>
-                `
-              : nothing}
-            ${!this.isLive && this.downloadUrl && this.dataMode === "enhanced"
-              ? html`
-                  <a
-                    class="icon-btn"
-                    href=${this.downloadUrl}
-                    download
-                    title="Download MP4 clip"
-                    aria-label="Download clip"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d=${UI_ICONS.download}></path>
-                    </svg>
-                  </a>
-                `
-              : nothing}
-            <button
-              type="button"
-              class="icon-btn"
-              @click=${this.toggleMute}
-              title=${this.muted ? "Unmute" : "Mute"}
-              aria-label=${this.muted ? "Unmute" : "Mute"}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d=${this.muted ? UI_ICONS.volumeOff : UI_ICONS.volumeHigh}
-                ></path>
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="icon-btn"
-              @click=${this.toggleFullscreen}
-              title=${fsActive ? "Exit fullscreen" : "Fullscreen"}
-              aria-label=${fsActive ? "Exit fullscreen" : "Fullscreen"}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d=${fsActive ? UI_ICONS.fullscreenExit : UI_ICONS.fullscreen}
-                ></path>
-              </svg>
-            </button>
-          </div>
-        </div>
+                                <div class="speed-slider-shell">
+                                  <div class="speed-track-bg"></div>
+                                  <div
+                                    class="speed-track-fill"
+                                    style="width: ${(
+                                      (this.speedIndex / (PLAYBACK_SPEEDS.length - 1)) *
+                                      100
+                                    ).toFixed(2)}%"
+                                  ></div>
+                                  ${PLAYBACK_SPEEDS.map(
+                                    (_spd, idx) => html`
+                                      <span
+                                        class="speed-notch-dot ${idx <= this.speedIndex
+                                          ? "passed"
+                                          : ""} ${idx === this.speedIndex ? "selected" : ""}"
+                                        style="left: ${(
+                                          (idx / (PLAYBACK_SPEEDS.length - 1)) *
+                                          100
+                                        ).toFixed(2)}%"
+                                      ></span>
+                                    `
+                                  )}
+                                  <input
+                                    class="speed-range"
+                                    type="range"
+                                    min="0"
+                                    max=${String(PLAYBACK_SPEEDS.length - 1)}
+                                    step="1"
+                                    .value=${String(this.speedIndex)}
+                                    aria-label="Playback speed"
+                                    aria-valuetext="${currentSpeed}x"
+                                    @input=${(e: Event) =>
+                                      this.setSpeedIndex(
+                                        Number((e.target as HTMLInputElement).value)
+                                      )}
+                                  />
+                                </div>
+                              </div>
+                            `
+                          : nothing}
+                        ${showFullClusterExtras &&
+                        !this.isLive &&
+                        this.downloadUrl &&
+                        this.dataMode === "enhanced"
+                          ? html`
+                              <a
+                                class="icon-btn"
+                                href=${this.downloadUrl}
+                                download
+                                title="Download MP4 clip"
+                                aria-label="Download clip"
+                                @pointerdown=${this.stopOverlayPointer}
+                                @click=${(e: Event) => e.stopPropagation()}
+                              >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                  <path d=${UI_ICONS.download}></path>
+                                </svg>
+                              </a>
+                            `
+                          : nothing}
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${(e: Event) => {
+                            e.stopPropagation();
+                            this.toggleMute();
+                          }}
+                          title=${this.muted ? "Unmute" : "Mute"}
+                          aria-label=${this.muted ? "Unmute" : "Mute"}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                              d=${this.muted ? UI_ICONS.volumeOff : UI_ICONS.volumeHigh}
+                            ></path>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${(e: Event) => {
+                            e.stopPropagation();
+                            this.toggleFullscreen();
+                          }}
+                          title=${fsActive ? "Exit fullscreen" : "Fullscreen"}
+                          aria-label=${fsActive ? "Exit fullscreen" : "Fullscreen"}
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                              d=${fsActive ? UI_ICONS.fullscreenExit : UI_ICONS.fullscreen}
+                            ></path>
+                          </svg>
+                        </button>
+                      </div>
+                    `
+                  : nothing}
+              </div>
+            `
+          : nothing}
 
         <div
           class="media-viewport ${zoomed ? "zoomed" : ""} ${this.isPanningVideo
@@ -2359,31 +2757,62 @@ export class UptVideoPlayer extends LitElement {
             `
           : nothing}
 
-        ${!fsActive
+        ${showLastEventNow ? this.renderLastEventPill(showStatusPill) : nothing}
+
+        ${!fsActive && (showStatusPill || showZoomRow)
           ? html`
-              <div class="bottom-badge-row">
-                ${this.isLive
-                  ? html`
-                      <div class="status-pill is-live">
-                        <span class="status-dot"></span>
-                        <span>LIVE</span>
-                      </div>
-                    `
-                  : html`
-                      <button
-                        type="button"
-                        class="status-pill"
-                        @click=${this.emitReturnToLive}
-                        title="Jump back to Live"
-                      >
-                        <span class="status-dot"></span>
-                        <span>${playbackBadgeText}</span>
-                      </button>
-                    `}
-                ${this.renderZoomControls()}
+              <div
+                class="bottom-badge-row"
+                style=${!showStatusPill ? "justify-content: flex-end;" : ""}
+                @pointerenter=${() => {
+                  this.cardHudHovered = true;
+                  if (this.cardHideTimer !== undefined) {
+                    window.clearTimeout(this.cardHideTimer);
+                    this.cardHideTimer = undefined;
+                  }
+                }}
+                @pointerleave=${() => {
+                  this.cardHudHovered = false;
+                  this.scheduleCardHide();
+                }}
+              >
+                ${showStatusPill
+                  ? this.isLive
+                    ? html`
+                        <div class="status-pill is-live">
+                          <span class="status-dot"></span>
+                          <span>LIVE</span>
+                        </div>
+                      `
+                    : html`
+                        <button
+                          type="button"
+                          class="status-pill"
+                          @pointerdown=${this.stopOverlayPointer}
+                          @click=${(e: Event) => {
+                            e.stopPropagation();
+                            this.emitReturnToLive();
+                          }}
+                          title="Jump back to Live"
+                        >
+                          <span class="status-dot"></span>
+                          <span>${playbackBadgeText}</span>
+                        </button>
+                      `
+                  : nothing}
+                ${showZoomRow
+                  ? html`<div
+                      @pointerdown=${this.stopOverlayPointer}
+                      @click=${(e: Event) => e.stopPropagation()}
+                    >
+                      ${this.renderZoomControls()}
+                    </div>`
+                  : nothing}
               </div>
             `
-          : html`
+          : nothing}
+        ${fsActive
+          ? html`
               <div
                 class="fs-hud"
                 @pointerenter=${() => {
@@ -2542,7 +2971,8 @@ export class UptVideoPlayer extends LitElement {
                   ${this.renderZoomControls()}
                 </div>
               </div>
-            `}
+            `
+          : nothing}
       </div>
     `;
   }

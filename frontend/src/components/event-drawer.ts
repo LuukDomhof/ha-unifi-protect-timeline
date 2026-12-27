@@ -20,6 +20,11 @@ export class UptEventDrawer extends LitElement {
   @property({ attribute: false }) cameras: ProtectCamera[] = [];
   @property({ type: Boolean }) showCameraName = false;
   @property({ type: String }) activeEventId: string | null = null;
+  @property({ type: Boolean }) standalone = false;
+  @property({ type: Boolean }) showHeader = true;
+  @property({ type: String }) headerTitle = "Detections";
+  @property({ type: Number }) maxHeightPx = 320;
+  @property({ type: Number }) maxEvents = 0;
 
   @state() private canScrollLeft = false;
   @state() private canScrollRight = false;
@@ -51,6 +56,10 @@ export class UptEventDrawer extends LitElement {
       background: var(--upt-bg, #ffffff);
       display: flex;
       flex-direction: column;
+    }
+
+    .detections-section.standalone {
+      border-top: none;
     }
 
     .section-header {
@@ -724,34 +733,44 @@ export class UptEventDrawer extends LitElement {
     if (!this.visible) return nothing;
 
     const camMap = new Map(this.cameras.map((c) => [c.camera_id, c.name]));
-    const ordered = [...this.events].reverse();
+    const reversed = [...this.events].reverse();
+    const ordered =
+      this.maxEvents > 0 ? reversed.slice(0, this.maxEvents) : reversed;
+    const listHeightStyle =
+      this.maxHeightPx > 0
+        ? `max-height: ${this.maxHeightPx}px;`
+        : "max-height: none;";
 
     return html`
-      <div class="detections-section">
-        <div class="section-header">
-          <div class="header-title">
-            <span>Detections</span>
-            <span class="count-badge">${ordered.length}</span>
-          </div>
+      <div class="detections-section ${this.standalone ? "standalone" : ""}">
+        ${this.showHeader
+          ? html`
+              <div class="section-header">
+                <div class="header-title">
+                  <span>${this.headerTitle}</span>
+                  <span class="count-badge">${ordered.length}</span>
+                </div>
 
-          <button
-            type="button"
-            class="mode-toggle-btn"
-            @click=${this.emitToggleMode}
-            aria-label=${this.listExpanded
-              ? "Switch to filmstrip view"
-              : "Switch to list view"}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d=${this.listExpanded
-                  ? UI_ICONS.viewCarousel
-                  : UI_ICONS.formatList}
-              ></path>
-            </svg>
-            <span>${this.listExpanded ? "Strip" : "List"}</span>
-          </button>
-        </div>
+                <button
+                  type="button"
+                  class="mode-toggle-btn"
+                  @click=${this.emitToggleMode}
+                  aria-label=${this.listExpanded
+                    ? "Switch to filmstrip view"
+                    : "Switch to list view"}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d=${this.listExpanded
+                        ? UI_ICONS.viewCarousel
+                        : UI_ICONS.formatList}
+                    ></path>
+                  </svg>
+                  <span>${this.listExpanded ? "Strip" : "List"}</span>
+                </button>
+              </div>
+            `
+          : nothing}
 
         ${ordered.length === 0
           ? html`
@@ -761,7 +780,7 @@ export class UptEventDrawer extends LitElement {
             `
           : this.listExpanded
             ? html`
-                <div class="list-drawer">
+                <div class="list-drawer" style=${listHeightStyle}>
                   ${ordered.map((ev) => {
                     const types = this.getDisplayTypes(ev);
                     const primary = types[0] ?? getEventPrimaryType(ev);
