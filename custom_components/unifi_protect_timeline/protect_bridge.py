@@ -322,39 +322,131 @@ class ProtectBridge:
         except Exception:
             return None, None
 
+    def _collect_registry_devices(self, dev_reg: Any) -> list[Any]:
+        """Collect DeviceRegistry entries without deprecated mapping access."""
+        if dev_reg is None:
+            return []
+
+        config_entries = getattr(self.hass, "config_entries", None)
+        if config_entries is not None:
+            try:
+                from homeassistant.helpers import device_registry as dr
+
+                entries_for_config = getattr(
+                    dr, "async_entries_for_config_entry", None
+                )
+            except Exception:
+                entries_for_config = None
+
+            if callable(entries_for_config):
+                scoped: list[Any] = []
+                seen_ids: set[str] = set()
+                for protect_entry in config_entries.async_entries(UNIFIPROTECT_DOMAIN):
+                    entry_id = getattr(protect_entry, "entry_id", None)
+                    if not entry_id:
+                        continue
+                    for device in entries_for_config(dev_reg, entry_id) or ():
+                        dev_id = getattr(device, "id", None)
+                        if dev_id is not None and dev_id in seen_ids:
+                            continue
+                        if dev_id is not None:
+                            seen_ids.add(dev_id)
+                        scoped.append(device)
+                if scoped:
+                    return scoped
+
+        devices_container = getattr(dev_reg, "devices", None)
+        if devices_container is None:
+            return []
+        if isinstance(devices_container, dict):
+            return list(devices_container.values())
+
+        # HA 2026.9+ yields DeviceEntry directly on iteration (avoiding deprecated
+        # .values()), while older HA yields device_id strings resolvable via async_get.
+        devices: list[Any] = []
+        async_get = getattr(dev_reg, "async_get", None)
+        for item in devices_container:
+            if isinstance(item, str):
+                if callable(async_get):
+                    resolved = async_get(item)
+                    if resolved is not None:
+                        devices.append(resolved)
+            else:
+                devices.append(item)
+        return devices
+
+    def _collect_camera_entities(self, ent_reg: Any) -> list[Any]:
+        """Collect camera.* EntityRegistry entries."""
+        if ent_reg is None:
+            return []
+        entities_container = getattr(ent_reg, "entities", None)
+        if entities_container is None:
+            return []
+        raw_entities = (
+            entities_container.values()
+            if hasattr(entities_container, "values")
+            else entities_container
+        )
+        return [
+            entity
+            for entity in raw_entities
+            if getattr(entity, "domain", None) == "camera"
+        ]
+
     def _match_ha_camera_entities(
-        self, cam_id: str, cam: Any, ent_reg: Any, dev_reg: Any
+        self,
+        cam_id: str,
+        cam: Any,
+        ent_reg: Any,
+        dev_reg: Any,
+        *,
+        devices: list[Any] | None = None,
+        camera_entities: list[Any] | None = None,
     ) -> list[str]:
         """Find HA camera.* entity IDs belonging to a UniFi Protect camera."""
-        if ent_reg is None:
+        if ent_reg is None and camera_entities is None:
             return []
 
         cam_mac = _normalize_mac(getattr(cam, "mac", ""))
         matching_device_ids: set[str] = set()
-        if dev_reg is not None:
-            for device in getattr(dev_reg, "devices", {}).values():
-                dev_matched = False
-                for domain, ident in getattr(device, "identifiers", set()):
-                    if domain == UNIFIPROTECT_DOMAIN and (
-                        ident == cam_id
-                        or ident.endswith(f"_{cam_id}")
-                        or (cam_mac and _normalize_mac(ident) == cam_mac)
+        reg_devices = (
+            devices if devices is not None else self._collect_registry_devices(dev_reg)
+        )
+        for device in reg_devices:
+            dev_matched = False
+            for raw_ident in getattr(device, "identifiers", ()) or ():
+                if not isinstance(raw_ident, (tuple, list)) or len(raw_ident) < 2:
+                    continue
+                domain, ident = raw_ident[0], raw_ident[1]
+                ident_str = str(ident)
+                if domain == UNIFIPROTECT_DOMAIN and (
+                    ident_str == cam_id
+                    or ident_str.endswith(f"_{cam_id}")
+                    or (cam_mac and _normalize_mac(ident_str) == cam_mac)
+                ):
+                    dev_matched = True
+                    break
+            if not dev_matched and cam_mac:
+                for raw_conn in getattr(device, "connections", ()) or ():
+                    if not isinstance(raw_conn, (tuple, list)) or len(raw_conn) < 2:
+                        continue
+                    conn_type, conn_val = raw_conn[0], raw_conn[1]
+                    if (
+                        str(conn_type).lower() == "mac"
+                        and _normalize_mac(conn_val) == cam_mac
                     ):
                         dev_matched = True
                         break
-                if not dev_matched and cam_mac:
-                    for conn_type, conn_val in getattr(device, "connections", set()):
-                        if (
-                            str(conn_type).lower() == "mac"
-                            and _normalize_mac(conn_val) == cam_mac
-                        ):
-                            dev_matched = True
-                            break
-                if dev_matched:
-                    matching_device_ids.add(device.id)
+            if dev_matched:
+                matching_device_ids.add(device.id)
 
         candidates: list[tuple[int, str]] = []
-        for entity in getattr(ent_reg, "entities", {}).values():
+        reg_entities = (
+            camera_entities
+            if camera_entities is not None
+            else self._collect_camera_entities(ent_reg)
+        )
+        for entity in reg_entities:
             if getattr(entity, "domain", None) != "camera":
                 continue
             unique_id = str(getattr(entity, "unique_id", "") or "")
@@ -453,6 +545,8 @@ class ProtectBridge:
     async def async_get_cameras(self) -> list[dict[str, Any]]:
         """Return camera descriptors mapped to HA entity IDs."""
         ent_reg, dev_reg = self._get_registries()
+        reg_devices = self._collect_registry_devices(dev_reg)
+        camera_entities = self._collect_camera_entities(ent_reg)
         cameras: list[dict[str, Any]] = []
         self._camera_to_client.clear()
         self._entity_to_camera.clear()
@@ -470,7 +564,12 @@ class ProtectBridge:
                 cid = str(getattr(cam, "id", cam_id))
                 self._camera_to_client[cid] = client
                 ha_entities = self._match_ha_camera_entities(
-                    cid, cam, ent_reg, dev_reg
+                    cid,
+                    cam,
+                    ent_reg,
+                    dev_reg,
+                    devices=reg_devices,
+                    camera_entities=camera_entities,
                 )
                 primary_entity = ha_entities[0] if ha_entities else None
                 for eid in ha_entities:

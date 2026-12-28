@@ -621,6 +621,13 @@ export abstract class UptBaseEditor<
       }
     }
 
+    if (
+      Array.isArray(merged.default_filters) &&
+      merged.default_filters.length === 0
+    ) {
+      delete merged.default_filters;
+    }
+
     for (const [key, val] of Object.entries(merged)) {
       if (key === "type") continue;
       if (val === undefined || val === "") {

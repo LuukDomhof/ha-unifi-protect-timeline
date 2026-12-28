@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.14] - 2026-12-28
+
+### Added
+- **Configurable Default Event Filters (`default_filters`)**: Added `default_filters` to both the Timeline card (`custom:unifi-protect-timeline-card`) and standalone Filters card (`custom:unifi-protect-filters-card`), along with a **Default active filters** multi-select in their visual editors. Pre-selects detection types on initial load (leaving empty shows all events) while preserving instant client-side chip toggling and never overwriting manual selections.
+
+### Fixed
+- **Device Registry Unpacking Crash & HA 2027.9 Deprecation (#3)**: Hardened `ProtectBridge._match_ha_camera_entities` against variable-length `identifiers` and `connections` tuples (e.g., AdGuard Home's 4-tuple identifiers) so unrelated integrations can no longer crash `unifi_protect_timeline/status`. Replaced deprecated `device_registry.devices.values()` mapping access with HA 2027.9-compatible scoped/direct iteration and hoisted registry collection out of the per-camera loop.
+- **Clipped Multi-Camera Switcher Popover (#4)**: Refactored `.camera-popover` into a scrollable, viewport-clamped floating overlay (using the HTML Top Layer with `position: fixed` fallback) mounted outside transformed overlay slots so 10+ camera lists are never clipped by `.player-root` or `ha-card` across all 8 overlay zones and fullscreen modes.
+
 ## [0.1.0-beta.13] - 2026-12-27
 
 ### Added

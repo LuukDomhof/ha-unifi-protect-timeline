@@ -56,6 +56,7 @@ const SHARED_LABELS: Record<string, string> = {
   timeline_height: "Timeline height (px)",
   timeline_collapsed: "Collapse timeline scrub bar by default",
   visible_filters: "Visible detection filter chips",
+  default_filters: "Default active filters",
   detections_view: "Default detections layout",
   group_overlapping_events: "Group overlapping detections",
   max_height: "Max list height (px, 0 = unlimited)",
@@ -68,6 +69,8 @@ const SHARED_LABELS: Record<string, string> = {
 const SHARED_HELPERS: Record<string, string> = {
   camera: "Filtered to UniFi Protect cameras when available.",
   cameras: "Select cameras for multi-camera display.",
+  default_filters:
+    "Pre-selected detection types when the card loads. Leave empty to show all events.",
   sync_group:
     "Pick an existing sync group from this dashboard or type a new name to link cards together.",
   tap_action:
@@ -401,6 +404,7 @@ export class UnifiProtectFiltersCardEditor extends UptBaseEditor<FiltersCardConf
       sync_group: config.sync_group ?? "",
       title: config.title ?? "",
       visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
+      default_filters: config.default_filters ?? [],
     };
   }
 
@@ -414,6 +418,16 @@ export class UnifiProtectFiltersCardEditor extends UptBaseEditor<FiltersCardConf
       { name: "title", selector: { text: {} } },
       {
         name: "visible_filters",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: SHARED_FILTER_OPTIONS,
+          },
+        },
+      },
+      {
+        name: "default_filters",
         selector: {
           select: {
             multiple: true,

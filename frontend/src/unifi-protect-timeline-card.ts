@@ -251,6 +251,7 @@ export class UnifiProtectTimelineCard extends LitElement {
       entityIds: this.getConfiguredEntityIds(),
       mode: this.config.mode ?? "single",
       defaultZoom: this.config.default_zoom,
+      defaultFilters: this.config.default_filters,
       playbackQuality: this.config.playback_quality ?? "auto",
       drawerOpen: initialList,
       timelineCollapsed: Boolean(this.config.timeline_collapsed),

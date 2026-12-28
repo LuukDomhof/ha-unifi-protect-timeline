@@ -176,6 +176,7 @@ export interface CardConfig {
   default_zoom?: ZoomPreset;
   playback_quality?: PlaybackQuality;
   visible_filters?: DetectionType[];
+  default_filters?: DetectionType[];
   detections_view?: DetectionsView;
   show_event_drawer?: boolean;
   show_filmstrip?: boolean;
@@ -236,6 +237,7 @@ export interface FiltersCardConfig {
   title?: string;
   sync_group?: string;
   visible_filters?: DetectionType[];
+  default_filters?: DetectionType[];
 }
 
 export interface EventsCardConfig {

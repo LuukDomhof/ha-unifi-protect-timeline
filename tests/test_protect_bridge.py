@@ -347,6 +347,81 @@ class TestProtectBridge(unittest.IsolatedAsyncioTestCase):
             places=1,
         )
 
+    async def test_variable_length_identifiers_and_connections_do_not_crash(self) -> None:
+        dev_reg = dr.async_get(self.hass)
+        # Reproduces Issue #3: AdGuard Home registers 4-tuple identifiers; also test 1-tuple/empty/connections
+        dev_reg.devices["adguard_dev"] = type(
+            "Dev",
+            (),
+            {
+                "id": "adguard_dev",
+                "identifiers": {
+                    ("adguard", "192.168.1.228", 80, "/control/"),
+                    ("single_elem",),
+                    (),
+                    ("unifiprotect", 12345),
+                },
+                "connections": {
+                    ("mac", "00:11:22:33:44:55", "extra"),
+                    ("malformed",),
+                },
+            },
+        )()
+
+        cameras = await self.bridge.async_get_cameras()
+        self.assertEqual(len(cameras), 1)
+        self.assertEqual(cameras[0]["camera_id"], "cam_front")
+        self.assertEqual(cameras[0]["entity_id"], "camera.front_door_high")
+
+    async def test_device_registry_ha_2026_9_container_iteration_without_values(self) -> None:
+        dev_entry = type(
+            "Dev",
+            (),
+            {"id": "dev_1", "identifiers": {(UNIFIPROTECT_DOMAIN, "cam_front")}},
+        )()
+
+        class Ha20269DeviceContainer:
+            def __iter__(self):
+                return iter([dev_entry])
+
+            def values(self):
+                raise AssertionError("Deprecated .values() must not be called")
+
+        class Ha20269DeviceRegistry:
+            def __init__(self) -> None:
+                self.devices = Ha20269DeviceContainer()
+
+        self.hass.data["_device_registry"] = Ha20269DeviceRegistry()
+        cameras = await self.bridge.async_get_cameras()
+        self.assertEqual(len(cameras), 1)
+        self.assertEqual(cameras[0]["entity_id"], "camera.front_door_high")
+
+    async def test_device_registry_key_iteration_resolves_via_async_get(self) -> None:
+        dev_entry = type(
+            "Dev",
+            (),
+            {"id": "dev_1", "identifiers": {(UNIFIPROTECT_DOMAIN, "cam_front")}},
+        )()
+
+        class LegacyDeviceContainer:
+            def __iter__(self):
+                return iter(["dev_1"])
+
+            def values(self):
+                raise AssertionError("Deprecated .values() must not be called")
+
+        class LegacyDeviceRegistry:
+            def __init__(self) -> None:
+                self.devices = LegacyDeviceContainer()
+
+            def async_get(self, dev_id: str):
+                return dev_entry if dev_id == "dev_1" else None
+
+        self.hass.data["_device_registry"] = LegacyDeviceRegistry()
+        cameras = await self.bridge.async_get_cameras()
+        self.assertEqual(len(cameras), 1)
+        self.assertEqual(cameras[0]["entity_id"], "camera.front_door_high")
+
 
 class TestVideoChunkLRUCache(unittest.TestCase):
     def test_byte_budget_and_entry_eviction(self) -> None:

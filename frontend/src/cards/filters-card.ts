@@ -97,6 +97,7 @@ export class UnifiProtectFiltersCard extends LitElement {
     return {
       hass: this.hass,
       entityIds: [],
+      defaultFilters: this.config.default_filters,
       needsEvents: false,
       needsDataSource: false,
       needsScrubTrack: false,

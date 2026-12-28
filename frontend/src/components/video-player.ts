@@ -30,6 +30,7 @@ import {
   overlayZonesHasControl,
   sanitizeFullscreenOverlayZones,
 } from "../utils/ha-actions";
+import { computeFloatingPopoverPosition } from "../utils/popover";
 import { formatTimeFull } from "../utils/time";
 
 const MIN_VIDEO_ZOOM = 1;
@@ -100,6 +101,7 @@ export class UptVideoPlayer extends LitElement {
   @state() private muted = true;
   @state() private speedIndex = 1; // 1x
   @state() private cameraMenuOpen = false;
+  @state() private cameraMenuZone: OverlayZone = "top_left";
   @state() private speedMenuOpen = false;
   @state() private zoomMenuOpen = false;
   @state() private isFullscreen = false;
@@ -120,7 +122,10 @@ export class UptVideoPlayer extends LitElement {
   @query(".scrub-preview-video") private scrubVideoEl?: HTMLVideoElement;
   @query(".player-root") private rootEl?: HTMLElement;
   @query(".media-viewport") private viewportEl?: HTMLElement;
+  @query(".camera-popover") private cameraPopoverEl?: HTMLElement;
 
+  private cameraTriggerEl: HTMLElement | null = null;
+  private cameraListenersAttached = false;
   private pendingMainSeekSec: number | null = null;
   private pendingScrubSeekSec: number | null = null;
 
@@ -190,6 +195,7 @@ export class UptVideoPlayer extends LitElement {
   private boundFullscreenChange = () => {
     const active = this.isNativeFullscreenOnRoot;
     this.isFullscreen = active;
+    this.cameraMenuOpen = false;
     if (!active) {
       if (
         this.nativeFsRequestedAt > 0 &&
@@ -559,24 +565,32 @@ export class UptVideoPlayer extends LitElement {
     }
 
     .camera-popover {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
+      position: fixed;
+      inset: auto;
+      margin: 0;
       min-width: 210px;
-      max-width: 280px;
+      max-width: min(280px, calc(100vw - 16px));
+      max-height: min(45vh, 320px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
       background: var(--upt-bg, #1c1c1c);
       color: var(--upt-text, #e1e1e1);
       border: 1px solid var(--upt-card-border, rgba(127, 127, 127, 0.2));
       border-radius: 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
       padding: 6px;
-      z-index: 12;
+      box-sizing: border-box;
+      z-index: 10000;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
     .camera-option {
+      flex-shrink: 0;
       min-height: 44px;
       padding: 0 12px;
       border-radius: 10px;
@@ -1296,28 +1310,24 @@ export class UptVideoPlayer extends LitElement {
       max-width: 100%;
     }
 
-    .camera-popover.pop-down,
     .speed-popover.pop-down,
     .zoom-popover.pop-down {
       top: calc(100% + 6px);
       bottom: auto;
     }
 
-    .camera-popover.pop-up,
     .speed-popover.pop-up,
     .zoom-popover.pop-up {
       bottom: calc(100% + 6px);
       top: auto;
     }
 
-    .camera-popover.align-left,
     .speed-popover.align-left,
     .zoom-popover.align-left {
       left: 0;
       right: auto;
     }
 
-    .camera-popover.align-center,
     .speed-popover.align-center,
     .zoom-popover.align-center {
       left: 50%;
@@ -1325,14 +1335,12 @@ export class UptVideoPlayer extends LitElement {
       transform: translateX(-50%);
     }
 
-    .camera-popover.align-right,
     .speed-popover.align-right,
     .zoom-popover.align-right {
       right: 0;
       left: auto;
     }
 
-    .camera-popover.pop-right,
     .speed-popover.pop-right,
     .zoom-popover.pop-right {
       left: calc(100% + 8px);
@@ -1342,7 +1350,6 @@ export class UptVideoPlayer extends LitElement {
       transform: translateY(-50%);
     }
 
-    .camera-popover.pop-left,
     .speed-popover.pop-left,
     .zoom-popover.pop-left {
       right: calc(100% + 8px);
@@ -1469,6 +1476,7 @@ export class UptVideoPlayer extends LitElement {
       this.boundFullscreenChange
     );
     document.removeEventListener("keydown", this.boundKeyDown);
+    this.detachCameraMenuListeners();
     this.clearFsHideTimer();
     this.clearCardTimers();
     if (this.singleTapTimer) window.clearTimeout(this.singleTapTimer);
@@ -1476,6 +1484,126 @@ export class UptVideoPlayer extends LitElement {
       this.isFullscreen = false;
       this.pseudoFullscreen = false;
       this.notifyFullscreenChange();
+    }
+  }
+
+  private attachCameraMenuListeners(): void {
+    if (this.cameraListenersAttached) return;
+    this.cameraListenersAttached = true;
+    window.addEventListener("pointerdown", this.boundWindowPointerDown, true);
+    window.addEventListener("resize", this.boundWindowViewportChange);
+    window.addEventListener("scroll", this.boundWindowViewportChange, true);
+  }
+
+  private detachCameraMenuListeners(): void {
+    if (!this.cameraListenersAttached) return;
+    this.cameraListenersAttached = false;
+    window.removeEventListener("pointerdown", this.boundWindowPointerDown, true);
+    window.removeEventListener("resize", this.boundWindowViewportChange);
+    window.removeEventListener("scroll", this.boundWindowViewportChange, true);
+  }
+
+  private boundWindowPointerDown = (e: PointerEvent): void => {
+    if (!this.cameraMenuOpen) return;
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    if (this.cameraPopoverEl && path.includes(this.cameraPopoverEl)) return;
+    if (this.cameraTriggerEl && path.includes(this.cameraTriggerEl)) return;
+    this.cameraMenuOpen = false;
+    this.scheduleFsHide();
+    this.scheduleCardHide();
+  };
+
+  private boundWindowViewportChange = (e: Event): void => {
+    if (!this.cameraMenuOpen) return;
+    if (e.type === "scroll" && this.cameraPopoverEl) {
+      const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+      if (path.includes(this.cameraPopoverEl)) return;
+    }
+    this.positionCameraPopover();
+  };
+
+  private openAndPositionCameraPopover(scrollActiveIntoView = false): void {
+    const pop = this.cameraPopoverEl;
+    if (!pop) return;
+
+    this.attachCameraMenuListeners();
+
+    // Promote to browser Top Layer when supported so ancestor overflow:hidden,
+    // transforms (e.g. middle overlay slots / Bubble Card popups), and native
+    // fullscreen never clip the camera list.
+    const topLayerPop = pop as HTMLElement & {
+      showPopover?: () => void;
+    };
+    if (typeof topLayerPop.showPopover === "function") {
+      try {
+        if (!pop.matches(":popover-open")) {
+          topLayerPop.showPopover();
+        }
+      } catch {
+        // Fallback to position: fixed inside .player-root when Top Layer is unavailable.
+      }
+    }
+
+    this.positionCameraPopover();
+
+    if (scrollActiveIntoView) {
+      const activeOpt = pop.querySelector(".camera-option.active") as
+        | HTMLElement
+        | null;
+      activeOpt?.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  private positionCameraPopover(): void {
+    const pop = this.cameraPopoverEl;
+    if (!pop) return;
+    const trigger =
+      this.cameraTriggerEl && this.cameraTriggerEl.isConnected
+        ? this.cameraTriggerEl
+        : (this.renderRoot.querySelector(
+            "[data-camera-trigger]"
+          ) as HTMLElement | null);
+    if (!trigger) {
+      this.cameraMenuOpen = false;
+      return;
+    }
+
+    const rect = trigger.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (
+      rect.width === 0 &&
+      rect.height === 0 &&
+      rect.top === 0 &&
+      rect.left === 0
+    ) {
+      return;
+    }
+    if (rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) {
+      this.cameraMenuOpen = false;
+      return;
+    }
+
+    const layout = computeFloatingPopoverPosition(
+      rect,
+      this.cameraMenuZone,
+      { width: vw, height: vh },
+      {
+        popoverWidth: pop.offsetWidth || 240,
+        popoverHeight: pop.scrollHeight || pop.offsetHeight || 0,
+      }
+    );
+
+    pop.style.left = `${layout.left}px`;
+    pop.style.right = "auto";
+    pop.style.maxWidth = `${layout.maxWidth}px`;
+    pop.style.maxHeight = `${layout.maxHeight}px`;
+    if (layout.top !== undefined) {
+      pop.style.top = `${layout.top}px`;
+      pop.style.bottom = "auto";
+    } else if (layout.bottom !== undefined) {
+      pop.style.bottom = `${layout.bottom}px`;
+      pop.style.top = "auto";
     }
   }
 
@@ -1587,6 +1715,22 @@ export class UptVideoPlayer extends LitElement {
   };
 
   protected updated(changed: Map<string, unknown>): void {
+    if (changed.has("cameraMenuOpen")) {
+      if (this.cameraMenuOpen) {
+        this.openAndPositionCameraPopover(true);
+      } else {
+        this.detachCameraMenuListeners();
+        this.cameraTriggerEl = null;
+      }
+    } else if (
+      this.cameraMenuOpen &&
+      (changed.has("cameras") ||
+        changed.has("isFullscreen") ||
+        changed.has("pseudoFullscreen"))
+    ) {
+      this.openAndPositionCameraPopover(false);
+    }
+
     if (
       (changed.has("showLiveGrid") ||
         changed.has("isLive") ||
@@ -2586,7 +2730,6 @@ export class UptVideoPlayer extends LitElement {
     const activeCam = this.camera;
     const displayName = activeCam?.name || this.cardTitle || "UniFi Protect";
     const hasMultipleCams = this.cameras.length > 1;
-    const dirClass = this.popoverDirClass(zone);
 
     if (!hasMultipleCams) {
       return html`
@@ -2606,14 +2749,18 @@ export class UptVideoPlayer extends LitElement {
         <button
           class="glass-pill"
           type="button"
+          data-camera-trigger="true"
           aria-haspopup="listbox"
           aria-expanded=${String(this.cameraMenuOpen)}
           aria-label="Switch camera"
           @pointerdown=${this.stopOverlayPointer}
           @click=${(e: Event) => {
             e.stopPropagation();
+            const trigger = e.currentTarget as HTMLElement | null;
             this.cameraMenuOpen = !this.cameraMenuOpen;
             if (this.cameraMenuOpen) {
+              this.cameraTriggerEl = trigger;
+              this.cameraMenuZone = zone;
               this.speedMenuOpen = false;
               this.zoomMenuOpen = false;
               this.clearFsHideTimer();
@@ -2634,39 +2781,43 @@ export class UptVideoPlayer extends LitElement {
             <path d=${UI_ICONS.chevronDown}></path>
           </svg>
         </button>
-        ${this.cameraMenuOpen
-          ? html`
-              <div
-                class="camera-popover ${dirClass}"
-                role="listbox"
-                @pointerdown=${(e: Event) => e.stopPropagation()}
-                @click=${(e: Event) => e.stopPropagation()}
-              >
-                ${this.cameras.map(
-                  (cam) => html`
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected=${String(
-                        cam.camera_id === activeCam?.camera_id
-                      )}
-                      class="camera-option ${cam.camera_id === activeCam?.camera_id
-                        ? "active"
-                        : ""}"
-                      @click=${() => this.emitSelectCamera(cam.camera_id)}
-                    >
-                      <span class="camera-option-left">
-                        <span
-                          class="cam-status-dot ${cam.is_connected ? "" : "offline"}"
-                        ></span>
-                        <span class="camera-option-name">${cam.name}</span>
-                      </span>
-                    </button>
-                  `
-                )}
-              </div>
-            `
-          : nothing}
+      </div>
+    `;
+  }
+
+  private renderCameraPopover(activeCam?: ProtectCamera) {
+    if (!this.cameraMenuOpen || this.cameras.length <= 1) return nothing;
+    return html`
+      <div
+        class="camera-popover"
+        popover="manual"
+        role="listbox"
+        aria-label="Select camera"
+        @pointerdown=${(e: Event) => e.stopPropagation()}
+        @click=${(e: Event) => e.stopPropagation()}
+        @wheel=${(e: Event) => e.stopPropagation()}
+        @touchmove=${(e: Event) => e.stopPropagation()}
+      >
+        ${this.cameras.map(
+          (cam) => html`
+            <button
+              type="button"
+              role="option"
+              aria-selected=${String(cam.camera_id === activeCam?.camera_id)}
+              class="camera-option ${cam.camera_id === activeCam?.camera_id
+                ? "active"
+                : ""}"
+              @click=${() => this.emitSelectCamera(cam.camera_id)}
+            >
+              <span class="camera-option-left">
+                <span
+                  class="cam-status-dot ${cam.is_connected ? "" : "offline"}"
+                ></span>
+                <span class="camera-option-name">${cam.name}</span>
+              </span>
+            </button>
+          `
+        )}
       </div>
     `;
   }
@@ -3165,6 +3316,7 @@ export class UptVideoPlayer extends LitElement {
               }}
             ></div>`
           : nothing}
+        ${this.renderCameraPopover(activeCam)}
 
         ${topHasItems
           ? html`

@@ -356,4 +356,104 @@ describe("TimelineStore (beta.7 playback engine)", () => {
     session.stepZoom("out");
     expect(session.state.activeZoom).toBe("1h");
   });
+
+  it("initializes activeFilters from defaultFilters, reacts to editor edits, and preserves user chip toggles", async () => {
+    const now = Date.now();
+    const events: TimelineEvent[] = [
+      {
+        id: "ev_person",
+        camera_id: "cam_front",
+        entity_id: "camera.front_door",
+        type: "motion",
+        smart_detect_types: ["person"],
+        start: now - 120_000,
+        end: now - 100_000,
+        score: 90,
+        thumbnail_url: null,
+      },
+      {
+        id: "ev_motion",
+        camera_id: "cam_front",
+        entity_id: "camera.front_door",
+        type: "motion",
+        smart_detect_types: [],
+        start: now - 90_000,
+        end: now - 80_000,
+        score: 50,
+        thumbnail_url: null,
+      },
+    ];
+    const { hass, calls } = createTestHass(events);
+    const session = acquireSession("default_filters_test");
+
+    const unsubMain = session.attachSubscriber(
+      "main",
+      {
+        hass,
+        entityIds: ["camera.front_door"],
+        defaultFilters: ["person", "vehicle", "person"],
+        needsEvents: true,
+        needsDataSource: true,
+      },
+      () => undefined
+    );
+
+    expect(session.state.activeFilters).toEqual(["person", "vehicle"]);
+
+    await flushAsync();
+    // Initial filtered events exclude motion while full event pool stays cached client-side
+    expect(session.getFilteredEvents().map((e) => e.id)).toEqual(["ev_person"]);
+    const eventCallsBeforeToggle = calls.filter(
+      (c) => c.type === "unifi_protect_timeline/events"
+    );
+    expect(eventCallsBeforeToggle.length).toBe(1);
+    expect(eventCallsBeforeToggle[0].types).toBeUndefined();
+
+    // Updating defaultFilters before user clicks a chip updates activeFilters (editor preview)
+    session.updateSubscriber("main", {
+      hass,
+      entityIds: ["camera.front_door"],
+      defaultFilters: ["ring"],
+      needsEvents: true,
+      needsDataSource: true,
+    });
+    expect(session.state.activeFilters).toEqual(["ring"]);
+
+    // Clearing defaultFilters before user interaction reverts to ["all"]
+    session.updateSubscriber("main", {
+      hass,
+      entityIds: ["camera.front_door"],
+      defaultFilters: [],
+      needsEvents: true,
+      needsDataSource: true,
+    });
+    expect(session.state.activeFilters).toEqual(["all"]);
+
+    // Once user toggles a chip, subsequent config updates never overwrite their choice
+    session.setFilters(["motion"]);
+    expect(session.getFilteredEvents().map((e) => e.id)).toEqual([
+      "ev_person",
+      "ev_motion",
+    ]);
+    // Chip toggling is purely client-side (zero extra WS calls)
+    expect(
+      calls.filter((c) => c.type === "unifi_protect_timeline/events").length
+    ).toBe(1);
+
+    const unsubFilters = session.attachSubscriber(
+      "filters",
+      {
+        hass,
+        entityIds: [],
+        defaultFilters: ["person"],
+        needsEvents: false,
+        needsDataSource: false,
+      },
+      () => undefined
+    );
+    expect(session.state.activeFilters).toEqual(["motion"]);
+
+    unsubFilters();
+    unsubMain();
+  });
 });

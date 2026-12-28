@@ -63,6 +63,7 @@ const LABELS: Record<string, string> = {
   default_zoom: "Default zoom",
   playback_quality: "Playback quality",
   visible_filters: "Visible detection filter chips",
+  default_filters: "Default active filters",
   sync_group: "Sync group (optional)",
   tap_action: "Tap action",
   hold_action: "Hold action",
@@ -72,6 +73,8 @@ const LABELS: Record<string, string> = {
 const HELPERS: Record<string, string> = {
   camera: "Filtered to UniFi Protect cameras when available.",
   cameras: "Select cameras for stacked lanes or quick switching.",
+  default_filters:
+    "Pre-selected detection types when the card loads. Leave empty to show all events.",
   sync_group:
     "Pick an existing sync group from this dashboard or type a new name to link cards together.",
   tap_action:
@@ -211,9 +214,20 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
           },
         },
       },
+      {
+        name: "default_filters",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "dropdown",
+            options: SHARED_FILTER_OPTIONS,
+          },
+        },
+      },
     ];
     const filtersData: Record<string, unknown> = {
       visible_filters: config.visible_filters ?? DEFAULT_VISIBLE_FILTERS,
+      default_filters: config.default_filters ?? [],
     };
 
     const eventsSchema: HaFormSchema[] = [

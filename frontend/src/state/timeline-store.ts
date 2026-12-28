@@ -7,6 +7,7 @@ import {
 import { createDataSource, type TimelineDataSource } from "../data/data-source";
 import type {
   DataMode,
+  DetectionType,
   FilterValue,
   GroupedTimelineEvent,
   HomeAssistant,
@@ -40,6 +41,7 @@ export interface SubscriberOptions {
   entityIds: string[];
   mode?: ViewMode;
   defaultZoom?: ZoomPreset;
+  defaultFilters?: DetectionType[];
   playbackQuality?: PlaybackQuality;
   drawerOpen?: boolean;
   timelineCollapsed?: boolean;
@@ -137,6 +139,7 @@ export class TimelineSession {
   private loadPlaybackSeq = 0;
   private scrubTrackSeq = 0;
   private userAdjustedWindow = false;
+  private userAdjustedFilters = false;
   private hasExplicitZoom = false;
   private drawerInitialized = false;
   private collapsedInitialized = false;
@@ -291,6 +294,7 @@ export class TimelineSession {
     let nextMode: ViewMode = "single";
     let nextQuality: PlaybackQuality = "auto";
     let nextHass: HomeAssistant | undefined;
+    let configuredDefaultFilters: FilterValue[] | null = null;
     let statePatched = false;
     let nextState = this._state;
 
@@ -311,6 +315,28 @@ export class TimelineSession {
         nextQuality === "auto"
       ) {
         nextQuality = opts.playbackQuality;
+      }
+      if (
+        !this.userAdjustedFilters &&
+        configuredDefaultFilters === null &&
+        Array.isArray(opts.defaultFilters) &&
+        opts.defaultFilters.length > 0
+      ) {
+        const sanitized: FilterValue[] = [];
+        let includesAll = false;
+        for (const raw of opts.defaultFilters) {
+          const token = String(raw ?? "").trim() as FilterValue;
+          if (!token) continue;
+          if (token === "all") {
+            includesAll = true;
+            break;
+          }
+          if (!sanitized.includes(token)) {
+            sanitized.push(token);
+          }
+        }
+        configuredDefaultFilters =
+          includesAll || sanitized.length === 0 ? ["all"] : sanitized;
       }
       if (!this.userAdjustedWindow && opts.defaultZoom && !this.hasExplicitZoom) {
         const spanMs = ZOOM_PRESETS[opts.defaultZoom] ?? ZOOM_PRESETS["1h"];
@@ -343,6 +369,17 @@ export class TimelineSession {
           ...nextState,
           timelineCollapsed: opts.timelineCollapsed,
         };
+        statePatched = true;
+      }
+    }
+
+    if (!this.userAdjustedFilters) {
+      const targetFilters: FilterValue[] = configuredDefaultFilters ?? ["all"];
+      const sameFilters =
+        targetFilters.length === nextState.activeFilters.length &&
+        targetFilters.every((val, idx) => val === nextState.activeFilters[idx]);
+      if (!sameFilters) {
+        nextState = { ...nextState, activeFilters: targetFilters };
         statePatched = true;
       }
     }
@@ -1132,6 +1169,7 @@ export class TimelineSession {
   }
 
   setFilters(filters: FilterValue[]): void {
+    this.userAdjustedFilters = true;
     this.setState({ activeFilters: filters });
   }
 

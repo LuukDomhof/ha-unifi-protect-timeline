@@ -30,6 +30,7 @@ import {
   sanitizeOverlayZones,
   setZoneControls,
 } from "../utils/ha-actions";
+import { computeFloatingPopoverPosition } from "../utils/popover";
 
 function makeHass(
   states: Record<string, { friendly_name: string }>,
@@ -470,5 +471,84 @@ describe("ui helpers", () => {
     expect(hasAction(undefined)).toBe(false);
     expect(hasAction({ action: "none" })).toBe(false);
     expect(hasAction({ action: "navigate", navigation_path: "#popup" })).toBe(true);
+  });
+
+  it("computes viewport-clamped floating popover layouts across all 8 overlay zones", () => {
+    const vp = { width: 1200, height: 800 };
+
+    // top_left opens downward and left-aligned, capping maxHeight for 10+ cameras
+    const topLeft = computeFloatingPopoverPosition(
+      { top: 100, bottom: 136, left: 40, right: 180, width: 140, height: 36 },
+      "top_left",
+      vp,
+      { popoverWidth: 240 }
+    );
+    expect(topLeft.left).toBe(40);
+    expect(topLeft.top).toBe(142);
+    expect(topLeft.bottom).toBeUndefined();
+    expect(topLeft.maxHeight).toBe(320);
+
+    // top_right aligns right edge to trigger without overflowing viewport
+    const topRight = computeFloatingPopoverPosition(
+      { top: 100, bottom: 136, left: 1050, right: 1180, width: 130, height: 36 },
+      "top_right",
+      vp,
+      { popoverWidth: 240 }
+    );
+    expect(topRight.left).toBe(940);
+    expect(topRight.top).toBe(142);
+
+    // bottom_left opens upward hugging above the trigger
+    const bottomLeft = computeFloatingPopoverPosition(
+      { top: 680, bottom: 716, left: 40, right: 180, width: 140, height: 36 },
+      "bottom_left",
+      vp,
+      { popoverWidth: 240 }
+    );
+    expect(bottomLeft.left).toBe(40);
+    expect(bottomLeft.bottom).toBe(126); // 800 - 680 + 6
+    expect(bottomLeft.top).toBeUndefined();
+    expect(bottomLeft.maxHeight).toBe(320);
+
+    // top_left near bottom of viewport flips upward automatically
+    const flippedUp = computeFloatingPopoverPosition(
+      { top: 700, bottom: 736, left: 40, right: 180, width: 140, height: 36 },
+      "top_left",
+      vp,
+      { popoverWidth: 240 }
+    );
+    expect(flippedUp.bottom).toBe(106);
+    expect(flippedUp.top).toBeUndefined();
+
+    // middle_left opens to the right of the trigger, vertically centered
+    const midLeft = computeFloatingPopoverPosition(
+      { top: 380, bottom: 416, left: 20, right: 150, width: 130, height: 36 },
+      "middle_left",
+      vp,
+      { popoverWidth: 240, popoverHeight: 200 }
+    );
+    expect(midLeft.left).toBe(156);
+    expect(midLeft.top).toBe(298);
+
+    // middle_right opens to the left of the trigger
+    const midRight = computeFloatingPopoverPosition(
+      { top: 380, bottom: 416, left: 1050, right: 1180, width: 130, height: 36 },
+      "middle_right",
+      vp,
+      { popoverWidth: 240, popoverHeight: 200 }
+    );
+    expect(midRight.left).toBe(804);
+    expect(midRight.top).toBe(298);
+
+    // Narrow mobile viewport clamps left & maxWidth cleanly
+    const narrow = computeFloatingPopoverPosition(
+      { top: 50, bottom: 86, left: 2, right: 150, width: 148, height: 36 },
+      "top_center",
+      { width: 320, height: 560 },
+      { popoverWidth: 280 }
+    );
+    expect(narrow.left).toBeGreaterThanOrEqual(8);
+    expect(narrow.left + narrow.maxWidth).toBeLessThanOrEqual(320 - 8);
+    expect(narrow.maxHeight).toBeLessThanOrEqual(Math.floor(560 * 0.45));
   });
 });
