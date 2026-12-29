@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.0-beta.15] - 2026-12-29
+
+### Added
+- **Multi-Camera Switcher Warning in Editor (#4)**: Added an actionable warning banner underneath the camera selector in the Timeline card editor whenever multiple cameras are configured without a reachable **Camera name / switcher** overlay control (outside live-grid / hidden-video configs), with a one-click **Add to Top left** button that adds it to both `inactive_controls` and `active_controls`. Also renamed the control option label from **Camera name** to **Camera name / switcher**.
+
+### Fixed
+- **Dynamic Multi-Camera Default Overlay Controls (#4)**: Multi-camera Timeline cards with untouched (omitted) overlay controls now automatically include `camera_name` in `top_left` on hover/tap while keeping single-camera cards and idle overlays clean. Removed hardcoded `inactive_controls` and `active_controls` from `UnifiProtectTimelineCard.getStubConfig` (explicit `{}` clears remain preserved) and cleanly migrated `camera` ↔ `cameras` when switching view modes in the editor.
+
 ## [0.1.0-beta.14] - 2026-12-28
 
 ### Added

@@ -3,6 +3,9 @@ import {
   ALL_VIEWER_CONTROLS,
   DEFAULT_CARD_SECTIONS,
   DEFAULT_FULLSCREEN_CONTROLS,
+  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+  DEFAULT_TIMELINE_MULTI_ACTIVE_CONTROLS,
   OVERLAY_ZONES,
 } from "../constants";
 import type {
@@ -313,6 +316,90 @@ export function resolveOverlayControlZones(
       config.active_controls !== undefined
         ? sanitizeOverlayZones(config.active_controls)
         : sanitizeOverlayZones(defaults.active),
+  };
+}
+
+export function getConfiguredTimelineCameras(
+  config: Pick<CardConfig, "camera" | "cameras">
+): string[] {
+  const list: string[] = [];
+  const primary = config.camera?.trim();
+  if (primary) list.push(primary);
+  for (const raw of config.cameras ?? []) {
+    const cam = raw?.trim();
+    if (cam && !list.includes(cam)) {
+      list.push(cam);
+    }
+  }
+  return list;
+}
+
+export function isMultiCameraTimelineConfig(
+  config: Pick<CardConfig, "mode" | "camera" | "cameras">
+): boolean {
+  return (
+    config.mode === "multi" || getConfiguredTimelineCameras(config).length > 1
+  );
+}
+
+export function hasMultipleTimelineCameras(
+  config: Pick<CardConfig, "mode" | "camera" | "cameras">
+): boolean {
+  const ids = getConfiguredTimelineCameras(config);
+  return ids.length > 1 || (config.mode === "multi" && ids.length === 0);
+}
+
+export function resolveTimelineOverlayControlZones(
+  config: Pick<
+    CardConfig,
+    "mode" | "camera" | "cameras" | "inactive_controls" | "active_controls"
+  >
+): { inactive: OverlayZoneMap; active: OverlayZoneMap } {
+  return resolveOverlayControlZones(config, {
+    inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
+    active: isMultiCameraTimelineConfig(config)
+      ? DEFAULT_TIMELINE_MULTI_ACTIVE_CONTROLS
+      : DEFAULT_TIMELINE_ACTIVE_CONTROLS,
+  });
+}
+
+export function hasReachableCameraSwitcher(
+  inactive: OverlayZoneMap,
+  active: OverlayZoneMap
+): boolean {
+  if (overlayZonesCount(active) > 0) {
+    return overlayZonesHasControl(active, "camera_name");
+  }
+  return overlayZonesHasControl(inactive, "camera_name");
+}
+
+export function needsCameraSwitcherWarning(
+  config: CardConfig,
+  controls?: { inactive: OverlayZoneMap; active: OverlayZoneMap }
+): boolean {
+  const resolved = controls ?? resolveTimelineOverlayControlZones(config);
+  return (
+    resolveCardSections(config).includes("video") &&
+    !config.show_live_grid &&
+    hasMultipleTimelineCameras(config) &&
+    !hasReachableCameraSwitcher(resolved.inactive, resolved.active)
+  );
+}
+
+export function addCameraSwitcherToTopLeft(controls: {
+  inactive: OverlayZoneMap;
+  active: OverlayZoneMap;
+}): {
+  inactive_controls: OverlayZoneMap;
+  active_controls: OverlayZoneMap;
+} {
+  return {
+    inactive_controls: overlayZonesHasControl(controls.inactive, "camera_name")
+      ? controls.inactive
+      : moveOverlayControl(controls.inactive, "camera_name", "top_left", 0),
+    active_controls: overlayZonesHasControl(controls.active, "camera_name")
+      ? controls.active
+      : moveOverlayControl(controls.active, "camera_name", "top_left", 0),
   };
 }
 

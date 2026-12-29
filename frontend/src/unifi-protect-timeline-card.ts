@@ -12,8 +12,6 @@ import "./components/timeline-canvas";
 import "./components/video-player";
 import {
   DEFAULT_CARD_SECTIONS,
-  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-  DEFAULT_TIMELINE_INACTIVE_CONTROLS,
   DEFAULT_VISIBLE_FILTERS,
   UI_ICONS,
   ZOOM_PRESETS,
@@ -39,7 +37,7 @@ import {
   overlayZonesHasControl,
   resolveCardSections,
   resolveFullscreenControlZones,
-  resolveOverlayControlZones,
+  resolveTimelineOverlayControlZones,
 } from "./utils/ha-actions";
 
 declare global {
@@ -141,11 +139,6 @@ export class UnifiProtectTimelineCard extends LitElement {
       group_overlapping_events: true,
       timeline_collapsed: false,
       timeline_height: 150,
-      inactive_controls: { ...DEFAULT_TIMELINE_INACTIVE_CONTROLS },
-      active_controls: {
-        bottom_left: [...(DEFAULT_TIMELINE_ACTIVE_CONTROLS.bottom_left ?? [])],
-        bottom_right: [...(DEFAULT_TIMELINE_ACTIVE_CONTROLS.bottom_right ?? [])],
-      },
       enable_zoom: true,
       aspect_ratio: "16:9",
     };
@@ -222,10 +215,7 @@ export class UnifiProtectTimelineCard extends LitElement {
   }
 
   private getResolvedControls() {
-    return resolveOverlayControlZones(this.config, {
-      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
-      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-    });
+    return resolveTimelineOverlayControlZones(this.config);
   }
 
   private getSessionOptions() {

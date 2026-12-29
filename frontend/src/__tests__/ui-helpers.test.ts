@@ -14,18 +14,22 @@ import type {
 } from "../types";
 import {
   GestureHandler,
+  addCameraSwitcherToTopLeft,
   findDefaultProtectCamera,
   formatRelativeAge,
   getDisplayedOverlayZones,
   hasAction,
   hasInteractiveZoneSwap,
+  hasReachableCameraSwitcher,
   moveOverlayControl,
+  needsCameraSwitcherWarning,
   overlayZonesCount,
   overlayZonesHasControl,
   removeOverlayZone,
   resolveCardSections,
   resolveFullscreenControlZones,
   resolveOverlayControlZones,
+  resolveTimelineOverlayControlZones,
   sanitizeFullscreenOverlayZones,
   sanitizeOverlayZones,
   setZoneControls,
@@ -550,5 +554,164 @@ describe("ui helpers", () => {
     expect(narrow.left).toBeGreaterThanOrEqual(8);
     expect(narrow.left + narrow.maxWidth).toBeLessThanOrEqual(320 - 8);
     expect(narrow.maxHeight).toBeLessThanOrEqual(Math.floor(560 * 0.45));
+  });
+
+  it("resolves dynamic single vs multi-camera timeline overlay defaults while preserving explicit empty overrides", () => {
+    const single = resolveTimelineOverlayControlZones({
+      mode: "single",
+      camera: "camera.front",
+    });
+    expect(single.inactive).toEqual({});
+    expect(single.active).toEqual({
+      bottom_left: ["live_badge"],
+      bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+    });
+
+    const multiMode = resolveTimelineOverlayControlZones({ mode: "multi" });
+    expect(multiMode.inactive).toEqual({});
+    expect(multiMode.active).toEqual({
+      top_left: ["camera_name"],
+      bottom_left: ["live_badge"],
+      bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+    });
+
+    const multiCams = resolveTimelineOverlayControlZones({
+      mode: "single",
+      cameras: ["camera.front", "camera.drive"],
+    });
+    expect(multiCams.inactive).toEqual({});
+    expect(multiCams.active.top_left).toEqual(["camera_name"]);
+
+    // Reverting to single camera with no saved controls returns clean single default
+    const reverted = resolveTimelineOverlayControlZones({
+      mode: "single",
+      camera: "camera.front",
+    });
+    expect(overlayZonesHasControl(reverted.active, "camera_name")).toBe(false);
+
+    // Explicit empty {} is preserved and never snaps back to defaults
+    const cleared = resolveTimelineOverlayControlZones({
+      mode: "multi",
+      cameras: ["camera.front", "camera.drive"],
+      inactive_controls: {},
+      active_controls: {},
+    });
+    expect(cleared).toEqual({ inactive: {}, active: {} });
+
+    // Custom user controls are preserved untouched
+    const custom = resolveTimelineOverlayControlZones({
+      mode: "multi",
+      cameras: ["camera.front", "camera.drive"],
+      inactive_controls: { bottom_left: ["live_badge"] },
+      active_controls: { bottom_right: ["fullscreen"] },
+    });
+    expect(custom).toEqual({
+      inactive: { bottom_left: ["live_badge"] },
+      active: { bottom_right: ["fullscreen"] },
+    });
+  });
+
+  it("evaluates camera switcher reachability and warning conditions accurately", () => {
+    const base = { type: "custom:unifi-protect-timeline-card" };
+
+    // Default single & default multi cards never warn
+    expect(
+      needsCameraSwitcherWarning({ ...base, mode: "single", camera: "camera.front" })
+    ).toBe(false);
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        cameras: ["camera.front", "camera.drive"],
+      })
+    ).toBe(false);
+
+    // Explicit active_controls lacking camera_name warns on multi-camera setups
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        cameras: ["camera.front", "camera.drive"],
+        active_controls: { bottom_right: ["fullscreen"] },
+      })
+    ).toBe(true);
+
+    // mode: "multi" with empty cameras list still warns when switcher is missing
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        active_controls: {},
+        inactive_controls: {},
+      })
+    ).toBe(true);
+
+    // Hidden video section or live grid suppresses the warning
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        cameras: ["camera.front", "camera.drive"],
+        sections: ["timeline", "events"],
+        active_controls: { bottom_right: ["fullscreen"] },
+      })
+    ).toBe(false);
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        cameras: ["camera.front", "camera.drive"],
+        show_live_grid: true,
+        active_controls: { bottom_right: ["fullscreen"] },
+      })
+    ).toBe(false);
+
+    // Reachability: active empty -> falls back to inactive; active non-empty -> must be in active
+    expect(hasReachableCameraSwitcher({ top_left: ["camera_name"] }, {})).toBe(true);
+    expect(
+      hasReachableCameraSwitcher(
+        { top_left: ["camera_name"] },
+        { bottom_right: ["fullscreen"] }
+      )
+    ).toBe(false);
+    expect(
+      needsCameraSwitcherWarning({
+        ...base,
+        mode: "multi",
+        cameras: ["camera.front", "camera.drive"],
+        inactive_controls: { top_left: ["camera_name"] },
+        active_controls: { bottom_right: ["fullscreen"] },
+      })
+    ).toBe(true);
+  });
+
+  it("adds camera_name to top_left index 0 of both inactive and active without clobbering existing controls", () => {
+    const added = addCameraSwitcherToTopLeft({
+      inactive: { top_left: ["live_badge"], bottom_right: ["audio"] },
+      active: { bottom_right: ["fullscreen"] },
+    });
+    expect(added).toEqual({
+      inactive_controls: {
+        top_left: ["camera_name", "live_badge"],
+        bottom_right: ["audio"],
+      },
+      active_controls: {
+        top_left: ["camera_name"],
+        bottom_right: ["fullscreen"],
+      },
+    });
+
+    // Preserves an existing camera_name zone if one map already includes it
+    const preserved = addCameraSwitcherToTopLeft({
+      inactive: { bottom_left: ["camera_name"] },
+      active: { bottom_right: ["fullscreen"] },
+    });
+    expect(preserved).toEqual({
+      inactive_controls: { bottom_left: ["camera_name"] },
+      active_controls: {
+        top_left: ["camera_name"],
+        bottom_right: ["fullscreen"],
+      },
+    });
   });
 });

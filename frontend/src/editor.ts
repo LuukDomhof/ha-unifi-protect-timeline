@@ -1,8 +1,6 @@
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { customElement } from "lit/decorators.js";
 import {
-  DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-  DEFAULT_TIMELINE_INACTIVE_CONTROLS,
   DEFAULT_VISIBLE_FILTERS,
   UI_ICONS,
 } from "./constants";
@@ -15,10 +13,12 @@ import type {
   OverlayZoneMap,
 } from "./types";
 import {
+  addCameraSwitcherToTopLeft,
   hasAction,
+  needsCameraSwitcherWarning,
   resolveCardSections,
   resolveFullscreenControlZones,
-  resolveOverlayControlZones,
+  resolveTimelineOverlayControlZones,
 } from "./utils/ha-actions";
 import { buildSyncGroupSelector } from "./utils/sync-groups";
 import {
@@ -106,6 +106,25 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
 
   protected override emitConfigValues(nextValues: Record<string, unknown>): void {
     const patched: Record<string, unknown> = { ...nextValues };
+    const prevMode = this._config.mode ?? "single";
+    const nextMode = (patched.mode as string | undefined) ?? prevMode;
+    if (prevMode !== "multi" && nextMode === "multi") {
+      patched.cameras =
+        Array.isArray(patched.cameras) && patched.cameras.length > 0
+          ? patched.cameras
+          : this._config.cameras?.length
+            ? this._config.cameras
+            : this._config.camera
+              ? [this._config.camera]
+              : [];
+      patched.camera = undefined;
+    } else if (prevMode === "multi" && nextMode === "single") {
+      patched.camera =
+        typeof patched.camera === "string" && patched.camera
+          ? patched.camera
+          : this._config.camera || this._config.cameras?.[0] || "";
+      patched.cameras = undefined;
+    }
     if (patched.detections_view === "strip" || patched.detections_view === "list") {
       patched.show_event_drawer = patched.detections_view === "list";
     }
@@ -113,9 +132,16 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
   }
 
   protected getFormData(config: CardConfig): Record<string, unknown> {
+    const mode = config.mode ?? "single";
+    if (mode === "single") {
+      return {
+        mode,
+        camera: config.camera ?? "",
+        title: config.title ?? "",
+      };
+    }
     return {
-      mode: config.mode ?? "single",
-      camera: config.camera ?? "",
+      mode,
       cameras: config.cameras ?? (config.camera ? [config.camera] : []),
       title: config.title ?? "",
     };
@@ -152,10 +178,8 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     const config = this._config;
     const mode = config.mode ?? "single";
     const sections = resolveCardSections(config);
-    const controls = resolveOverlayControlZones(config, {
-      inactive: DEFAULT_TIMELINE_INACTIVE_CONTROLS,
-      active: DEFAULT_TIMELINE_ACTIVE_CONTROLS,
-    });
+    const controls = resolveTimelineOverlayControlZones(config);
+    const showSwitcherWarning = needsCameraSwitcherWarning(config, controls);
     const fullscreenControls = resolveFullscreenControlZones(config);
 
     const videoSchema: HaFormSchema[] = [
@@ -271,6 +295,28 @@ export class UnifiProtectTimelineCardEditor extends UptBaseEditor<CardConfig> {
     };
 
     return html`
+      ${showSwitcherWarning
+        ? html`
+            <div class="editor-warning editor-warning-inline" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d=${UI_ICONS.alertCircle}></path>
+              </svg>
+              <div class="editor-warning-body">
+                <span>
+                  Multiple cameras are configured, but <strong>Camera name / switcher</strong> isn't enabled in your viewer overlay controls, so you won't be able to switch cameras outside fullscreen.
+                </span>
+                <button
+                  type="button"
+                  class="editor-warning-btn"
+                  @click=${() =>
+                    this.emitConfigValues(addCameraSwitcherToTopLeft(controls))}
+                >
+                  Add to Top left
+                </button>
+              </div>
+            </div>
+          `
+        : nothing}
       <div class="upt-panels">
         <details class="upt-expand" open>
           <summary>

@@ -225,7 +225,7 @@ export const VIEW_MODE_OPTIONS: HaFormSelectorOption[] = [
 ];
 
 export const VIEWER_CONTROL_OPTIONS: HaFormSelectorOption[] = [
-  { value: "camera_name", label: "Camera name" },
+  { value: "camera_name", label: "Camera name / switcher" },
   { value: "live_badge", label: "Status badge (LIVE / PLAYBACK)" },
   { value: "last_event", label: "Last event pill" },
   { value: "audio", label: "Audio (Mute / Unmute)" },
@@ -403,6 +403,37 @@ export abstract class UptBaseEditor<
       flex-shrink: 0;
       fill: #d97706;
       margin-top: 1px;
+    }
+
+    .editor-warning-inline {
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+
+    .editor-warning-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .editor-warning-btn {
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 119, 6, 0.55);
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--primary-text-color, inherit);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .editor-warning-btn:hover {
+      background: rgba(245, 158, 11, 0.3);
     }
 
     .upt-panels {

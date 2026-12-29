@@ -73,6 +73,11 @@ export const DEFAULT_TIMELINE_ACTIVE_CONTROLS: OverlayZoneMap = {
   bottom_left: ["live_badge"],
   bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
 };
+export const DEFAULT_TIMELINE_MULTI_ACTIVE_CONTROLS: OverlayZoneMap = {
+  top_left: ["camera_name"],
+  bottom_left: ["live_badge"],
+  bottom_right: ["speed", "download", "audio", "zoom", "fullscreen"],
+};
 export const DEFAULT_CAMERA_INACTIVE_CONTROLS: OverlayZoneMap = {};
 export const DEFAULT_CAMERA_ACTIVE_CONTROLS: OverlayZoneMap = {};
 export const DEFAULT_FULLSCREEN_CONTROLS: FullscreenZoneMap = {
